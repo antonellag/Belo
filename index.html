@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beli · Hackatón belo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300&family=Figtree:wght@400;600;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Portada del proyecto: lista de entregables, negro con vidrio y acentos de la marca. */
+:root{--bg:#050507; --ink:#F5F3FA; --muted:#9C98AD; --glass:rgba(255,255,255,.055); --edge:rgba(255,255,255,.1); --violet:#6A1CFF; --violet-2:#A27BFF; --mint:#2BF5B4; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0; min-height:100vh; background:radial-gradient(70% 45% at 50% 110%, rgba(106,28,255,.35), transparent 70%), var(--bg); color:var(--ink); font-family:"Figtree",system-ui,sans-serif; line-height:1.5;
+  padding:clamp(24px,6vw,72px) max(24px, env(safe-area-inset-right,0px)) 60px max(24px, env(safe-area-inset-left,0px))}
+.wrap{max-width:1100px; margin:0 auto; display:grid; gap:48px}
+header{display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap}
+.logo{height:34px; filter:contrast(1.55); mix-blend-mode:screen; -webkit-mask-image:linear-gradient(#000 82%, transparent); mask-image:linear-gradient(#000 82%, transparent)}
+.mono{font-family:"Geist Mono",ui-monospace,monospace; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+h1{margin:0; font-family:"Outfit",sans-serif; font-weight:200; font-size:clamp(3rem,9vw,7.5rem); line-height:.95; letter-spacing:-.035em; text-wrap:balance}
+h1 span{color:var(--mint)}
+.lead{color:#CFCBDC; max-width:56ch; margin:18px 0 0; font-size:1.1rem}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px}
+a.card{display:grid; gap:8px; align-content:start; padding:26px; border-radius:28px; background:var(--glass); border:1px solid var(--edge); color:inherit; text-decoration:none; transition:transform .25s ease, border-color .25s}
+a.card:hover{transform:translateY(-4px); border-color:rgba(162,123,255,.5)}
+a.card:focus-visible{outline:2px solid var(--mint); outline-offset:3px}
+a.card.main{grid-column:1 / -1; background:linear-gradient(135deg, rgba(106,28,255,.45), rgba(106,28,255,.08)); border-color:rgba(162,123,255,.4)}
+.card h2{margin:0; font-family:"Outfit",sans-serif; font-weight:300; font-size:clamp(1.6rem,3vw,2.4rem); letter-spacing:-.02em}
+.card p{margin:0; color:#CFCBDC}
+.tag{justify-self:start; font-family:"Geist Mono",monospace; font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.1)}
+.tag.now{background:var(--mint); color:#03140E}
+footer{color:#5F5B70; font-size:.84rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img class="logo" src="presentacion/assets/belo-logo.png" alt="belo"><span class="mono">Hackatón 30X · agentic banking</span></header>
+  <div>
+    <span class="mono">Propuesta · noviembre 2026</span>
+    <h1>Beli, la app<br>que te <span>conoce.</span></h1>
+    <p class="lead">Un asistente que entiende tu plata, te ayuda a decidir con conciencia y, con tu permiso, actúa por vos. Todo lo que fuimos construyendo, en un solo lugar.</p>
+  </div>
+  <div class="grid">
+    <a class="card main" href="presentacion/"><span class="tag now">Empezar acá</span><h2>Presentación</h2><p>La historia completa: el problema, el mercado, cómo llegamos, Beli, el antes y el después, y el impacto.</p></a>
+    <a class="card" href="prototipos/v3-beli.html"><span class="tag now">Vigente</span><h2>Prototipo v3 · Beli</h2><p>Personaje, cuenta inteligente, audios, metas, compra al mejor precio, sueldo propio y tarjeta de Beli.</p></a>
+    <a class="card" href="prototipos/v2-sueldo-propio.html"><span class="tag">Versión 2</span><h2>Sueldo propio</h2><p>Diagnóstico de 6 meses, metas, sueldo fijo para freelancers y mandato con límites.</p></a>
+    <a class="card" href="prototipos/v1-copiloto.html"><span class="tag">Versión 1</span><h2>Copiloto multimoneda</h2><p>Reglas escritas por el usuario y reparto de un cobro del exterior.</p></a>
+  </div>
+  <footer>Prototipo conceptual para la hackatón de belo. No es la app oficial. Todos los montos son de ejemplo.</footer>
+</div>
+</body>
+</html>

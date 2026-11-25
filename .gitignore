@@ -1,0 +1,8 @@
+.DS_Store
+# Capturas originales en alta resolución (sin tapar datos personales)
+presentacion/capturas-originales/
+# Fuentes de los artifacts de Claude; la versión web está en prototipos/
+/prototipo-*.html
+# Configuración local
+.claude/
+.obsidian/workspace*.json
