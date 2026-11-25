@@ -12,7 +12,7 @@ actualizado: 2026-11-25
 | v2 | [Sueldo propio](https://claude.ai/artifact/JheKKcS8Ciokuu1vUBHDyB) | Diagnóstico, metas, sueldo propio y mandato |
 | **v3** | [Beli, la app que te conoce](https://claude.ai/artifact/XTjhMzeX6BkfAMvfWdUCHR) | Personaje, estética premium y asistente siempre presente |
 
-Archivos locales en la carpeta del proyecto: `prototipo-copiloto.html`, `prototipo-sueldo-propio.html`, `prototipo-v3-beli.html`.
+Versión web (la que se sube a GitHub y Vercel): `prototipos/v1-copiloto.html`, `prototipos/v2-sueldo-propio.html`, `prototipos/v3-beli.html`. Los `prototipo-*.html` de la raíz son las fuentes de los artifacts de Claude y no se suben.
 
 ## Recorrido de la v3 (11 pasos)
 1. Conocé a Beli · 2. Inicio inteligente · 3. Tu cuenta · 4. Hablale a Beli · 5. Base y metas · 6. Compra al mejor precio · 7. Sueldo propio · 8. Tarjeta de Beli · 9. Avisos · 10. 1° de diciembre · 11. Tu control
