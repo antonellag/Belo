@@ -57,12 +57,27 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 .stagefx{display:grid; justify-items:center; gap:26px; perspective:1200px}
 @property --rim{syntax:'<angle>'; inherits:false; initial-value:0deg}
 .cube{--mx:30%; --my:20%; position:relative; width:min(320px,72vw); aspect-ratio:1; border-radius:22%; overflow:hidden; isolation:isolate; transform-style:preserve-3d; transition:border-radius 1.1s cubic-bezier(.6,0,.2,1), transform 1.1s cubic-bezier(.6,0,.2,1), box-shadow 1s;
-  background:rgba(20,14,40,.35);
+  z-index:1; background:rgba(255,255,255,.07); backdrop-filter:blur(26px) saturate(1.6) brightness(1.08); -webkit-backdrop-filter:blur(26px) saturate(1.6) brightness(1.08);
   box-shadow:
-    inset 0 2px 1px rgba(255,255,255,.75), inset 0 -3px 2px rgba(255,255,255,.18),
-    inset 14px 0 28px -10px rgba(255,255,255,.22), inset -18px 0 30px -12px rgba(43,245,180,.25),
-    inset 0 -50px 80px -20px rgba(106,28,255,.55),
-    0 0 0 1px rgba(255,255,255,.12), 0 30px 60px -20px rgba(0,0,0,.6), 0 60px 140px -30px rgba(106,28,255,.95), 0 0 90px -10px rgba(43,245,180,.25)}
+    inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.2),
+    inset 0 22px 34px -22px rgba(255,255,255,.55), inset 0 -22px 34px -22px rgba(255,255,255,.35),
+    inset 22px 0 34px -24px rgba(255,255,255,.3), inset -22px 0 34px -24px rgba(255,255,255,.3),
+    0 40px 90px -40px rgba(0,0,0,.7)}
+.cubewrap{position:relative; display:grid; place-items:center}
+.aura{position:absolute; left:50%; top:50%; width:175%; aspect-ratio:1; translate:-50% -50%; z-index:0; pointer-events:none; filter:blur(46px) saturate(1.2)}
+.aura i{position:absolute; width:52%; aspect-ratio:1; border-radius:50%; opacity:.9; animation:drift 12s ease-in-out infinite alternate}
+.aura i:nth-child(1){background:#C24DFF; left:20%; top:16%}
+.aura i:nth-child(2){background:#5B6BFF; left:36%; top:40%; animation-duration:10s; animation-delay:-4s}
+.aura i:nth-child(3){background:#FF6FD0; left:30%; top:30%; width:38%; animation-duration:14s; animation-delay:-7s}
+.aura i:nth-child(4){background:#7B3DFF; left:44%; top:22%; width:44%; animation-duration:9s; animation-delay:-2s}
+.aura i:nth-child(5){background:#2BF5B4; left:24%; top:52%; width:24%; opacity:.45; animation-duration:11s; animation-delay:-5s}
+.halo{position:absolute; z-index:2; left:50%; top:50%; aspect-ratio:1; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:0; transition:opacity 1.2s ease .9s}
+.halo.h1{width:96%; border:2px solid rgba(170,180,255,.6); box-shadow:0 0 26px rgba(140,130,255,.45), inset 0 0 26px rgba(140,130,255,.3); filter:blur(1px)}
+.halo.h2{width:116%; border:1.5px solid rgba(255,150,230,.35); box-shadow:0 0 40px rgba(255,120,220,.25); filter:blur(2px)}
+.cubewrap.on .halo{opacity:1}
+.cubewrap.on .halo.h1{animation:halo 3.2s ease-in-out infinite}
+.cubewrap.on .halo.h2{animation:halo 3.2s ease-in-out infinite -1.6s}
+@keyframes halo{50%{transform:scale(1.05); opacity:.55}}
 .cube:not(.morph){animation:wobble 9s ease-in-out infinite}
 @keyframes wobble{0%,100%{border-radius:22% 24% 21% 23% / 23% 21% 24% 22%} 33%{border-radius:25% 21% 24% 20% / 20% 25% 21% 24%} 66%{border-radius:20% 23% 22% 25% / 24% 22% 20% 23%}}
 .blobs{position:absolute; inset:-30%; filter:url(#liquid) blur(64px) saturate(1.3) brightness(1.08); opacity:.95}
@@ -80,16 +95,16 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     linear-gradient(155deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,.04) 30%, transparent 50%),
     radial-gradient(50% 22% at 72% 98%, rgba(255,255,255,.35), transparent 70%)}
 .light{position:absolute; inset:0; z-index:4; pointer-events:none; background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.55), rgba(255,255,255,0) 38%); mix-blend-mode:soft-light}
-.spec{position:absolute; inset:-20%; z-index:4; pointer-events:none; background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.0) 42%, rgba(255,255,255,.7) 49%, rgba(255,255,255,.15) 52%, transparent 58%); mix-blend-mode:screen; animation:sweep 5.5s cubic-bezier(.6,0,.3,1) infinite}
+.spec{position:absolute; inset:-20%; z-index:4; pointer-events:none; opacity:.4; background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.0) 42%, rgba(255,255,255,.7) 49%, rgba(255,255,255,.15) 52%, transparent 58%); mix-blend-mode:screen; animation:sweep 5.5s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes sweep{0%,30%{transform:translateX(-70%)} 70%,100%{transform:translateX(70%)}}
 .rim{position:absolute; inset:0; z-index:5; pointer-events:none; border-radius:inherit; padding:2px;
-  background:conic-gradient(from var(--rim), rgba(255,255,255,.95), #A27BFF, #2BF5B4, #FFC15E, #FF7AB6, #6CC8FF, rgba(255,255,255,.95));
+  background:conic-gradient(from var(--rim), rgba(255,255,255,.95), rgba(205,185,255,.55), rgba(255,255,255,.25), rgba(255,175,230,.6), rgba(255,255,255,.95), rgba(170,200,255,.45), rgba(255,255,255,.95));
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation:rimspin 6s linear infinite; opacity:.9}
 @keyframes rimspin{to{--rim:360deg}}
 .arc{position:absolute; z-index:3; left:-18%; bottom:-38%; width:90%; aspect-ratio:1; border-radius:50%; background:conic-gradient(from 200deg, transparent 0 40%, #FF7AB6 46%, #FFC15E 50%, #2BF5B4 54%, #6CC8FF 58%, transparent 64%); filter:blur(22px) saturate(1.2); opacity:.55; mask:radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%); animation:arcmove 7s ease-in-out infinite alternate}
 @keyframes arcmove{to{transform:rotate(16deg) translate(6%,-4%)}}
-.bodyfill{position:absolute; inset:0; background:radial-gradient(85% 85% at 32% 24%, #C4AEFF 0%, #7B3DFF 45%, #4A12C9 100%); opacity:0; transition:opacity 1s ease .2s}
+.bodyfill{position:absolute; inset:0; background:radial-gradient(90% 90% at 34% 26%, #FFFFFF 0%, #F6C2FF 12%, #D16CFF 36%, #8A45FF 66%, #5222D6 100%); opacity:0; transition:opacity 1s ease .2s}
 .term{position:absolute; inset:0; padding:26px 24px; font-family:var(--mono); font-size:clamp(.66rem,1.6vw,.8rem); line-height:1.75; color:rgba(255,255,255,.88); transition:opacity .5s, filter .5s}
 .term .dots{display:flex; gap:6px; margin-bottom:10px} .term .dots i{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.35)}
 .term .k{color:var(--mint)} .term .c{color:rgba(255,255,255,.5)}
@@ -412,10 +427,9 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 <!-- Intro -->
 <div id="intro" role="dialog" aria-label="Intro">
   <div class="stagefx">
+    <div class="cubewrap" id="cubewrap">
+    <div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cube" id="cube">
-      <div class="blobs"><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="frost"></div>
-      <div class="arc"></div>
       <div class="bodyfill"></div>
       <div class="term" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
       <div class="face" aria-hidden="true"><svg viewBox="0 0 100 100">
@@ -426,6 +440,8 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
       <div class="light"></div>
       <div class="spec"></div>
       <div class="rim"></div>
+    </div>
+    <span class="halo h1" aria-hidden="true"></span><span class="halo h2" aria-hidden="true"></span>
     </div>
     <p class="hello" id="hello" aria-live="polite"></p>
     <div class="runbar glass" id="runbar"><span>Presioná <kbd>enter</kbd> o</span><button class="enter" id="enter">Entrar al nuevo universo belo ↵</button></div>
@@ -802,7 +818,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     if (entered) return; entered = true;
     cube.style.transform = '';
     $('#runbar').style.opacity = 0;
-    cube.classList.add('morph');
+    cube.classList.add('morph'); $('#cubewrap').classList.add('on');
     setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); cube.classList.add('alive'); }, reduce ? 0 : 1300);
     setTimeout(finishIntro, reduce ? 300 : 3300);
   }
@@ -820,7 +836,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   $$('[data-sound]').forEach(b => b.addEventListener('click', ()=>{ soundOn = b.dataset.sound === '1'; $$('[data-sound]').forEach(x=>x.classList.toggle('on', x===b)); }));
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('#replay').addEventListener('click', ()=>{
-    entered = false; cube.classList.remove('morph','alive'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
+    entered = false; cube.classList.remove('morph','alive'); $('#cubewrap').classList.remove('on'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
     $('#intro').classList.remove('gone'); document.body.classList.add('locked'); $('#pill').classList.add('hide'); typeLines();
   });
 
