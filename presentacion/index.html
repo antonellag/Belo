@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Belo, la app que te conoce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&family=Figtree:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Presentación narrativa: intro con cubo de vidrio líquido que se convierte en Beli, después capítulos con scroll (texto gigante fino, teléfono 3D fijo, reveals). */
+:root{
+  --bg:#050507; --bg-2:#0B0A12; --ink:#F5F3FA; --muted:#9C98AD; --dim:#5F5B70;
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.1); --edge:rgba(255,255,255,.1); --edge-2:rgba(255,255,255,.2);
+  --violet:#6A1CFF; --violet-2:#A27BFF; --mint:#2BF5B4; --mint-ink:#03140E; --amber:#FFC15E; --coral:#FF7A6B; --paper:#F4F2F8; --paper-ink:#0B0A10;
+  --display:"Outfit",system-ui,sans-serif; --ui:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--ui); font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+body.locked{overflow:hidden; height:100vh}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+button:focus-visible, a:focus-visible{outline:2px solid var(--mint); outline-offset:3px}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1320px; margin:0 auto; padding-left:max(24px, env(safe-area-inset-left,0px)); padding-right:max(24px, env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.giant{font-family:var(--display); font-weight:200; font-size:clamp(3rem, 9vw, 9.5rem); line-height:.95; letter-spacing:-.035em}
+.big{font-family:var(--display); font-weight:300; font-size:clamp(2.2rem, 5.4vw, 5.4rem); line-height:1; letter-spacing:-.03em}
+.mid{font-family:var(--display); font-weight:300; font-size:clamp(1.6rem, 3vw, 2.6rem); line-height:1.1; letter-spacing:-.02em}
+.lead{color:#CFCBDC; font-size:clamp(1rem,1.3vw,1.18rem); max-width:56ch}
+.accent{color:var(--mint)}
+.vio{color:var(--violet-2)}
+.glass{background:var(--glass); border:1px solid var(--edge); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-radius:28px}
+.chip{display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; background:var(--glass-2); border:1px solid var(--edge); font-size:.84rem; font-weight:600}
+.chip.on{background:var(--ink); color:var(--paper-ink)}
+.beam{position:fixed; inset:0; pointer-events:none; z-index:0; background:
+  linear-gradient(115deg, transparent 38%, rgba(106,28,255,.16) 52%, rgba(162,123,255,.08) 58%, transparent 70%),
+  radial-gradient(60% 40% at 50% 110%, rgba(106,28,255,.25), transparent 70%)}
+main{position:relative; z-index:1}
+section{position:relative}
+
+/* revelado */
+html.js [data-r]{opacity:0; transform:translateY(46px); transition:opacity 1s cubic-bezier(.2,.8,.2,1), transform 1s cubic-bezier(.2,.8,.2,1)}
+html.js [data-r].in{opacity:1; transform:none}
+html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-delay:.24s} html.js [data-r="4"]{transition-delay:.36s}
+
+/* ---------- Preloader ---------- */
+#pre{position:fixed; inset:0; z-index:100; background:var(--bg); display:flex; align-items:flex-end; justify-content:space-between; padding:28px; transition:opacity .6s ease, visibility .6s}
+#pre .count{font-family:var(--display); font-weight:200; font-size:clamp(5rem,16vw,13rem); line-height:.8; letter-spacing:-.05em; font-variant-numeric:tabular-nums}
+#pre.gone{opacity:0; visibility:hidden}
+
+/* ---------- Intro ---------- */
+#intro{position:fixed; inset:0; z-index:90; background:radial-gradient(70% 60% at 50% 50%, #120D22 0%, var(--bg) 70%); display:grid; place-items:center; transition:opacity 1s ease, visibility 1s}
+#intro.gone{opacity:0; visibility:hidden}
+.stagefx{display:grid; justify-items:center; gap:26px; perspective:1200px}
+.cube{position:relative; width:min(320px,72vw); aspect-ratio:1; border-radius:22%; overflow:hidden; transform-style:preserve-3d; transition:border-radius 1.1s cubic-bezier(.6,0,.2,1), transform 1.1s cubic-bezier(.6,0,.2,1), box-shadow 1s;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -30px 60px rgba(106,28,255,.25), 0 50px 100px -40px rgba(106,28,255,.8)}
+.liquid{position:absolute; inset:-30%; background:conic-gradient(from 0deg, #6A1CFF, #2BF5B4, #FFC15E, #FF7AB6, #6CC8FF, #6A1CFF); filter:url(#liquid) blur(26px); opacity:.5; animation:spin 14s linear infinite}
+.gloss{position:absolute; inset:0; background:linear-gradient(155deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.06) 32%, transparent 55%), radial-gradient(70% 40% at 20% 100%, rgba(255,255,255,.14), transparent 70%); pointer-events:none}
+.arc{position:absolute; left:-18%; bottom:-38%; width:90%; aspect-ratio:1; border-radius:50%; background:conic-gradient(from 200deg, transparent 0 40%, #FF7AB6 46%, #FFC15E 50%, #2BF5B4 54%, #6CC8FF 58%, transparent 64%); filter:blur(6px); opacity:.65; mask:radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%)}
+.bodyfill{position:absolute; inset:0; background:radial-gradient(85% 85% at 32% 24%, #C4AEFF 0%, #7B3DFF 45%, #4A12C9 100%); opacity:0; transition:opacity 1s ease .2s}
+.term{position:absolute; inset:0; padding:26px 24px; font-family:var(--mono); font-size:clamp(.66rem,1.6vw,.8rem); line-height:1.75; color:rgba(255,255,255,.88); transition:opacity .5s, filter .5s}
+.term .dots{display:flex; gap:6px; margin-bottom:10px} .term .dots i{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.35)}
+.term .k{color:var(--mint)} .term .c{color:rgba(255,255,255,.5)}
+.caret{display:inline-block; width:7px; height:1em; background:#fff; vertical-align:-2px; animation:blinkc 1s steps(1) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.face{position:absolute; inset:0; opacity:0; transform:scale(.6); transition:opacity .6s ease, transform .8s cubic-bezier(.2,1.4,.3,1)}
+.face svg{width:100%; height:100%}
+.cube.morph{border-radius:43%; transform:scale(.82)}
+.cube.morph .bodyfill{opacity:1}
+.cube.morph .liquid{opacity:.18}
+.cube.morph .term{opacity:0; filter:blur(8px)}
+.cube.morph .face{opacity:1; transform:none; transition-delay:.7s}
+.cube.alive{animation:floaty 3.4s ease-in-out infinite}
+.face .eo{transform-box:fill-box; transform-origin:center; animation:blink 4.4s infinite}
+@keyframes floaty{50%{translate:0 -10px}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.runbar{display:flex; align-items:center; gap:12px; padding:8px 8px 8px 18px; border-radius:999px; font-size:.9rem; color:var(--muted); transition:opacity .5s}
+.runbar kbd{font-family:var(--mono); font-size:.78rem; padding:3px 8px; border-radius:8px; background:var(--glass-2); color:var(--ink)}
+.enter{padding:12px 20px; border-radius:999px; background:var(--ink); color:var(--paper-ink); font-weight:700; display:inline-flex; gap:8px; align-items:center}
+.hello{font-family:var(--display); font-weight:300; font-size:clamp(1.6rem,4vw,2.6rem); letter-spacing:-.02em; min-height:1.3em; text-align:center}
+.intro-foot{position:absolute; left:0; right:0; bottom:22px; display:flex; justify-content:center; gap:16px; align-items:center; font-size:.82rem; color:var(--muted)}
+.intro-foot .skip{position:absolute; right:24px}
+.seg{display:inline-flex; padding:3px; border-radius:999px; background:var(--glass-2); border:1px solid var(--edge)}
+.seg button{padding:5px 12px; border-radius:999px; font-size:.78rem; font-weight:700; color:var(--muted)}
+.seg button.on{background:var(--ink); color:var(--paper-ink)}
+
+/* ---------- Cabecera y navegación ---------- */
+.top{position:fixed; top:0; left:0; right:0; z-index:40; padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex; justify-content:space-between; align-items:center; height:76px}
+.logo{height:34px; width:auto; filter:contrast(1.55) brightness(1.02); mix-blend-mode:screen; -webkit-mask-image:linear-gradient(#000 82%, transparent); mask-image:linear-gradient(#000 82%, transparent)}
+.pill{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); translate:-50% 0; z-index:40; display:flex; align-items:center; gap:12px; padding:8px 10px 8px 16px; border-radius:999px; min-width:250px; transition:opacity .5s, translate .5s}
+.pill.hide{opacity:0; translate:-50% 30px; pointer-events:none}
+.pill .lbl{font-size:.82rem; font-weight:600; white-space:nowrap}
+.pill .bar{flex:1; height:3px; border-radius:3px; background:var(--glass-2); overflow:hidden; min-width:60px}
+.pill .bar span{display:block; height:100%; width:0; background:var(--mint)}
+.pill .menu{width:34px; height:34px; border-radius:999px; background:var(--ink); color:var(--paper-ink); display:grid; place-items:center}
+.chapters{position:fixed; left:50%; bottom:76px; translate:-50% 0; z-index:41; width:min(360px,90vw); padding:10px; display:none; gap:2px}
+.chapters.open{display:grid}
+.chapters a{display:flex; gap:12px; padding:9px 12px; border-radius:14px; text-decoration:none; font-size:.92rem}
+.chapters a:hover{background:var(--glass-2)}
+.chapters a span{font-family:var(--mono); font-size:.72rem; color:var(--muted); padding-top:3px}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100vh; display:grid; align-items:end; padding-block:120px 110px}
+.hero .wrap{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); gap:40px; align-items:end}
+.hero-beli{justify-self:center; filter:drop-shadow(0 40px 60px rgba(106,28,255,.55))}
+.hero .meta{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:34px}
+
+/* ---------- Capítulos ---------- */
+.chap{padding-block:16vh}
+.chap-head{display:grid; gap:18px; margin-bottom:56px}
+.stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px}
+.stat{padding:22px; display:grid; gap:6px}
+.stat b{font-family:var(--display); font-weight:300; font-size:clamp(2.2rem,4vw,3.4rem); letter-spacing:-.03em; line-height:1}
+.stat span{color:var(--muted); font-size:.92rem}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px}
+.tool{font-family:var(--mono); font-size:.8rem; padding:7px 12px; border-radius:999px; background:rgba(106,28,255,.18); color:var(--violet-2); border:1px solid rgba(162,123,255,.25)}
+.tool.new{background:rgba(43,245,180,.12); color:var(--mint); border-color:rgba(43,245,180,.3)}
+.strip{display:flex; gap:22px; margin-top:70px; will-change:transform}
+.shot{flex:none; width:min(250px,56vw); border-radius:34px; overflow:hidden; border:1px solid var(--edge-2); box-shadow:0 30px 60px -30px #000; position:relative}
+.shot img{display:block; width:100%; height:auto}
+.shot figcaption{position:absolute; left:12px; bottom:12px; font-size:.74rem; padding:5px 10px; border-radius:999px; background:rgba(0,0,0,.6); backdrop-filter:blur(8px)}
+
+/* problema: palabras que se encienden */
+.words{min-height:240vh}
+.words .stick{position:sticky; top:0; height:100vh; display:grid; align-content:center}
+.words p{font-family:var(--display); font-weight:300; font-size:clamp(2rem,5vw,4.6rem); line-height:1.08; letter-spacing:-.03em; max-width:20ch}
+.words p span{opacity:.14; transition:opacity .25s}
+.words p span.on{opacity:1}
+.words p span.hl.on{color:var(--mint)}
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
+.card{padding:24px; display:grid; gap:10px; align-content:start}
+.card h3{font-size:1.15rem; font-weight:700}
+.card p{color:#CFCBDC; font-size:.95rem}
+.sev{justify-self:start; font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px}
+.sev.a{background:rgba(255,122,107,.15); color:var(--coral)} .sev.m{background:rgba(255,193,94,.14); color:var(--amber)} .sev.o{background:rgba(43,245,180,.12); color:var(--mint)}
+.persona{display:grid; grid-template-columns:auto 1fr; gap:28px; align-items:center; padding:32px; margin-top:60px}
+.avatar{width:110px; height:110px; border-radius:36px; background:linear-gradient(135deg,#FFB3A6,#6A1CFF); display:grid; place-items:center; font-family:var(--display); font-size:3rem; font-weight:300; color:#fff}
+.persona ul{margin:12px 0 0; padding-left:1.1rem; color:#CFCBDC; display:grid; gap:4px}
+
+/* mercado: scroll horizontal */
+.hscroll{height:320vh}
+.hscroll .stick{position:sticky; top:0; height:100vh; overflow:hidden; display:grid; align-content:center; gap:40px}
+.track{display:flex; gap:20px; padding-left:max(24px, calc((100vw - 1320px)/2 + 24px)); will-change:transform}
+.mcard{flex:none; width:min(340px,78vw); padding:26px; display:grid; gap:12px; align-content:start; min-height:330px}
+.mcard .who{display:flex; justify-content:space-between; align-items:center}
+.mcard h3{font-family:var(--display); font-weight:400; font-size:1.7rem; letter-spacing:-.02em}
+.mcard p{color:#CFCBDC; font-size:.93rem}
+.mcard .lesson{margin-top:auto; border-top:1px dashed var(--edge-2); padding-top:12px; font-size:.88rem; color:var(--mint)}
+.lvl{font-family:var(--mono); font-size:.64rem; letter-spacing:.05em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--glass-2)}
+.lvl.x{background:rgba(43,245,180,.14); color:var(--mint)} .lvl.s{background:rgba(255,193,94,.14); color:var(--amber)}
+.mcard.cn{background:linear-gradient(160deg, rgba(255,122,107,.16), rgba(255,255,255,.03))}
+.mcard.us{background:linear-gradient(160deg, rgba(106,28,255,.35), rgba(255,255,255,.03)); border-color:rgba(162,123,255,.4)}
+
+/* camino */
+.timeline{position:relative; display:grid; gap:70px; padding-left:56px}
+.timeline .line{position:absolute; left:15px; top:8px; bottom:8px; width:2px; background:var(--glass-2); overflow:hidden}
+.timeline .line span{display:block; width:100%; height:100%; background:linear-gradient(var(--violet-2), var(--mint)); transform-origin:top; transform:scaleY(0)}
+.tl{position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:34px}
+.tl::before{content:""; position:absolute; left:-49px; top:10px; width:18px; height:18px; border-radius:50%; background:var(--bg); border:2px solid var(--violet-2)}
+.tl.now::before{background:var(--mint); border-color:var(--mint); box-shadow:0 0 0 6px rgba(43,245,180,.2)}
+.tl h3{font-family:var(--display); font-weight:300; font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.02em}
+.tl .why{padding:20px; display:grid; gap:8px; font-size:.95rem}
+.tl .why b{font-family:var(--mono); font-size:.68rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:500}
+.tl a{color:var(--mint); font-weight:600; text-decoration:none}
+
+/* Beli */
+.beli-stage{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:60px; align-items:center}
+.beli-big{justify-self:center; filter:drop-shadow(0 50px 70px rgba(106,28,255,.5))}
+.controls{display:grid; gap:18px}
+.swatches{display:flex; gap:12px}
+.swatch{width:42px; height:42px; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--a), var(--b)); box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.swatch.on{box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--ink)}
+.rules{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px}
+.rule{padding:18px; display:grid; gap:4px}
+.rule b{font-size:.98rem}
+.rule span{color:var(--muted); font-size:.88rem}
+
+.beli{position:relative; display:inline-grid; place-items:center; width:var(--s); height:var(--s); flex:none}
+.beli svg{overflow:visible; display:block; width:100%; height:100%}
+.beli .bd{transform-box:fill-box; transform-origin:50% 100%; animation:float 3.4s ease-in-out infinite}
+.beli .e-open{transform-box:fill-box; transform-origin:center; animation:blink 4.6s infinite; transition:transform .35s}
+.beli .e-happy,.beli .m-wide,.beli .m-flat,.beli .m-o{opacity:0; transition:opacity .25s}
+.beli .e-open,.beli .m-smile{transition:opacity .25s, transform .35s}
+.beli .dots{position:absolute; top:-4%; right:-12%; display:none; gap:3px; padding:5px 7px; border-radius:999px; background:var(--glass-2); border:1px solid var(--edge)}
+.beli .dots i{width:5px; height:5px; border-radius:50%; background:var(--ink); animation:dot 1s infinite}
+.beli .dots i:nth-child(2){animation-delay:.15s} .beli .dots i:nth-child(3){animation-delay:.3s}
+.beli .ring{position:absolute; inset:-12%; border-radius:42%; border:2px solid var(--mint); opacity:0}
+@keyframes float{50%{transform:translateY(-5%)}}
+@keyframes dot{50%{opacity:.25; transform:translateY(-2px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)} 30%{transform:translateY(-12%) scale(.96,1.04)} 55%{transform:scale(1.05,.95)}}
+@keyframes jump{0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-22%) rotate(-8deg)} 65%{transform:translateY(-6%) rotate(6deg)}}
+@keyframes ring{0%{transform:scale(.85); opacity:.8} 100%{transform:scale(1.25); opacity:0}}
+@keyframes sway{50%{transform:rotate(-4deg) translateY(-2%)}}
+.beli.m-happy .e-open,.beli.m-celebrate .e-open{opacity:0}
+.beli.m-happy .e-happy,.beli.m-celebrate .e-happy{opacity:1}
+.beli.m-happy .m-smile,.beli.m-celebrate .m-smile{opacity:0}
+.beli.m-happy .m-wide,.beli.m-celebrate .m-wide{opacity:1}
+.beli.m-happy .bd{animation:bounce 1.4s ease-in-out infinite}
+.beli.m-celebrate .bd{animation:jump .9s ease-in-out infinite}
+.beli.m-listen .e-open{transform:scale(1.15)} .beli.m-listen .m-smile{opacity:0} .beli.m-listen .m-o{opacity:1}
+.beli.m-listen .ring{animation:ring 1.1s ease-out infinite}
+.beli.m-think .e-open{transform:translate(8%,-10%)} .beli.m-think .bd{animation:sway 1.6s ease-in-out infinite} .beli.m-think .dots{display:flex}
+.beli.m-worry .e-open{transform:translateY(6%) scaleY(.75)} .beli.m-worry .m-smile{opacity:0} .beli.m-worry .m-flat{opacity:1} .beli.m-worry .bd{animation:float 5s ease-in-out infinite}
+
+/* así funciona: teléfono fijo */
+.how{height:800vh}
+.how .stick{position:sticky; top:0; height:100vh; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:40px; align-items:center}
+.how .texts{position:relative; height:60vh}
+.fstep{position:absolute; inset:0; display:grid; align-content:center; gap:18px; opacity:0; transform:translateY(40px); transition:opacity .6s, transform .6s; pointer-events:none}
+.fstep.on{opacity:1; transform:none}
+.fstep .act{font-family:var(--mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--mint)}
+.fstep h3{font-family:var(--display); font-weight:200; font-size:clamp(2.6rem,6vw,6rem); line-height:.95; letter-spacing:-.035em}
+.fstep p{color:#CFCBDC; max-width:46ch}
+.how .progress{position:absolute; left:0; bottom:-6vh; display:flex; gap:6px}
+.how .progress i{width:26px; height:3px; border-radius:3px; background:var(--glass-2); transition:background .3s}
+.how .progress i.on{background:var(--mint)}
+.phone3d{perspective:1400px}
+.phone{position:relative; width:330px; height:700px; border-radius:58px; padding:11px; background:linear-gradient(145deg,#2B2838,#0D0C12 40%,#24212E); box-shadow:0 0 0 1px #2E2A3B, 0 60px 120px -40px rgba(106,28,255,.7); transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.phone::after{content:""; position:absolute; top:22px; left:50%; translate:-50% 0; width:96px; height:28px; border-radius:20px; background:#000; z-index:5}
+.scr{position:relative; width:100%; height:100%; border-radius:47px; overflow:hidden; background:radial-gradient(130% 55% at 50% 112%, rgba(106,28,255,.42), transparent 62%), #050507; transition:opacity .35s}
+.scr.swap{opacity:0}
+
+/* pantallas del teléfono */
+.ps{position:absolute; inset:0; padding:58px 16px 16px; display:flex; flex-direction:column; gap:10px; font-size:13px}
+.ps .sb{position:absolute; top:16px; left:28px; right:24px; display:flex; justify-content:space-between; font-weight:700; font-size:12px}
+.ps .g{background:var(--glass); border:1px solid var(--edge); border-radius:20px}
+.ps .p{background:var(--paper); color:var(--paper-ink); border-radius:20px}
+.ps .row{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.ps small{color:var(--muted); font-size:11px}
+.ps .amt{font-weight:800; font-size:34px; letter-spacing:-.045em; line-height:1}
+.ps .amt span{font-size:17px; color:var(--muted)}
+.ps .qa{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; font-size:10px; color:var(--muted)}
+.ps .qa i{display:block; width:42px; height:42px; margin:0 auto 4px; border-radius:50%; background:var(--glass-2); border:1px solid var(--edge)}
+.ps .diag{display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:center; padding:11px; border-radius:20px; background:linear-gradient(135deg, rgba(106,28,255,.4), rgba(106,28,255,.08)); border:1px solid rgba(162,123,255,.35)}
+.ps .dock{position:absolute; left:14px; right:76px; bottom:16px; height:50px; border-radius:999px; display:flex; justify-content:space-around; align-items:center}
+.ps .dock i{width:18px; height:18px; border-radius:6px; background:var(--glass-2)}
+.ps .dock i.on{background:var(--ink)}
+.ps .globo{position:absolute; right:14px; bottom:16px; width:50px; height:50px; border-radius:50%; background:rgba(106,28,255,.3); border:1px solid rgba(162,123,255,.45); display:grid; place-items:center}
+.ps .globo .badge{position:absolute; top:-3px; right:-3px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:var(--coral); color:#fff; font-size:10px; font-weight:800; display:grid; place-items:center; box-shadow:0 0 0 2px #050507}
+.ps .ins{display:grid; grid-template-columns:auto 1fr; gap:10px; padding:11px; align-items:center}
+.ps .ins b{font-size:19px; font-weight:800; letter-spacing:-.03em; min-width:58px}
+.ps .msg{max-width:86%; padding:9px 11px; border-radius:16px; font-size:12px}
+.ps .msg.u{align-self:flex-end; background:var(--violet); border-bottom-right-radius:5px}
+.ps .msg.b{align-self:flex-start; background:var(--glass-2); border:1px solid var(--edge); border-bottom-left-radius:5px}
+.ps .wave{display:flex; gap:2px; align-items:center; height:18px}
+.ps .wave i{width:2.5px; border-radius:2px; background:#fff}
+.ps .it{display:grid; grid-template-columns:32px 1fr 20px; gap:9px; align-items:center; padding:9px; border-radius:16px; background:var(--glass); border:1px solid var(--edge)}
+.ps .it .ii{width:32px; height:32px; border-radius:11px; background:var(--ink)}
+.ps .it.off .ii{background:var(--glass-2)} .ps .it.off{opacity:.6}
+.ps .it .tg{width:18px; height:18px; border-radius:50%; background:var(--mint)}
+.ps .it.off .tg{background:none; border:1.5px solid var(--edge-2)}
+.ps .meter{height:6px; border-radius:6px; background:var(--glass-2); overflow:hidden}
+.ps .meter span{display:block; height:100%; background:var(--mint)}
+.ps .rc{padding:13px; display:grid; gap:6px; font-size:11.5px}
+.ps .rc .l{display:flex; justify-content:space-between; color:#3B384A}
+.ps .rc .net{display:flex; justify-content:space-between; align-items:baseline; border-top:2px solid var(--paper-ink); padding-top:6px; font-weight:700}
+.ps .rc .net b{font-size:22px; letter-spacing:-.03em}
+.ps .lock{display:grid; justify-items:center; gap:2px; margin-top:10px}
+.ps .lock b{font-size:66px; font-weight:800; letter-spacing:-.06em; line-height:.95}
+.ps .nt{display:grid; grid-template-columns:30px 1fr; gap:8px; padding:10px; border-radius:18px; background:rgba(40,36,54,.65); border:1px solid var(--edge); font-size:11.5px}
+.ps .nt b{display:block; font-size:12px}
+.ps .off{padding:10px 12px; border-radius:16px; font-size:12px}
+.mask-handle{position:absolute; left:15%; top:9.3%; width:42%; height:3.8%; border-radius:10px; backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px); background:rgba(20,20,20,.35)}
+
+/* sueldo */
+.split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; align-items:center}
+.chart{width:100%; height:auto; display:block}
+.chart text{font-family:var(--ui); font-size:11px; fill:var(--muted)}
+.chart .val{fill:var(--ink); font-weight:700}
+.chart rect.b{transform-box:fill-box; transform-origin:bottom; transform:scaleY(0); transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.chart.in rect.b{transform:none}
+.chart .ln{stroke-dasharray:600; stroke-dashoffset:600; transition:stroke-dashoffset 1.6s ease .6s}
+.chart.in .ln{stroke-dashoffset:0}
+.receipt{background:var(--paper); color:var(--paper-ink); border-radius:28px; padding:24px; display:grid; gap:10px; transform:rotate(-2deg)}
+.receipt .h{display:flex; justify-content:space-between; border-bottom:1px dashed #C9C5D6; padding-bottom:10px}
+.receipt .h b{font-family:var(--mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase}
+.receipt .l{display:flex; justify-content:space-between; font-size:.95rem; font-variant-numeric:tabular-nums}
+.receipt .l.s{color:#5E5A6E}
+.receipt .net{display:flex; justify-content:space-between; align-items:baseline; border-top:2px solid var(--paper-ink); padding-top:10px; font-weight:700}
+.receipt .net b{font-family:var(--display); font-weight:400; font-size:2.4rem; letter-spacing:-.03em}
+
+/* tarjeta */
+.cardwrap{perspective:1200px; display:grid; place-items:center}
+.bcard{position:relative; width:min(460px,86vw); aspect-ratio:1.586; border-radius:32px; padding:28px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; transition:transform .2s ease-out;
+  background:radial-gradient(120% 90% at 0% 0%, rgba(162,123,255,.6), transparent 55%), radial-gradient(90% 80% at 100% 100%, rgba(43,245,180,.38), transparent 60%), linear-gradient(135deg,#1C1830,#0C0A14);
+  border:1px solid var(--edge-2); box-shadow:0 50px 90px -40px rgba(106,28,255,.9)}
+.bcard::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%); animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,100%{transform:translateX(-60%)} 50%{transform:translateX(60%)}}
+.bcard .r{display:flex; justify-content:space-between; align-items:flex-end; position:relative; z-index:1; font-family:var(--mono); font-size:.86rem}
+.limits{display:grid; gap:12px}
+.lim{display:grid; grid-template-columns:1fr auto; gap:4px 16px; padding:18px 20px; align-items:center}
+.lim span{color:var(--muted); font-size:.88rem; grid-column:1}
+.lim b{grid-row:1 / span 2; grid-column:2; font-variant-numeric:tabular-nums}
+.flag{font-family:var(--mono); font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; border:1px solid var(--edge-2); color:var(--muted); margin-left:6px; vertical-align:2px}
+
+/* antes y después */
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:34px}
+.compare-wrap{display:grid; grid-template-columns:auto minmax(0,1fr); gap:56px; align-items:center}
+.compare{position:relative; width:330px; height:715px; border-radius:46px; overflow:hidden; border:1px solid var(--edge-2); box-shadow:0 60px 120px -40px rgba(106,28,255,.6); --x:50%; touch-action:none; user-select:none}
+.compare .before, .compare .after{position:absolute; inset:0}
+.compare .before img{width:100%; height:100%; object-fit:cover; display:block}
+.compare .after{clip-path:inset(0 0 0 var(--x)); background:radial-gradient(130% 55% at 50% 112%, rgba(106,28,255,.42), transparent 62%), #050507}
+.compare .handle{position:absolute; top:0; bottom:0; left:var(--x); width:2px; background:#fff; translate:-1px 0; pointer-events:none}
+.compare .handle::after{content:"⟷"; position:absolute; top:50%; left:50%; translate:-50% -50%; width:44px; height:44px; border-radius:50%; background:#fff; color:#000; display:grid; place-items:center; font-weight:700}
+.compare .tagL, .compare .tagR{position:absolute; top:62px; z-index:3; font-family:var(--mono); font-size:.62rem; letter-spacing:.07em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(0,0,0,.65)}
+.compare .tagL{left:14px} .compare .tagR{right:14px; background:var(--mint); color:var(--mint-ink)}
+.compare input{position:absolute; inset:0; opacity:0; cursor:ew-resize; width:100%; height:100%; margin:0}
+.diffs{display:grid; gap:14px}
+.diff{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.diff div{padding:16px 18px; font-size:.93rem}
+.diff div b{display:block; font-family:var(--mono); font-size:.64rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:500; margin-bottom:4px}
+.diff .now{border-color:rgba(43,245,180,.35)}
+
+/* identidad */
+.palette{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px}
+.sw{border-radius:24px; aspect-ratio:.8; padding:14px; display:flex; flex-direction:column; justify-content:flex-end; font-size:.8rem; border:1px solid var(--edge)}
+.sw b{font-size:.95rem}
+.type{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:18px}
+.type .card .sp{font-size:3.4rem; line-height:1}
+
+/* MCP */
+.orbit{position:relative; height:min(640px,90vw); display:grid; place-items:center}
+.orbit .center{position:relative; z-index:2; display:grid; justify-items:center; gap:10px}
+.orbit .ringx{position:absolute; border-radius:50%; border:1px dashed var(--edge-2)}
+.orbit .o1{width:56%; aspect-ratio:1} .orbit .o2{width:92%; aspect-ratio:1}
+.orbit .tool{position:absolute; translate:-50% -50%; white-space:nowrap}
+
+/* impacto y cierre */
+.metrics{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
+.metric{padding:28px; display:grid; gap:6px}
+.metric b{font-family:var(--display); font-weight:200; font-size:clamp(3rem,6vw,5.6rem); letter-spacing:-.04em; line-height:1}
+.metric span{color:var(--muted)}
+.end{min-height:100vh; display:grid; place-items:center; text-align:center; padding-block:120px}
+.end .btns{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:30px}
+.btn{display:inline-flex; align-items:center; gap:8px; padding:15px 22px; border-radius:999px; font-weight:700; text-decoration:none}
+.btn.pri{background:var(--mint); color:var(--mint-ink)}
+.btn.sec{background:var(--glass-2); border:1px solid var(--edge)}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:80; overflow:hidden}
+.confetti i{position:absolute; top:-14px; width:8px; height:14px; border-radius:2px; animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg); opacity:.2}}
+.foot{padding-block:40px 110px; color:var(--dim); font-size:.82rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px}
+
+@media (max-width:1000px){
+  .hero .wrap, .beli-stage, .split, .compare-wrap{grid-template-columns:1fr}
+  .stats, .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3, .type{grid-template-columns:1fr}
+  .palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tl{grid-template-columns:1fr}
+  .how .stick{grid-template-columns:1fr; grid-template-rows:auto 1fr; align-content:start; padding-top:84px; gap:10px}
+  .how .phone3d{order:-1; justify-self:center; height:min(56vh,460px)}
+  .how .phone{transform-origin:top center; scale:.64}
+  .how .texts{height:34vh}
+  .fstep h3{font-size:clamp(2rem,8vw,3rem)}
+  .compare{justify-self:center}
+}
+@media (max-width:560px){
+  .stats, .metrics{grid-template-columns:1fr}
+  .rules, .diff{grid-template-columns:1fr}
+  .persona{grid-template-columns:1fr}
+  .compare{width:300px; height:650px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="liquid"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.009" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="90"/></filter>
+</svg>
+<div class="beam" aria-hidden="true"></div>
+
+<!-- Preloader -->
+<div id="pre" aria-hidden="true"><span class="count" id="count">0</span><span class="mono">belo · una nueva era</span></div>
+
+<!-- Intro -->
+<div id="intro" role="dialog" aria-label="Intro">
+  <div class="stagefx">
+    <div class="cube" id="cube">
+      <div class="liquid"></div>
+      <div class="arc"></div>
+      <div class="bodyfill"></div>
+      <div class="term" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
+      <div class="face" aria-hidden="true"><svg viewBox="0 0 100 100">
+        <ellipse cx="33" cy="25" rx="13" ry="5" fill="#fff" opacity=".35" transform="rotate(-20 33 25)"/>
+        <g class="eo" fill="#0B0820"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
+        <path d="M37 65q13 10 26 0" fill="none" stroke="#2BF5B4" stroke-width="5.5" stroke-linecap="round"/></svg></div>
+      <div class="gloss"></div>
+    </div>
+    <p class="hello" id="hello" aria-live="polite"></p>
+    <div class="runbar glass" id="runbar"><span>Presioná <kbd>enter</kbd> o</span><button class="enter" id="enter">Entrar al nuevo universo belo ↵</button></div>
+  </div>
+  <div class="intro-foot">
+    <span>Voz de Beli</span>
+    <div class="seg" role="group" aria-label="Voz de Beli"><button class="on" data-sound="1">Sí</button><button data-sound="0">No</button></div>
+    <button class="skip" id="skip">Saltar intro</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap"><img class="logo" src="assets/belo-logo.png" alt="belo"><span class="mono">Hackatón · agentic banking</span></div></header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="inicio" data-chap="Inicio">
+    <div class="wrap">
+      <div>
+        <p class="mono" data-r>Propuesta para belo · noviembre 2026</p>
+        <h1 class="giant" data-r="2">La app<br>que te <span class="accent">conoce.</span></h1>
+        <p class="lead" data-r="3" style="margin-top:28px">Un asistente que entiende tu plata, te ayuda a decidir con conciencia y, con tu permiso, actúa por vos. Se llama Beli.</p>
+        <div class="meta" data-r="4"><span class="mono">Agentic banking</span><span class="mono">Multimoneda</span><span class="mono">Freelancers</span><span class="mono">MCP de belo</span></div>
+      </div>
+      <div class="hero-beli" data-r="3" id="heroBeli"></div>
+    </div>
+  </section>
+
+  <!-- 01 Belo hoy -->
+  <section class="chap" id="hoy" data-chap="01 · Belo hoy">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>01 · Belo hoy</span>
+        <h2 class="big" data-r="2">Belo ya abrió la puerta.<br><span class="vio">Falta que la gente la cruce.</span></h2>
+        <p class="lead" data-r="3">El 7 de octubre lanzó Agentic Banking MCP: ocho herramientas para que un agente de IA opere una cuenta, siempre con aprobación. Pero hoy solo lo aprovecha quien ya usa Claude o ChatGPT con conectores. Dentro de la app no hay asistente.</p></div>
+      <div class="stats">
+        <div class="stat glass" data-r><b data-count="3" data-pre="+" data-suf=" M">0</b><span>usuarios, y apunta a 1 M en Brasil</span></div>
+        <div class="stat glass" data-r="2"><b data-count="14" data-pre="US$ " data-suf=" M">0</b><span>de Serie A liderada por Tether</span></div>
+        <div class="stat glass" data-r="3"><b data-count="8">0</b><span>herramientas abiertas a agentes</span></div>
+        <div class="stat glass" data-r="4"><b>4,8 / 3,7</b><span>nota en App Store contra Google Play</span></div>
+      </div>
+      <div class="tools" data-r>
+        <span class="tool">auth.sign_in</span><span class="tool">account.balances</span><span class="tool">account.yields</span><span class="tool">account.activity</span><span class="tool">exchange.fx</span><span class="tool">ramp.fiat_crypto</span><span class="tool">card.manage</span><span class="tool">transaction.approve</span>
+      </div>
+    </div>
+    <div class="strip" id="strip" aria-label="Capturas de la app actual">
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6842.jpg" alt="Bienvenida actual de belo"><figcaption>Bienvenida hoy</figcaption></figure>
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6845.jpg" alt="Inicio de sesión actual"><figcaption>Inicio de sesión</figcaption></figure>
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6852.jpg" alt="Inicio actual de la app"><figcaption>Inicio hoy</figcaption></figure>
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6853.jpg" alt="Alcancías actuales"><figcaption>Alcancías</figcaption></figure>
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6855.jpg" alt="Elección de moneda de alcancía"><figcaption>Moneda de la alcancía</figcaption></figure>
+      <figure class="shot" style="margin:0"><img src="antes/IMG_6843.jpg" alt="Bienvenida, pagar con libertad"><figcaption>Pagá y cobrá</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 02 Problema -->
+  <section class="words" id="problema" data-chap="02 · El problema">
+    <div class="stick"><div class="wrap">
+      <span class="mono">02 · El problema</span>
+      <p id="wordline" style="margin-top:20px">Pesos, dólares, reales, cripto, dos tarjetas, Pix y QR. <span class="hl">Muchas monedas.</span> <span class="hl">Muchas decisiones.</span> Y nadie que te explique qué pasa con tu plata.</p>
+    </div></div>
+  </section>
+  <section class="chap" style="padding-top:0" data-chap="02 · El problema">
+    <div class="wrap">
+      <div class="grid3">
+        <article class="card glass" data-r><span class="sev a">Confianza</span><h3>Plata que no aparece</h3><p>Transferencias “en progreso” durante días y cuentas pausadas sin explicar qué falta.</p></article>
+        <article class="card glass" data-r="2"><span class="sev a">Soporte</span><h3>No hay con quién hablar</h3><p>Trustpilot 1,6 sobre 5, con reseñas sin respuesta. La queja que más se repite.</p></article>
+        <article class="card glass" data-r="3"><span class="sev m">Transparencia</span><h3>El costo no se ve</h3><p>“Sin comisiones”, pero el costo está en el spread. Nadie sabe cuánto pagó.</p></article>
+        <article class="card glass" data-r><span class="sev o">Oportunidad</span><h3>79,2%</h3><p>dejó de pagar al menos una obligación en los últimos tres meses.</p></article>
+        <article class="card glass" data-r="2"><span class="sev o">Oportunidad</span><h3>4 instituciones</h3><p>usa cada persona en promedio. Nadie tiene la foto completa de su plata.</p></article>
+        <article class="card glass" data-r="3"><span class="sev m">La barrera</span><h3>77%</h3><p>teme darle permiso a un agente para mover su plata. El control tiene que estar a la vista.</p></article>
+      </div>
+      <div class="persona glass" data-r>
+        <div class="avatar">C</div>
+        <div><span class="mono">Para quién</span><h3 class="mid" style="margin-top:6px">Caro, diseñadora freelance en Rosario</h3>
+          <ul><li>Cobra en dólares de clientes de Miami, Madrid y Austin.</li><li>Un mes cobra 3 veces más que otro y nunca sabe cuánto va a entrar.</li><li>Es monotributista y no sabe cuánto separar ni cuándo se pasa de categoría.</li><li>No tiene aguinaldo, vacaciones pagas ni colchón.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Mercado -->
+  <section class="hscroll" id="mercado" data-chap="03 · El mercado">
+    <div class="stick">
+      <div class="wrap"><span class="mono">03 · El mercado</span><h2 class="big" style="margin-top:14px">Todos tienen un chat.<br><span class="vio">Pocos actúan por vos.</span></h2></div>
+      <div class="track" id="track">
+        <article class="mcard glass"><div class="who"><span class="mono">Argentina</span><span class="lvl x">Ejecuta con OK</span></div><h3>Mercado Pago</h3><p>Asistente con voz y texto, más de 100 funciones y un globito siempre presente.</p><p class="lesson">Es la vara local. No competir en “asistente general”.</p></article>
+        <article class="mcard glass"><div class="who"><span class="mono">Argentina</span><span class="lvl s">Sugiere</span></div><h3>Ualá</h3><p>“Pendientes” detecta vencimientos y los muestra en la home.</p><p class="lesson">Lo proactivo en la home funciona.</p></article>
+        <article class="mcard glass"><div class="who"><span class="mono">Reino Unido</span><span class="lvl x">Ejecuta con OK</span></div><h3>Revolut</h3><p>Gastos, suscripciones y viajes. Biometría para todo lo sensible.</p><p class="lesson">La aprobación biométrica es el estándar.</p></article>
+        <article class="mcard glass"><div class="who"><span class="mono">Brasil</span><span class="lvl x">Ejecuta con OK</span></div><h3>Nubank</h3><p>Transferencias por chat de 70 segundos a menos de 30.</p><p class="lesson">Medir el impacto en segundos ahorrados.</p></article>
+        <article class="mcard glass"><div class="who"><span class="mono">Estados Unidos</span><span class="lvl s">Sugiere</span></div><h3>Cleo</h3><p>Coach financiero con personalidad propia.</p><p class="lesson">El tono y el personaje hacen que la gente vuelva.</p></article>
+        <article class="mcard glass cn"><div class="who"><span class="mono">China</span><span class="lvl x">Ejecuta solo</span></div><h3>WeChat Pay</h3><p>Una tarjeta exclusiva para agentes, separada de la cuenta principal (2026).</p><p class="lesson">Autonomía sin darle la cuenta entera.</p></article>
+        <article class="mcard glass cn"><div class="who"><span class="mono">China</span><span class="lvl x">Ejecuta solo</span></div><h3>Alipay</h3><p>El agente tiene la llave de la cuenta dentro de un límite. Más de 100 M de usuarios en pagos con IA.</p><p class="lesson">Los límites son el producto.</p></article>
+        <article class="mcard glass us"><div class="who"><span class="mono">Argentina y Brasil</span><span class="lvl x">MCP abierto</span></div><h3>belo</h3><p>Ocho herramientas para agentes externos, sin asistente en la app.</p><p class="lesson">El hueco: plata en varias monedas que cruza fronteras. Nadie en la región lo resolvió.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Camino -->
+  <section class="chap" id="camino" data-chap="04 · Cómo llegamos">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>04 · Cómo llegamos</span><h2 class="big" data-r="2">Tres versiones.<br><span class="vio">Cada una corrigió a la anterior.</span></h2></div>
+      <div class="timeline" id="timeline"><div class="line"><span id="tline"></span></div>
+        <div class="tl" data-r><div><span class="mono">Investigación</span><h3>Radar agéntico</h3><p class="lead">Belo hoy, sus falencias, lo que le pasa a la gente y diez ideas puntuadas.</p></div>
+          <div class="why glass"><b>Qué aprendimos</b>Una función estrella, no diez. Jugar donde Mercado Pago no llega: varias monedas y entre países.</div></div>
+        <div class="tl" data-r><div><span class="mono">Versión 1</span><h3>Copiloto multimoneda</h3><p class="lead">El usuario escribía reglas y el agente repartía cada cobro.</p></div>
+          <div class="why glass"><b>Por qué cambiamos</b>Si la persona no sabe qué necesita, usa el 10% de la herramienta. Había que empezar por conocerla.</div></div>
+        <div class="tl" data-r><div><span class="mono">Versión 2</span><h3>Sueldo propio</h3><p class="lead">Diagnóstico de 6 meses, metas, un sueldo fijo para freelancers y un mandato con límites.</p></div>
+          <div class="why glass"><b>Por qué cambiamos</b>Se sentía un flujo, no un asistente. Faltaba presencia, voz y una marca que se sintiera nueva.</div></div>
+        <div class="tl now" data-r><div><span class="mono">Versión 3 · hoy</span><h3>Beli</h3><p class="lead">Un personaje siempre presente, diagnóstico automático, metas sin límite, compras al mejor precio y su propia tarjeta.</p></div>
+          <div class="why glass"><b>Lo que la hace distinta</b>Te conoce, te ayuda a decidir y actúa por vos solo dentro de lo que firmaste. <a href="../prototipos/v3-beli.html">Ver prototipo →</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Beli -->
+  <section class="chap" id="beli" data-chap="05 · Beli">
+    <div class="wrap beli-stage">
+      <div class="beli-big" id="bigBeli" data-r></div>
+      <div class="controls">
+        <span class="mono" data-r>05 · Presentamos a Beli</span>
+        <h2 class="big" data-r="2">Simple, con emociones<br><span class="accent">y del color que elijas.</span></h2>
+        <p class="lead" data-r="3">Su boca es la sonrisa de belo. Escucha, piensa, se alegra, se preocupa y festeja según lo que pasa con tu plata.</p>
+        <div class="swatches" id="swatches" data-r="3"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px" id="moods" data-r="4"></div>
+        <div class="rules" data-r="4">
+          <div class="rule glass"><b>Solo mira, no mueve</b><span>Para mover plata necesita tu firma.</span></div>
+          <div class="rule glass"><b>Tus datos quedan en tu cuenta</b><span>Cifrados. No se venden.</span></div>
+          <div class="rule glass"><b>Todo queda registrado</b><span>Y se puede deshacer.</span></div>
+          <div class="rule glass"><b>Vos decidís qué sabe</b><span>Lo ves y lo borrás.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Así funciona -->
+  <section class="how" id="funciona" data-chap="06 · Así funciona">
+    <div class="stick wrap">
+      <div class="texts" id="texts"><div class="progress" id="hprog"></div></div>
+      <div class="phone3d"><div class="phone" id="phone"><div class="scr" id="scr"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 07 Sueldo -->
+  <section class="chap" id="sueldo" data-chap="07 · Sueldo propio">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>07 · El diferencial</span><h2 class="big" data-r="2">Un sueldo para quien<br><span class="accent">no tiene jefe.</span></h2>
+        <p class="lead" data-r="3">Los ingresos irregulares en dólares se convierten en un sueldo fijo en pesos el 1° de cada mes. Los meses buenos llenan un colchón; los flojos los cubre él. Y hay aguinaldo propio en junio y diciembre.</p></div>
+      <div class="split">
+        <div class="glass" style="padding:24px" data-r><svg class="chart" id="incomeChart" viewBox="0 0 520 260" role="img" aria-label="Ingresos de mayo a octubre contra un sueldo fijo"></svg>
+          <p class="mono" style="margin-top:10px">Ingresos de Caro en USD · la línea es su sueldo más impuestos</p></div>
+        <div class="receipt" data-r="2">
+          <div class="h"><b>Recibo de sueldo</b><span style="font-size:.8rem; color:#5E5A6E">Diciembre 2026 · N.º 0001</span></div>
+          <div class="l"><span>Promedio de cobros</span><span>USD 1.510</span></div>
+          <div class="l s"><span>Fondo de emergencia</span><span>− USD 150</span></div>
+          <div class="l s"><span>Jubilación</span><span>− USD 150</span></div>
+          <div class="l s"><span>Monotributo e impuestos</span><span>− USD 60</span></div>
+          <div class="l s"><span>Metas (notebook y Floripa)</span><span>− USD 230</span></div>
+          <div class="l s"><span>Colchón en dólares</span><span>− USD 277</span></div>
+          <div class="l"><span>Aguinaldo propio (jun y dic)</span><span>$ 410.000</span></div>
+          <div class="net"><span>Cobrás el 1° de cada mes</span><b>$ 820.000</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Tarjeta -->
+  <section class="chap" id="tarjeta" data-chap="08 · Tarjeta de Beli">
+    <div class="wrap split">
+      <div class="cardwrap" data-r><div class="bcard" id="bcard">
+        <div class="r" style="align-items:flex-start"><span style="font-family:var(--ui); font-weight:800; font-size:1.3rem">Beli · virtual</span><span id="cardBeli"></span></div>
+        <div class="r"><span>•••• 4021<br><span style="color:var(--muted)">Separada de tu cuenta</span></span><span style="text-align:right"><span style="color:var(--muted)">Disponible</span><br><b style="font-family:var(--ui); font-size:1.6rem">USD 300</b></span></div></div></div>
+      <div style="display:grid; gap:20px">
+        <span class="mono" data-r>08 · Autonomía con límites</span>
+        <h2 class="big" data-r="2">Beli tiene su<br><span class="vio">propia tarjeta.</span></h2>
+        <p class="lead" data-r="3">Una tarjeta virtual aparte, con plata asignada. Beli la usa sola dentro de estos límites, y Caro la firma una vez con Face ID.</p>
+        <div class="limits" data-r="3">
+          <div class="lim glass"><div>Suscripciones</div><span>Paga y da de baja las que no usás</span><b>USD 60/mes</b></div>
+          <div class="lim glass"><div>Compras con precio objetivo</div><span>Solo metas ya juntadas, al precio que elegiste</span><b>Hasta la meta</b></div>
+          <div class="lim glass"><div>Invertir por vos<span class="flag">Socio CNV</span></div><span>Según tu perfil, nunca con rendimiento “garantizado”</span><b>USD 100/mes</b></div>
+        </div>
+        <p class="lead" data-r="4" style="font-size:.95rem">Siempre pregunta antes de mandar plata a otra persona, gastar fuera de límites o cambiar el plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 Antes y después -->
+  <section class="chap" id="antes" data-chap="09 · Antes y después">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>09 · Antes y después</span><h2 class="big" data-r="2">La misma belo.<br><span class="accent">Una nueva era.</span></h2>
+        <p class="lead" data-r="3">Arrastrá la línea para comparar. Los colores de belo pasan a ser acento de una versión más premium.</p></div>
+      <div class="tabs" id="tabs" data-r></div>
+      <div class="compare-wrap">
+        <div class="compare" id="compare">
+          <div class="before" id="before"></div>
+          <div class="after" id="after"></div>
+          <span class="tagL">Hoy</span><span class="tagR">Con Beli</span>
+          <span class="handle"></span>
+          <input type="range" min="0" max="100" value="50" id="range" aria-label="Comparar antes y después">
+        </div>
+        <div class="diffs" id="diffs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 Identidad -->
+  <section class="chap" id="identidad" data-chap="10 · Nueva identidad">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>10 · Nueva identidad</span><h2 class="big" data-r="2">Negro, vidrio<br><span class="vio">y la sonrisa de siempre.</span></h2>
+        <p class="lead" data-r="3">No borramos la marca: el violeta y la sonrisa menta pasan a ser acentos sobre un negro elegante, con vidrio, bordes redondeados y movimiento. Dirección provisoria, a definir en Figma.</p></div>
+      <div class="palette">
+        <div class="sw" style="background:#050507" data-r><b>Negro</b>#050507</div>
+        <div class="sw glass" data-r="2"><b>Vidrio</b>blanco 6–10%</div>
+        <div class="sw" style="background:#6A1CFF" data-r="3"><b>Violeta belo</b>#6A1CFF</div>
+        <div class="sw" style="background:#2BF5B4; color:#03140E" data-r="4"><b>Sonrisa</b>#2BF5B4</div>
+        <div class="sw" style="background:#F4F2F8; color:#0B0A10" data-r><b>Papel</b>#F4F2F8</div>
+        <div class="sw" style="background:linear-gradient(160deg,#FFC15E,#FF7A6B); color:#1A0805" data-r="2"><b>Avisos</b>ámbar y coral</div>
+      </div>
+      <div class="type">
+        <div class="card glass" data-r><span class="sp" style="font-family:var(--display); font-weight:200">Aa</span><b>Outfit</b><p>Títulos grandes y finos, para contar la historia.</p></div>
+        <div class="card glass" data-r="2"><span class="sp" style="font-family:var(--ui); font-weight:800">Aa</span><b>Figtree</b><p>La app: clara, amigable y juvenil.</p></div>
+        <div class="card glass" data-r="3"><span class="sp" style="font-family:var(--mono)">Aa</span><b>Geist Mono</b><p>Etiquetas y lo técnico, como las herramientas del MCP.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 MCP -->
+  <section class="chap" id="mcp" data-chap="11 · Cómo se construye">
+    <div class="wrap split">
+      <div style="display:grid; gap:20px">
+        <span class="mono" data-r>11 · Cómo se construye</span>
+        <h2 class="big" data-r="2">Sobre el MCP<br><span class="vio">que belo ya tiene.</span></h2>
+        <p class="lead" data-r="3">Beli usa las ocho herramientas actuales y propone seis nuevas para lo que hoy falta: memoria, voz, compras, límites del agente, inversión e importar resúmenes.</p>
+        <div data-r="4" style="display:flex; gap:16px; flex-wrap:wrap"><span class="tool">existentes</span><span class="tool new">propuestas</span></div>
+      </div>
+      <div class="orbit" id="orbit" data-r="2"><span class="ringx o1"></span><span class="ringx o2"></span><div class="center" id="orbitBeli"></div></div>
+    </div>
+  </section>
+
+  <!-- 12 Impacto -->
+  <section class="chap" id="impacto" data-chap="12 · Impacto">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>12 · Impacto</span><h2 class="big" data-r="2">Bueno para Caro.<br><span class="accent">Bueno para belo.</span></h2></div>
+      <div class="metrics">
+        <div class="metric glass" data-r><b data-count="6" data-suf=" → 0">0</b><span>pasos para repartir un cobro</span></div>
+        <div class="metric glass" data-r="2"><b data-count="346" data-pre="USD ">0</b><span>ahorrados en la notebook comprando afuera</span></div>
+        <div class="metric glass" data-r="3"><b data-count="12" data-suf="/12">0</b><span>meses con sueldo, aunque haya meses flojos</span></div>
+        <div class="metric glass" data-r><b>+ USD</b><span>rindiendo dentro de belo en lugar de afuera</span></div>
+        <div class="metric glass" data-r="2"><b>Semanal</b><span>uso en lugar de esporádico: el 1° de cada mes hay un motivo para abrirla</span></div>
+        <div class="metric glass" data-r="3"><b>− tickets</b><span>Beli explica antes de que la gente pregunte</span></div>
+      </div>
+      <p class="mono" style="margin-top:22px">Valores de ejemplo del prototipo. Las cifras de mercado vienen de prensa y de las propias empresas.</p>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="end" id="cierre" data-chap="Cierre">
+    <div class="wrap" style="display:grid; justify-items:center; gap:24px">
+      <div id="endBeli"></div>
+      <h2 class="giant" data-r>Por primera vez,<br>Caro tiene <span class="accent">aguinaldo.</span></h2>
+      <p class="lead" data-r="2">belo, la app que te conoce.</p>
+      <div class="btns" data-r="3">
+        <a class="btn pri" href="../prototipos/v3-beli.html">Probar el prototipo</a>
+        <a class="btn sec" href="https://claude.ai/artifact/1TqQ4v2zCLosvmefDcXXna" target="_blank" rel="noopener">Ver la investigación</a>
+        <button class="btn sec" id="replay">Ver la intro otra vez</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap foot"><span>Prototipo conceptual para la hackatón de belo. No es la app oficial.</span><span>Datos de ejemplo · noviembre 2026</span></div>
+</main>
+
+<nav class="pill glass hide" id="pill" aria-label="Capítulos"><span class="lbl" id="plbl">Inicio</span><span class="bar"><span id="pbar"></span></span><button class="menu" id="pmenu" aria-label="Ver capítulos">☰</button></nav>
+<div class="chapters glass" id="chapters"></div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Beli ---------- */
+  const COLORS = {
+    violeta:{a:'#C4AEFF', b:'#5B1BE0', eye:'#0B0820', smile:'#2BF5B4', label:'Violeta'},
+    menta:{a:'#C8FFE6', b:'#1FC888', eye:'#03140E', smile:'#03140E', label:'Menta'},
+    coral:{a:'#FFC2B8', b:'#EC4E39', eye:'#1A0805', smile:'#FFF1C2', label:'Coral'},
+    cielo:{a:'#C9EEFF', b:'#2884DB', eye:'#031426', smile:'#FFFFFF', label:'Cielo'},
+    ambar:{a:'#FFE9B5', b:'#E9971F', eye:'#1E1203', smile:'#1E1203', label:'Ámbar'}
+  };
+  let color = 'violeta', mood = 'happy', uid = 0;
+  function beli(size, m='idle', ck){
+    const c = COLORS[ck || color], u = 'g' + (++uid);
+    return `<span class="beli m-${m}" style="--s:${size}px" role="img" aria-label="Beli">
+      <svg viewBox="0 0 100 100"><defs><radialGradient id="${u}" cx="34%" cy="26%" r="85%"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></radialGradient></defs>
+      <g class="bd"><rect x="10" y="12" width="80" height="78" rx="34" fill="url(#${u})"/><ellipse cx="33" cy="25" rx="14" ry="5.5" fill="#fff" opacity=".32" transform="rotate(-20 33 25)"/>
+      <g class="e-open" fill="${c.eye}"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
+      <g class="e-happy" fill="none" stroke="${c.eye}" stroke-width="4.5" stroke-linecap="round"><path d="M31.5 48q5.25-8.5 10.5 0"/><path d="M58 48q5.25-8.5 10.5 0"/></g>
+      <g fill="none" stroke="${c.smile}" stroke-width="5.5" stroke-linecap="round"><path class="m-smile" d="M38 66q12 9 24 0"/><path class="m-wide" d="M34 63q16 15 32 0"/><path class="m-flat" d="M41 70q9-3 18 0"/><ellipse class="m-o" cx="50" cy="68" rx="4.5" ry="5"/></g></g>
+      </svg><span class="dots"><i></i><i></i><i></i></span><span class="ring"></span></span>`;
+  }
+  const fmt = n => n.toLocaleString('es-AR');
+
+  /* ---------- Pantallas del teléfono ---------- */
+  const SB = t => `<div class="sb"><span>${t||'9:41'}</span><span>●●● ▮</span></div>`;
+  const wave = n => `<span class="wave">${Array.from({length:n},(_,i)=>`<i style="height:${5+Math.round(Math.abs(Math.sin(i*1.7))*13)}px"></i>`).join('')}</span>`;
+  const SCREENS = {
+    hola: () => `<div class="ps">${SB()}<div style="display:grid; justify-items:center; gap:10px; text-align:center; margin-top:16px">${beli(110,'happy')}<b style="font-size:24px; letter-spacing:-.02em">Hola, soy Beli</b><small style="font-size:12px">Te ayudo a entender tu plata y a decidir con conciencia.</small>
+      <div style="display:flex; gap:8px">${Object.values(COLORS).map((c,i)=>`<i style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 30%, ${c.a}, ${c.b}); ${i===0?'box-shadow:0 0 0 2px #050507, 0 0 0 4px #fff':''}"></i>`).join('')}</div></div>
+      <div class="g" style="padding:4px 12px">${['Solo miro, no muevo nada','Tus datos quedan en tu cuenta','Todo queda registrado','Vos decidís qué sé'].map((t,i)=>`<div class="row" style="padding:9px 0; ${i?'border-top:1px solid var(--edge)':''}; justify-content:flex-start; gap:10px"><i style="width:26px; height:26px; border-radius:9px; background:var(--glass-2)"></i><span>${t}</span></div>`).join('')}</div>
+      <div style="margin-top:auto; padding:13px; border-radius:999px; background:var(--ink); color:#0B0A10; text-align:center; font-weight:700">Empezar con Beli</div></div>`,
+    inicio: () => `<div class="ps">${SB()}<div class="row"><div class="row" style="gap:8px"><i style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#FFB3A6,#6A1CFF)"></i><div><small>Buen día</small><b style="display:block">Caro</b></div></div></div>
+      <div><small>Tu plata, todo junto</small><div class="amt">USD 2.739<span>,74</span></div><small style="color:var(--mint); font-weight:600">+ USD 0,33 hoy · rindiendo</small></div>
+      <div class="qa"><span><i></i>Ingresar</span><span><i></i>Enviar</span><span><i></i>Cambiar</span><span><i></i>Pagar</span></div>
+      <div class="diag">${beli(40,'happy')}<span><b style="display:block">Ya te conozco un poco</b><small style="color:#CFC8EA">Encontré 3 cosas de tu plata.</small></span></div>
+      <div class="row" style="gap:8px"><div class="g" style="flex:1; padding:11px; background:linear-gradient(145deg,#2B2838,#15131D)"><small>Dólares</small><b style="display:block">USD 2.340</b><small style="color:var(--mint)">5,2% anual</small></div><div class="g" style="flex:1; padding:11px"><small>Pesos</small><b style="display:block">$ 412.300</b><small style="color:var(--mint)">21% TNA</small></div></div>
+      <div class="dock g"><i class="on"></i><i></i><i></i><i></i></div><div class="globo">${beli(36,'idle')}<span class="badge">2</span></div></div>`,
+    cuenta: () => `<div class="ps">${SB()}<b style="text-align:center">Tu cuenta</b>
+      <div class="g row" style="padding:12px; justify-content:flex-start; gap:12px"><div style="width:52px; height:52px; border-radius:50%; background:conic-gradient(var(--mint) 72%, var(--glass-2) 0); display:grid; place-items:center"><span style="width:40px; height:40px; border-radius:50%; background:#0C0B12; display:grid; place-items:center; font-weight:800; font-size:12px">72%</span></div><div><b>Qué tan bien te conozco</b><small style="display:block">Completá tu perfil</small></div></div>
+      <div class="g" style="padding:12px"><svg viewBox="0 0 280 90" width="100%">${[1150,1900,700,1450,2200,1650].map((v,i)=>`<rect x="${i*46+10}" y="${84-v/2400*76}" width="26" height="${v/2400*76}" rx="7" fill="${v<1000?'#FFC15E':'#6A1CFF'}"/>`).join('')}<line x1="0" x2="280" y1="${84-541/2400*76}" y2="${84-541/2400*76}" stroke="#2BF5B4" stroke-dasharray="3 3"/></svg></div>
+      <div class="g ins"><b>3,1×</b><span>Tu mejor mes cobraste 3 veces más que el peor.</span></div>
+      <div class="g ins"><b>$ 41 mil</b><span>Perdieron tus pesos quietos contra la inflación.</span></div>
+      <div class="g ins"><b>USD 14</b><span>Por mes en suscripciones que no abriste.</span></div></div>`,
+    charla: () => `<div class="ps">${SB()}<div style="display:grid; justify-items:center; gap:4px">${beli(84,'listen')}<small>Te escucho…</small></div>
+      <div class="msg u"><div class="row" style="gap:8px; justify-content:flex-start"><i style="width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.25)"></i>${wave(22)}<small style="color:#fff">0:07</small></div><div style="font-style:italic; opacity:.85; margin-top:5px">“El 5 pago el alquiler, 260 lucas. Lo de Laura fue la clase de inglés.”</div></div>
+      <div class="msg b">Anotado:<br><span style="color:var(--mint)">✓</span> Alquiler de $ 260.000 el 5/12<br><span style="color:var(--mint)">✓</span> Laura Ríos → Clases<br>Te quedan <b>$ 148.000</b> libres hasta el 30.</div>
+      <div class="row" style="margin-top:auto; gap:8px"><div class="g" style="flex:1; padding:13px 14px; border-radius:999px; color:var(--dim)">Escribile a Beli…</div><i style="width:48px; height:48px; border-radius:50%; background:var(--mint)"></i></div></div>`,
+    base: () => `<div class="ps">${SB()}<b style="text-align:center">Tu plan</b>
+      <div class="g row" style="padding:12px; gap:12px; justify-content:flex-start">${beli(52,'happy')}<div style="flex:1; display:grid; gap:6px"><div class="row"><b>Salud del plan</b><b style="color:var(--mint)">Sano</b></div><div class="meter"><span style="width:78%"></span></div></div></div>
+      <small style="font-weight:700; color:var(--ink)">Tu base</small>
+      ${['Fondo de emergencia','Jubilación','Impuestos'].map(t=>`<div class="it"><i class="ii"></i><span><b>${t}</b></span><i class="tg"></i></div>`).join('')}
+      <small style="font-weight:700; color:var(--ink)">Tus metas</small>
+      <div class="it"><i class="ii"></i><span><b>Notebook nueva</b></span><i class="tg"></i></div><div class="it"><i class="ii"></i><span><b>Floripa en enero</b></span><i class="tg"></i></div><div class="it off"><i class="ii"></i><span><b>Auto usado</b></span><i class="tg"></i></div></div>`,
+    compra: () => `<div class="ps">${SB()}<b style="text-align:center">Meta · Notebook</b>
+      <div class="row" style="gap:12px; justify-content:flex-start"><i style="width:64px; height:64px; border-radius:18px; background:linear-gradient(145deg,#3A3650,#14121C)"></i><div style="flex:1"><b>Notebook 14" · 16 GB</b><small style="display:block">Juntaste USD 1.310 de 1.420</small><div class="meter" style="margin-top:6px"><span style="width:92%; background:var(--violet-2)"></span></div></div></div>
+      <div class="p off row"><span><b>Afuera, con tu tarjeta en dólares</b><small style="display:block; color:#5E5A6E">Con envío e impuestos estimados</small></span><b>USD 1.450</b></div>
+      <div class="g off row"><span>Tienda Dos · Argentina</span><b>$ 2.290.000</b></div>
+      <div class="g off row"><span>Tienda Uno · Argentina</span><b>$ 2.390.000</b></div>
+      <div class="g" style="padding:12px"><svg viewBox="0 0 280 60" width="100%"><path d="M0 18 L31 22 L62 15 L93 26 L124 30 L155 25 L186 34 L217 36 L248 32 L280 42" fill="none" stroke="#A27BFF" stroke-width="2.5"/><line x1="0" x2="280" y1="48" y2="48" stroke="#2BF5B4" stroke-dasharray="3 3"/></svg><small>Comprámela si baja de USD 1.420</small></div></div>`,
+    sueldo: () => `<div class="ps">${SB()}<div class="row" style="gap:10px; justify-content:flex-start">${beli(46,'happy')}<div><b>Te armé un sueldo</b><small style="display:block">Lo mismo todos los meses</small></div></div>
+      <div class="p rc"><div class="row" style="border-bottom:1px dashed #C9C5D6; padding-bottom:6px"><b style="font-family:var(--mono); font-size:10px; letter-spacing:.08em">RECIBO DE SUELDO</b><small style="color:#5E5A6E">Dic 2026</small></div>
+        <div class="l"><span>Promedio de cobros</span><span>USD 1.510</span></div><div class="l"><span>Base y metas</span><span>− USD 590</span></div><div class="l"><span>Colchón</span><span>− USD 277</span></div><div class="l"><span>Aguinaldo propio</span><span>$ 410.000</span></div>
+        <div class="net"><span>El 1° de cada mes</span><b>$ 820.000</b></div></div>
+      <div class="g" style="padding:11px"><small>Los meses buenos llenan tu colchón. Los flojos, como julio, los cubre él.</small></div></div>`,
+    avisos: () => `<div class="ps">${SB('14:34')}<div class="lock"><small style="font-size:13px; color:#D9D6E4">Martes 25 de noviembre</small><b>14:34</b></div>
+      <div style="display:grid; gap:8px; margin-top:14px">${[['Llegaron USD 1.200 de Acme','Los repartí según tu plan.','happy'],['Compré tu notebook','Bajó a USD 1.415. Llega el 9/12.','celebrate'],['Ojo con el monotributo','Llegás al 81% del tope.','worry']].map(n=>`<div class="nt"><span>${beli(30,n[2])}</span><span><b>${n[0]}</b>${n[1]}</span></div>`).join('')}</div></div>`
+  };
+
+  /* ---------- Preloader e intro ---------- */
+  let soundOn = true, entered = false;
+  const LINES = ['<span class="c">belo@agentic ~ %</span>','<span class="k">$</span> mcp connect belo --tools 8','<span class="c"># 8 herramientas listas</span>','<span class="k">$</span> beli init --te-conoce','<span class="k">$</span> beli --propone --vos-decidis','<span class="c">▸ listo para conocerte</span>'];
+  function typeLines(){
+    const el = $('#typed'); let i = 0;
+    const next = () => { if (entered || i >= LINES.length){ el.innerHTML += i>=LINES.length ? '<span class="caret"></span>' : ''; return; } el.innerHTML += LINES[i++] + '<br>'; setTimeout(next, reduce ? 0 : 420); };
+    next();
+  }
+  function preload(){
+    const c = $('#count'), t0 = performance.now(), dur = reduce ? 10 : 1500;
+    const step = now => { const p = Math.min(1,(now-t0)/dur); c.textContent = Math.round(p*100); if (p < 1) requestAnimationFrame(step); else { $('#pre').classList.add('gone'); typeLines(); } };
+    requestAnimationFrame(step);
+  }
+  // vidrio líquido que se mueve
+  const turb = $('#turb'); let tt = 0;
+  (function liquid(){ if (!reduce){ tt += .004; turb.setAttribute('baseFrequency', (0.008 + Math.sin(tt)*0.003).toFixed(4) + ' ' + (0.011 + Math.cos(tt*.8)*0.003).toFixed(4)); } if (!$('#intro').classList.contains('gone')) requestAnimationFrame(liquid); })();
+  // el cubo sigue al puntero
+  const cube = $('#cube');
+  $('#intro').addEventListener('pointermove', e => { if (entered) return; const x = e.clientX/innerWidth - .5, y = e.clientY/innerHeight - .5; cube.style.transform = `rotateY(${x*24}deg) rotateX(${-y*24}deg)`; });
+
+  function say(){
+    if (!soundOn || !('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance('Hola, soy Beli');
+    const vs = speechSynthesis.getVoices();
+    u.voice = vs.find(v=>/es[-_]AR/i.test(v.lang)) || vs.find(v=>/es[-_](MX|US|419)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+    u.lang = u.voice ? u.voice.lang : 'es-AR'; u.pitch = 1.3; u.rate = 1;
+    try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+  }
+  function enter(){
+    if (entered) return; entered = true;
+    cube.style.transform = '';
+    $('#runbar').style.opacity = 0;
+    cube.classList.add('morph');
+    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); cube.classList.add('alive'); }, reduce ? 0 : 1300);
+    setTimeout(finishIntro, reduce ? 300 : 3300);
+  }
+  function typeHello(txt){ const h = $('#hello'); h.textContent = ''; [...txt].forEach((ch,i)=> setTimeout(()=>{ h.textContent += ch; }, reduce ? 0 : i*55)); }
+  function finishIntro(){
+    $('#intro').classList.add('gone');
+    document.body.classList.remove('locked');
+    $('#pill').classList.remove('hide');
+    window.scrollTo(0,0);
+    setTimeout(revealCheck, 50);
+  }
+  $('#enter').addEventListener('click', enter);
+  $('#skip').addEventListener('click', ()=>{ entered = true; finishIntro(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#intro').classList.contains('gone')) enter(); });
+  $$('[data-sound]').forEach(b => b.addEventListener('click', ()=>{ soundOn = b.dataset.sound === '1'; $$('[data-sound]').forEach(x=>x.classList.toggle('on', x===b)); }));
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  $('#replay').addEventListener('click', ()=>{
+    entered = false; cube.classList.remove('morph','alive'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
+    $('#intro').classList.remove('gone'); document.body.classList.add('locked'); $('#pill').classList.add('hide'); typeLines();
+  });
+
+  /* ---------- Contenido dinámico ---------- */
+  $('#heroBeli').innerHTML = beli(Math.min(340, innerWidth*.6), 'happy');
+  $('#cardBeli').innerHTML = beli(64, 'happy');
+  $('#orbitBeli').innerHTML = beli(120, 'think') + '<span class="mono">Beli</span>';
+  $('#endBeli').innerHTML = beli(150, 'celebrate');
+  function renderBig(){ $('#bigBeli').innerHTML = beli(Math.min(380, innerWidth*.7), mood); }
+  renderBig();
+  $('#swatches').innerHTML = Object.entries(COLORS).map(([k,c])=>`<button class="swatch ${k===color?'on':''}" style="--a:${c.a}; --b:${c.b}" data-color="${k}" aria-label="${c.label}"></button>`).join('');
+  $('#moods').innerHTML = [['idle','Tranqui'],['listen','Escucha'],['think','Piensa'],['happy','Contento'],['worry','Preocupado'],['celebrate','Festeja']].map(m=>`<button class="chip ${m[0]===mood?'on':''}" data-mood="${m[0]}">${m[1]}</button>`).join('');
+  $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-color]'); if(!b) return; color = b.dataset.color; $$('#swatches .swatch').forEach(x=>x.classList.toggle('on', x===b)); renderBig(); });
+  $('#moods').addEventListener('click', e => { const b = e.target.closest('[data-mood]'); if(!b) return; mood = b.dataset.mood; $$('#moods .chip').forEach(x=>x.classList.toggle('on', x===b)); renderBig(); });
+
+  // órbita de herramientas
+  const OLD = ['auth.sign_in','account.balances','account.yields','account.activity','exchange.fx','ramp.fiat_crypto','card.manage','transaction.approve'];
+  const NEW = ['memory.save','voice.transcribe','commerce.search','agent.mandate','invest.order','doc.read'];
+  const orbit = $('#orbit');
+  OLD.forEach((t,i)=>{ const a = i/OLD.length*Math.PI*2 - Math.PI/2; const s = document.createElement('span'); s.className = 'tool'; s.textContent = t; s.style.left = (50+Math.cos(a)*46)+'%'; s.style.top = (50+Math.sin(a)*46)+'%'; orbit.appendChild(s); });
+  NEW.forEach((t,i)=>{ const a = i/NEW.length*Math.PI*2 - Math.PI/3; const s = document.createElement('span'); s.className = 'tool new'; s.textContent = t; s.style.left = (50+Math.cos(a)*28)+'%'; s.style.top = (50+Math.sin(a)*28)+'%'; orbit.appendChild(s); });
+
+  // gráfico de ingresos
+  (function(){
+    const M = [['May',1150],['Jun',1900],['Jul',700],['Ago',1450],['Sep',2200],['Oct',1650]], W=520, H=260, top=24, bot=30, max=2400, slot=W/6, bw=44;
+    const y = v => top + (H-top-bot)*(1-v/max), line = 643+60;
+    let s = [0,1200,2400].map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/>`).join('');
+    M.forEach(([m,v],i)=>{ const x = i*slot+(slot-bw)/2; s += `<rect class="b" style="transition-delay:${i*.1}s" x="${x}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="12" fill="${v<line?'#FFC15E':'#6A1CFF'}"/><text class="val" x="${x+bw/2}" y="${y(v)-7}" text-anchor="middle">${fmt(v)}</text><text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${m}</text>`; });
+    s += `<line class="ln" x1="0" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="#2BF5B4" stroke-width="2.5"/><text x="${W-4}" y="${y(line)-8}" text-anchor="end" style="fill:#2BF5B4; font-weight:700">Tu sueldo + impuestos: USD 703</text>`;
+    $('#incomeChart').innerHTML = s;
+  })();
+
+  // así funciona
+  const STEPS = [
+    ['Te conoce','La home avisa sola','Saldo unificado que rinde a la vista y un aviso de diagnóstico, sin que Caro lo pida. Beli flota siempre a un toque y ahí viven la ayuda y las notificaciones.','inicio'],
+    ['Te conoce','Tocás el saldo y entendés tu plata','Ingresos que varían 3 veces, pesos que pierden contra la inflación y suscripciones sin uso. Cada hallazgo trae una acción.','cuenta'],
+    ['Te conoce','Le hablás como a un amigo','Un audio con el alquiler y qué fue una transferencia. Beli escucha, anota y te dice cuánto te queda libre.','charla'],
+    ['Tu plan','Base fija, metas libres','Fondo de emergencia, jubilación e impuestos como base. Metas sin límite, con un indicador de salud y Beli que cambia de ánimo.','base'],
+    ['Tu plan','Compra al mejor precio','Compara 14 tiendas con comprarla afuera en dólares, vigila el precio y la compra cuando baja.','compra'],
+    ['Tu plan','Tu sueldo propio','Un sueldo fijo en pesos el 1° de cada mes, colchón en dólares y aguinaldo propio.','sueldo'],
+    ['Trabaja con vos','Trabaja sola, con límites','Reparte el cobro, compra la notebook con su tarjeta y avisa del tope del monotributo. Todo se puede deshacer.','avisos']
+  ];
+  const texts = $('#texts');
+  texts.insertAdjacentHTML('afterbegin', STEPS.map((s,i)=>`<div class="fstep ${i===0?'on':''}"><span class="act">${String(i+1).padStart(2,'0')} · ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join(''));
+  $('#hprog').innerHTML = STEPS.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('');
+  const scr = $('#scr'), phone = $('#phone'); let curStep = -1;
+  function setStep(i){
+    if (i === curStep) return; const first = curStep < 0; curStep = i;
+    $$('.fstep').forEach((el,k)=>el.classList.toggle('on', k===i));
+    $$('#hprog i').forEach((el,k)=>el.classList.toggle('on', k<=i));
+    if (first){ scr.innerHTML = SCREENS[STEPS[i][3]](); return; }
+    scr.classList.add('swap');
+    setTimeout(()=>{ scr.innerHTML = SCREENS[STEPS[i][3]](); scr.classList.remove('swap'); }, 300);
+  }
+  setStep(0);
+
+  // antes y después
+  const PAIRS = [
+    {k:'inicio', t:'Inicio', img:'antes/IMG_6852.jpg', after:'inicio', d:[['Hoy','Un saldo por moneda, banners de promoción y atajos.'],['Con Beli','Todo junto en una moneda, rindiendo a la vista, y un aviso que te explica tu plata.'],['Hoy','Ayuda (?) y notificaciones (campana) son tres botones sueltos arriba.'],['Con Beli','La ayuda y los avisos viven dentro de Beli: un solo lugar para preguntar y enterarte.']]},
+    {k:'metas', t:'Alcancías → Metas', img:'antes/IMG_6855.jpg', after:'base', d:[['Hoy','Elegís categoría y moneda solo, con “Sugerida” en la tasa más alta.'],['Con Beli','Base recomendada y metas con salud del plan. La moneda depende de cuándo vas a usar la plata.'],['Hoy','Rendimientos sin explicar el riesgo.'],['Con Beli','Siempre “estimado”, nunca “garantizado”.']]},
+    {k:'bienvenida', t:'Bienvenida', img:'antes/IMG_6842.jpg', after:'hola', d:[['Hoy','Fotos y frases generales: “una nueva forma de manejar tus finanzas”.'],['Con Beli','Te presenta a Beli, elegís su color y ves sus reglas de confianza.'],['Hoy','El valor se descubre después.'],['Con Beli','La primera pantalla ya dice qué hace por vos.']]}
+  ];
+  let pair = 0;
+  function renderPair(){
+    const p = PAIRS[pair];
+    $('#tabs').innerHTML = PAIRS.map((x,i)=>`<button class="chip ${i===pair?'on':''}" data-pair="${i}">${x.t}</button>`).join('');
+    $('#before').innerHTML = `<img src="${p.img}" alt="Pantalla actual: ${p.t}">${p.mask?'':''}`;
+    $('#after').innerHTML = `<div style="position:absolute; inset:0">${SCREENS[p.after]()}</div>`;
+    $('#diffs').innerHTML = [0,2].map(i=>`<div class="diff"><div class="glass"><b>${p.d[i][0]}</b>${p.d[i][1]}</div><div class="glass now"><b>${p.d[i+1][0]}</b>${p.d[i+1][1]}</div></div>`).join('');
+  }
+  renderPair();
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-pair]'); if (b){ pair = +b.dataset.pair; renderPair(); } });
+  $('#range').addEventListener('input', e => $('#compare').style.setProperty('--x', e.target.value + '%'));
+
+  // tarjeta que sigue al puntero
+  const bc = $('#bcard');
+  bc.addEventListener('pointermove', e => { const r = bc.getBoundingClientRect(), x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5; bc.style.transform = `rotateY(${x*18}deg) rotateX(${-y*18}deg)`; });
+  bc.addEventListener('pointerleave', ()=> bc.style.transform = '');
+
+  // capítulos
+  const chaps = []; $$('[data-chap]').forEach(s => { if (!chaps.some(c => c[0] === s.dataset.chap)) chaps.push([s.dataset.chap, s]); });
+  $('#chapters').innerHTML = chaps.map(([n,s])=>`<a href="#${s.id}" data-go="${s.id}"><span>${n.split(' · ')[0].padStart(2,' ')}</span>${n.split(' · ')[1] || n}</a>`).join('');
+  $('#pmenu').addEventListener('click', ()=> $('#chapters').classList.toggle('open'));
+  $('#chapters').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); $('#chapters').classList.remove('open'); document.getElementById(a.dataset.go).scrollIntoView({behavior: reduce?'auto':'smooth'}); });
+
+  /* ---------- Scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold:.15});
+  function revealCheck(){ $$('[data-r]').forEach(el => io.observe(el)); }
+  const counters = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const el = en.target, to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'', t0 = performance.now();
+    const step = n => { const p = Math.min(1,(n-t0)/1400), v = Math.round(to*(1-Math.pow(1-p,3))); el.textContent = pre + fmt(v) + suf; if (p<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); counters.unobserve(el); }), {threshold:.5});
+  $$('[data-count]').forEach(el => counters.observe(el));
+  const chartIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); chartIO.unobserve(en.target); } }), {threshold:.4});
+  chartIO.observe($('#incomeChart'));
+  let celebrated = false;
+  const endIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !celebrated && !reduce){ celebrated = true; confetti(); } }), {threshold:.6});
+  endIO.observe($('#cierre'));
+  function confetti(){ const c = document.createElement('div'); c.className = 'confetti'; const cols = ['#6A1CFF','#2BF5B4','#A27BFF','#FFC15E','#F5F3FA'];
+    c.innerHTML = Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%; background:${cols[i%5]}; animation-delay:${Math.random()*.8}s"></i>`).join(''); document.body.appendChild(c); setTimeout(()=>c.remove(), 3400); }
+
+  const words = $('#wordline'); words.innerHTML = words.innerHTML.replace(/<span class="hl">(.*?)<\/span>/g, '§$1§').split(/(§.*?§|\s+)/).filter(Boolean).map(w => w.startsWith('§') ? w.slice(1,-1).split(' ').map(x=>`<span class="hl">${x}</span>`).join(' ') : /\s+/.test(w) ? ' ' : `<span>${w}</span>`).join('');
+  const wspans = [...words.querySelectorAll('span')];
+  const prog = el => { const r = el.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
+  const strip = $('#strip'), track = $('#track'), hs = $('#mercado'), how = $('#funciona'), prob = $('#problema'), tl = $('#timeline'), tline = $('#tline');
+  let ticking = false;
+  function onScroll(){
+    ticking = false;
+    const docP = scrollY / (document.documentElement.scrollHeight - innerHeight);
+    $('#pbar').style.width = (docP*100) + '%';
+    // capítulo actual
+    let name = 'Inicio'; for (const [n,s] of chaps){ if (s.getBoundingClientRect().top < innerHeight*.5) name = n; } $('#plbl').textContent = name;
+    // tira de capturas
+    const sr = strip.getBoundingClientRect(); strip.style.transform = `translateX(${(sr.top - innerHeight) * .35}px)`;
+    // palabras
+    const wp = prog(prob); wspans.forEach((s,i)=> s.classList.toggle('on', i/wspans.length < wp*1.15));
+    // horizontal
+    const hp = prog(hs); track.style.transform = `translateX(${-hp * Math.max(0, track.scrollWidth - innerWidth + 48)}px)`;
+    // timeline
+    const tr = tl.getBoundingClientRect(); tline.style.transform = `scaleY(${Math.min(1, Math.max(0, (innerHeight*.6 - tr.top)/tr.height))})`;
+    // teléfono
+    const p = prog(how), n = STEPS.length, i = Math.min(n-1, Math.floor(p*n)), local = p*n - i;
+    setStep(i);
+    phone.style.transform = reduce ? '' : `rotateY(${(-18 + local*36).toFixed(1)}deg) rotateX(${(6 - local*6).toFixed(1)}deg)`;
+  }
+  addEventListener('scroll', ()=>{ if (!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  preload();
+})();
+</script>
+</body>
+</html>
