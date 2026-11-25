@@ -65,8 +65,9 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     0 0 0 1px rgba(255,255,255,.12), 0 30px 60px -20px rgba(0,0,0,.6), 0 60px 140px -30px rgba(106,28,255,.95), 0 0 90px -10px rgba(43,245,180,.25)}
 .cube:not(.morph){animation:wobble 9s ease-in-out infinite}
 @keyframes wobble{0%,100%{border-radius:22% 24% 21% 23% / 23% 21% 24% 22%} 33%{border-radius:25% 21% 24% 20% / 20% 25% 21% 24%} 66%{border-radius:20% 23% 22% 25% / 24% 22% 20% 23%}}
-.blobs{position:absolute; inset:-12%; filter:url(#liquid) blur(9px) saturate(1.7) brightness(1.08); opacity:.95}
-.blobs i{position:absolute; width:62%; aspect-ratio:1; border-radius:50%; mix-blend-mode:screen; animation:drift 11s ease-in-out infinite alternate}
+.blobs{position:absolute; inset:-30%; filter:url(#liquid) blur(64px) saturate(1.3) brightness(1.08); opacity:.95}
+.frost{position:absolute; inset:0; z-index:1; pointer-events:none; background:rgba(255,255,255,.05); backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px)}
+.blobs i{position:absolute; width:72%; aspect-ratio:1; border-radius:50%; mix-blend-mode:screen; animation:drift 11s ease-in-out infinite alternate}
 .blobs i:nth-child(1){background:radial-gradient(circle, #7B3DFF 0%, rgba(123,61,255,0) 68%); left:-6%; top:-4%}
 .blobs i:nth-child(2){background:radial-gradient(circle, #2BF5B4 0%, rgba(43,245,180,0) 66%); right:-10%; bottom:2%; animation-duration:9s; animation-delay:-3s}
 .blobs i:nth-child(3){background:radial-gradient(circle, #FF7AB6 0%, rgba(255,122,182,0) 66%); left:2%; bottom:-14%; animation-duration:13s; animation-delay:-6s}
@@ -86,7 +87,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation:rimspin 6s linear infinite; opacity:.9}
 @keyframes rimspin{to{--rim:360deg}}
-.arc{position:absolute; z-index:3; left:-18%; bottom:-38%; width:90%; aspect-ratio:1; border-radius:50%; background:conic-gradient(from 200deg, transparent 0 40%, #FF7AB6 46%, #FFC15E 50%, #2BF5B4 54%, #6CC8FF 58%, transparent 64%); filter:blur(4px) saturate(1.4); opacity:.9; mask:radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%); animation:arcmove 7s ease-in-out infinite alternate}
+.arc{position:absolute; z-index:3; left:-18%; bottom:-38%; width:90%; aspect-ratio:1; border-radius:50%; background:conic-gradient(from 200deg, transparent 0 40%, #FF7AB6 46%, #FFC15E 50%, #2BF5B4 54%, #6CC8FF 58%, transparent 64%); filter:blur(22px) saturate(1.2); opacity:.55; mask:radial-gradient(circle, transparent 60%, #000 62%, #000 70%, transparent 72%); animation:arcmove 7s ease-in-out infinite alternate}
 @keyframes arcmove{to{transform:rotate(16deg) translate(6%,-4%)}}
 .bodyfill{position:absolute; inset:0; background:radial-gradient(85% 85% at 32% 24%, #C4AEFF 0%, #7B3DFF 45%, #4A12C9 100%); opacity:0; transition:opacity 1s ease .2s}
 .term{position:absolute; inset:0; padding:26px 24px; font-family:var(--mono); font-size:clamp(.66rem,1.6vw,.8rem); line-height:1.75; color:rgba(255,255,255,.88); transition:opacity .5s, filter .5s}
@@ -413,6 +414,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   <div class="stagefx">
     <div class="cube" id="cube">
       <div class="blobs"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="frost"></div>
       <div class="arc"></div>
       <div class="bodyfill"></div>
       <div class="term" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
