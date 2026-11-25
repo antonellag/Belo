@@ -25,6 +25,7 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 - [[Decisiones]]: qué se decidió y por qué
 - [[Registro de cambios]]
 - [[Pendientes]]: tareas y preguntas abiertas
+- [[Repositorio y deploy]]: GitHub, Vercel y qué se publica
 
 ### Investigación
 - [[Belo hoy]]
