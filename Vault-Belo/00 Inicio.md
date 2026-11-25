@@ -1,0 +1,51 @@
+---
+tags: [belo, indice]
+actualizado: 2026-11-25
+---
+
+# Hackatón Belo — Inicio
+
+Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente con personaje propio, **Beli**, que conoce la plata de la persona, la ayuda a decidir con conciencia y, con permiso y límites, actúa por ella.
+
+> [!tip] ¿Retomando el trabajo?
+> Empezá por [[Retomar acá]].
+
+## Estado actual (2026-11-25)
+
+- **Concepto definido:** «la app que te conoce». Asistente Beli + rediseño premium en negro con los colores de Belo como acento. Ver [[Concepto - Beli]].
+- **Prototipo vigente:** versión 3, clickeable y con datos de ejemplo. Ver [[Prototipos]].
+- **Identidad visual:** dirección definida, todavía sin diseño en Figma. Ver [[Dirección visual]] y [[Personaje Beli]].
+- **Viernes:** los organizadores comparten documentación extra. Llevar las preguntas de [[Pendientes]].
+
+## Notas
+
+### Proyecto
+- [[Retomar acá]]: dónde quedamos y qué sigue
+- [[Hackatón - consigna y contexto]]
+- [[Decisiones]]: qué se decidió y por qué
+- [[Registro de cambios]]
+- [[Pendientes]]: tareas y preguntas abiertas
+
+### Investigación
+- [[Belo hoy]]
+- [[Falencias y dolores]]
+- [[Mercado agentic banking]]
+- [[China y Asia]]
+- [[Regulación CNV e inversiones]]
+- [[Fuentes]]
+
+### Producto
+- [[Concepto - Beli]]
+- [[Funcionalidades]]
+- [[Herramientas MCP]]
+- [[Confianza y límites]]
+
+### Diseño
+- [[Dirección visual]]
+- [[Personaje Beli]]
+
+### Prototipos y presentación
+- [[Prototipos]]
+- [[Guion de demo]]
+- [[Estructura de la presentación]]
+- [[Presentación web]]

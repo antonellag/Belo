@@ -1,0 +1,15 @@
+---
+tags: [belo, proyecto]
+actualizado: 2026-11-25
+---
+
+# Registro de cambios
+
+## 2026-11-25
+- Informe de investigación: [Radar agéntico Belo](https://claude.ai/artifact/1TqQ4v2zCLosvmefDcXXna).
+- Prototipo v1 (Copiloto multimoneda): reglas escritas por el usuario y reparto de un cobro.
+- Prototipo v2 (Sueldo propio): diagnóstico, metas, sueldo, mandato y monotributo.
+- Prototipo v3 (Beli): personaje, estética negra, cuenta inteligente, audios, base y metas, compra al mejor precio, tarjeta de Beli y centro de control.
+- Vault de Obsidian creado.
+- Presentación web animada en `presentacion/index.html` con capturas del antes (`presentacion/antes/`) y logo (`presentacion/assets/`).
+- Mejora: ayuda y notificaciones dentro de Beli.
