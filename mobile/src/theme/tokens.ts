@@ -66,6 +66,8 @@ export const type = {
   button: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 20 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   code: { fontFamily: fonts.regular, fontSize: 26, lineHeight: 30 },
+  amount: { fontFamily: fonts.medium, fontSize: 44, lineHeight: 50, letterSpacing: -0.5 },
+  amountDecimals: { fontFamily: fonts.regular, fontSize: 24, lineHeight: 30 },
 } as const;
 export type TypeVariant = keyof typeof type;
 
@@ -75,7 +77,25 @@ export const sizes = {
   codeBox: 52,
   iconButton: 44,
   icon: 20,
+  iconLarge: 24,
   dot: 8,
+  avatar: 48,
+  beliButton: 58,
+  action: 72,
+  movementIcon: 40,
+  highlight: 112,
+  nav: 84,
+  qr: 68,
+  amount: 44,
+  amountDecimals: 24,
+} as const;
+
+/** Degradados de la home (diseño de Figma). */
+export const gradients = {
+  diagnosis: ['#6A2BFF', '#2B1B66', '#0C3A2B', '#2A1E70', '#7B4DFF'],
+  metal: ['#FAFAFA', '#A8A8A8', '#EDEDED', '#7A7A7A', '#D9D9D9'],
+  avatar: ['#FFB3A6', '#C77BFF', '#6A1CFF'],
+  beliButton: ['#134634', '#0A1F18'],
 } as const;
 
 /** Marco de celular para ver la versión web en pantallas grandes. */

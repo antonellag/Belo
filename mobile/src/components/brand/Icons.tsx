@@ -51,3 +51,34 @@ export function CheckIcon({ size = 28, color = colors.mintInk }: IconProps) {
     </Svg>
   );
 }
+
+type StrokeIconProps = IconProps & { d: string };
+
+/** Ícono de trazo genérico, con el mismo grosor en toda la app. */
+function StrokeIcon({ size = sizes.iconLarge, color = colors.text, d }: StrokeIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={d} />
+    </Svg>
+  );
+}
+
+export const ArrowInIcon = (p: IconProps) => <StrokeIcon {...p} d="M17 7L7 17M7 9v8h8" />;
+export const ArrowOutIcon = (p: IconProps) => <StrokeIcon {...p} d="M7 17L17 7M9 7h8v8" />;
+export const SwapIcon = (p: IconProps) => <StrokeIcon {...p} d="M17 4l3 3-3 3M20 7H9a5 5 0 0 0-5 5M7 20l-3-3 3-3M4 17h11a5 5 0 0 0 5-5" />;
+export const PlusIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 5v14M5 12h14" />;
+export const ChevronRightIcon = (p: IconProps) => <StrokeIcon {...p} d="M9 6l6 6-6 6" />;
+export const ChevronDownIcon = (p: IconProps) => <StrokeIcon {...p} d="M6 9l6 6 6-6" />;
+export const TrendIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 17l6-6 4 4 8-8M15 7h6v6" />;
+export const EyeIcon = (p: IconProps) => <StrokeIcon {...p} d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />;
+export const EyeOffIcon = (p: IconProps) => (
+  <StrokeIcon {...p} d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+);
+export const HomeIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />;
+export const DollarIcon = (p: IconProps) => (
+  <StrokeIcon {...p} d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.6-.6-3.1-1.6M12 6.5v11" />
+);
+export const CardIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 6h18v12H3zM3 10h18" />;
+export const MenuIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6" />;
+export const QrIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />;
+export const LaptopIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 5h16v11H4zM2 19h20" />;
