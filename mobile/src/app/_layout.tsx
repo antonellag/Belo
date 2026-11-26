@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { WebFrame } from '@/components/ui/WebFrame';
 import { SessionProvider, useSession } from '@/state/session';
 import { colors } from '@/theme/tokens';
 
@@ -43,7 +44,9 @@ export default function RootLayout() {
     <SessionProvider>
       <ThemeProvider value={theme}>
         <StatusBar style="light" />
-        <RootNavigator />
+        <WebFrame>
+          <RootNavigator />
+        </WebFrame>
       </ThemeProvider>
     </SessionProvider>
   );

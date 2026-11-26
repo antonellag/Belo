@@ -80,6 +80,18 @@ export const sizes = {
   dot: 8,
 } as const;
 
+/** Marco de celular para ver la versión web en pantallas grandes. */
+export const webFrame = {
+  minWindowWidth: 600,
+  width: 390,
+  height: 844,
+  margin: 24,
+  radius: 52,
+  bezel: 10,
+  bezelColor: '#000000',
+  pageColor: '#0B0A10',
+} as const;
+
 /** Movimiento con mesura: una animación protagonista por pantalla. */
 export const motion = {
   fast: 150,
