@@ -21,3 +21,4 @@ actualizado: 2026-11-25
 - App móvil: pantalla de carga violeta con el logo y carrusel de bienvenida automático y arrastrable.
 - App móvil: home del diseño de Figma (saldo con ojo y moneda, acciones, diagnóstico, carrusel, movimientos, barra con QR), pantalla de Beli con avisos y ayuda, y menú con cerrar sesión. Reemplaza el marcador provisorio.
 - App móvil: la usuaria de la demo es Anto ($antogisegon) con su foto; redirecciones de sesión más directas.
+- App móvil: simulador de celular en la versión web (iPhone 17 Pro o Pixel 10, barra de estado con hora real, cámara, indicador de inicio, áreas seguras reales, se achica si la ventana es baja y botón "Reiniciar demo"). Código en `mobile/src/components/ui/WebFrame.tsx`.

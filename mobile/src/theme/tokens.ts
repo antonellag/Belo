@@ -98,17 +98,48 @@ export const gradients = {
   beliButton: ['#134634', '#0A1F18'],
 } as const;
 
-/** Marco de celular para ver la versión web en pantallas grandes. */
-export const webFrame = {
+/** Simulador de celular para ver la versión web en pantallas grandes. */
+export const simulator = {
+  /** Por debajo de este ancho de ventana la app ocupa toda la pantalla, sin simulador. */
   minWindowWidth: 600,
-  width: 390,
-  height: 844,
   margin: 24,
-  radius: 52,
-  bezel: 10,
-  bezelColor: '#000000',
+  toolbarHeight: 44,
+  toolbarGap: 20,
   pageColor: '#0B0A10',
+  pageGlow: 'rgba(123,77,255,0.18)',
+  bezelColor: '#000000',
+  frameColor: '#2A2A2E',
+  frameHighlight: '#4A4A50',
+  statusText: '#FFFFFF',
+  homeIndicator: 'rgba(255,255,255,0.85)',
+  systemFont: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
+  storageKey: 'beli.simulador.dispositivo',
 } as const;
+
+/** Dispositivos del simulador, en puntos (iPhone) o dp (Android), con sus áreas seguras. */
+export const devices = {
+  iphone: {
+    label: 'iPhone 17 Pro',
+    width: 402,
+    height: 874,
+    radius: 55,
+    bezel: 11,
+    insets: { top: 62, bottom: 34, left: 0, right: 0 },
+    statusBarHeight: 54,
+    camera: { kind: 'island', width: 124, height: 36, top: 11 },
+  },
+  android: {
+    label: 'Pixel 10',
+    width: 412,
+    height: 915,
+    radius: 40,
+    bezel: 9,
+    insets: { top: 40, bottom: 24, left: 0, right: 0 },
+    statusBarHeight: 40,
+    camera: { kind: 'hole', width: 14, height: 14, top: 13 },
+  },
+} as const;
+export type DeviceId = keyof typeof devices;
 
 /** Movimiento con mesura: una animación protagonista por pantalla. */
 export const motion = {
