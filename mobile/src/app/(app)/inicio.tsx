@@ -117,7 +117,7 @@ export default function Inicio() {
               )}
 
               {summary.status === 'ready' ? (
-                <Pressable onPress={() => soon('Tu rendimiento')} style={styles.rowBetween} accessibilityRole="button">
+                <Pressable onPress={() => router.push('/cuenta')} style={styles.rowBetween} accessibilityRole="button">
                   <View style={styles.rowCenter}>
                     <AppText variant="caption" tone="mint">
                       + USD {formatNumber(summary.data.yieldTodayUsd)} hoy · Rindiendo
@@ -137,7 +137,7 @@ export default function Inicio() {
               <QuickAction label="Más" icon={<PlusIcon />} onPress={() => soon('Más opciones')} />
             </View>
 
-            <DiagnosisCard onPress={() => router.push('/beli')} />
+            <DiagnosisCard onPress={() => router.push('/cuenta')} />
 
             {/* Carrusel */}
             <View onLayout={onCarouselLayout}>

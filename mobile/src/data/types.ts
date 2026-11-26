@@ -55,3 +55,22 @@ export type EmailCodeRequest = {
   /** Segundos hasta poder pedir otro código. */
   resendIn: number;
 };
+
+/** Tarea que completa el perfil para que Beli te conozca mejor. */
+export type DiagnosisTask = { id: string; label: string; /** Puntos que suma al "qué tan bien te conozco". */ gain: number; done: boolean };
+
+/** Algo que Beli encontró en tu plata: una cifra grande y la explicación. */
+export type DiagnosisFinding = { id: string; figure: string; text: string; /** Propuesta de Beli, va resaltada al final. */ proposal?: string };
+
+export type MonthlyIncome = { month: string; usd: number };
+
+/** Diagnóstico de Beli: lo que ya sabe de vos y lo que encontró. */
+export type BeliDiagnosis = {
+  knownPct: number;
+  tasks: DiagnosisTask[];
+  period: string;
+  incomeUsd: MonthlyIncome[];
+  /** Gasto mensual promedio, en dólares, para comparar con los ingresos. */
+  spendUsd: number;
+  findings: DiagnosisFinding[];
+};

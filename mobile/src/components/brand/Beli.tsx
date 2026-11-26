@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -28,7 +28,10 @@ export function Beli({ size = 96, mood = 'idle', color = 'violeta', float = fals
   }, [float, size, y]);
 
   const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  const id = `beli-${color}`;
+  // Nombre único por Beli: en la web varias pantallas quedan montadas a la vez y, si comparten
+  // el nombre de los degradados, una Beli toma los de otra oculta y se dibuja como un cuadrado.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const id = `beli-${color}-${uid}`;
 
   return (
     <Animated.View style={[{ width: size, height: size }, floatStyle]} accessibilityRole="image" accessibilityLabel="Beli">

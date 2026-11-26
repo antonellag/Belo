@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { CardIcon, DollarIcon, HomeIcon, MenuIcon, QrIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
@@ -20,6 +20,21 @@ const RIGHT: Item[] = [
   { key: 'tarjeta', label: 'Tarjeta', icon: (c) => <CardIcon color={c} />, href: null },
   { key: 'menu', label: 'Menú', icon: (c) => <MenuIcon color={c} />, href: '/menu' },
 ];
+
+/** Margen oscuro que separa el botón de QR de la barra. */
+const QR_GAP = spacing.xxs + 2;
+const QR_INNER = sizes.qr - QR_GAP * 2;
+const RING_R = QR_INNER / 2 - 2;
+
+/** Arco menta del botón de QR: arranca arriba a la izquierda y recorre el 42 % del círculo en sentido horario. */
+function arcPath(size: number, r: number, startDeg: number, fraction: number) {
+  const c = size / 2;
+  const a0 = (startDeg * Math.PI) / 180;
+  const a1 = a0 + fraction * 2 * Math.PI;
+  const point = (a: number) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+  return `M ${point(a0)} A ${r} ${r} 0 ${fraction > 0.5 ? 1 : 0} 1 ${point(a1)}`;
+}
+const RING_ARC = arcPath(QR_INNER, RING_R, -120, 0.42);
 
 type BottomNavProps = { active: NavTab; onUnavailable: (label: string) => void; onQr: () => void };
 
@@ -54,27 +69,19 @@ export function BottomNav({ active, onUnavailable, onQr }: BottomNavProps) {
       {RIGHT.map(renderItem)}
 
       <View style={styles.qrNotch} pointerEvents="box-none">
-        <Pressable
-          onPress={onQr}
-          accessibilityRole="button"
-          accessibilityLabel="Pagar con QR"
-          style={({ pressed }) => [styles.qr, pressed && { transform: [{ scale: motion.pressScale }] }]}>
-          <Svg width={sizes.qr} height={sizes.qr} style={StyleSheet.absoluteFill}>
-            <Circle cx={sizes.qr / 2} cy={sizes.qr / 2} r={sizes.qr / 2 - 2} stroke={colors.borderStrong} strokeWidth={2} fill="none" />
-            <Circle
-              cx={sizes.qr / 2}
-              cy={sizes.qr / 2}
-              r={sizes.qr / 2 - 2}
-              stroke={colors.mint}
-              strokeWidth={3}
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray={`${Math.PI * (sizes.qr - 4) * 0.42} ${Math.PI * (sizes.qr - 4)}`}
-              transform={`rotate(-120 ${sizes.qr / 2} ${sizes.qr / 2})`}
-            />
-          </Svg>
-          <QrIcon size={28} />
-        </Pressable>
+        <View style={styles.qrCutout}>
+          <Pressable
+            onPress={onQr}
+            accessibilityRole="button"
+            accessibilityLabel="Pagar con QR"
+            style={({ pressed }) => [styles.qr, pressed && { transform: [{ scale: motion.pressScale }] }]}>
+            <Svg width={QR_INNER} height={QR_INNER} style={StyleSheet.absoluteFill}>
+              <Circle cx={QR_INNER / 2} cy={QR_INNER / 2} r={RING_R} stroke={colors.borderStrong} strokeWidth={2} fill="none" />
+              <Path d={RING_ARC} stroke={colors.mint} strokeWidth={3} strokeLinecap="round" fill="none" />
+            </Svg>
+            <QrIcon size={28} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -100,14 +107,6 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
   },
-  qr: {
-    width: sizes.qr,
-    height: sizes.qr,
-    borderRadius: radius.pill,
-    backgroundColor: colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: spacing.xxs + 2,
-    borderColor: colors.bg,
-  },
+  qrCutout: { width: sizes.qr, height: sizes.qr, padding: QR_GAP, borderRadius: radius.pill, backgroundColor: colors.bg },
+  qr: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });
