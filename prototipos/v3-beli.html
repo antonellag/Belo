@@ -172,6 +172,7 @@ p{margin:0}
 .dock button{display:grid; place-items:center; height:50px; border-radius:999px; color:var(--muted)}
 .dock button.on{background:var(--ink); color:#0B0A10}
 .globo{position:absolute; right:18px; bottom:26px; z-index:31; width:62px; height:62px; border-radius:999px; display:grid; place-items:center; background:rgba(123,77,255,.28); border:1px solid rgba(169,139,255,.45); backdrop-filter:blur(18px); box-shadow:0 10px 30px -8px rgba(123,77,255,.8)}
+.globo .badge{position:absolute; top:-2px; right:-2px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--coral); color:#fff; font-size:.7rem; font-weight:800; display:grid; place-items:center; box-shadow:0 0 0 2px #050507}
 .globo-hint{position:absolute; right:18px; bottom:98px; z-index:31; max-width:230px; padding:10px 13px; border-radius:18px 18px 4px 18px; font-size:.82rem; text-align:left; animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes pop{from{opacity:0; transform:translateY(8px) scale(.9)} to{opacity:1; transform:none}}
 @keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
@@ -421,11 +422,11 @@ p{margin:0}
   const FX = 1275, AVG = 1510, GASTO = 690000;
   const MONTHS = [['May',1150],['Jun',1900],['Jul',700],['Ago',1450],['Sep',2200],['Oct',1650]];
   const COLORS = {
-    violeta:{a:'#B9A2FF', b:'#5B2BE0', eye:'#0B0820', smile:'#6EF2B5', label:'Violeta'},
-    menta:{a:'#C8FFE6', b:'#25C483', eye:'#04140D', smile:'#04140D', label:'Menta'},
-    coral:{a:'#FFC2B8', b:'#EC4E39', eye:'#1A0805', smile:'#FFF1C2', label:'Coral'},
-    cielo:{a:'#C9EEFF', b:'#2884DB', eye:'#031426', smile:'#FFFFFF', label:'Cielo'},
-    ambar:{a:'#FFE9B5', b:'#E9971F', eye:'#1E1203', smile:'#1E1203', label:'Ámbar'}
+    violeta:{base:'#5A34F0', c1:'#55D3FF', c2:'#C7A0FF', c3:'#3FC3C6', c4:'#4320D6', smile:'#2BF5B4', a:'#C7A0FF', b:'#5A34F0', label:'Violeta'},
+    menta:{base:'#16B489', c1:'#7FF0FF', c2:'#A6FFDE', c3:'#3D8BFF', c4:'#0C8A6A', smile:'#FFFFFF', a:'#A6FFDE', b:'#16B489', label:'Menta'},
+    coral:{base:'#E24C60', c1:'#FFB36B', c2:'#FF9AD5', c3:'#A65BFF', c4:'#C22E48', smile:'#2BF5B4', a:'#FF9AD5', b:'#E24C60', label:'Coral'},
+    cielo:{base:'#2E78EE', c1:'#6FF0FF', c2:'#B0C6FF', c3:'#7B4DFF', c4:'#1D56CC', smile:'#2BF5B4', a:'#B0C6FF', b:'#2E78EE', label:'Cielo'},
+    ambar:{base:'#EE9A36', c1:'#FFE08A', c2:'#FF93B5', c3:'#FF6A3D', c4:'#D27614', smile:'#2BF5B4', a:'#FFE08A', b:'#EE9A36', label:'Ámbar'}
   };
   const BASE = [
     {id:'emergencia', name:'Fondo de emergencia', desc:'3 meses de gastos · USD 1.620', usd:150, icon:'shield', rec:true},
@@ -494,13 +495,24 @@ p{margin:0}
     const c = COLORS[colorKey || S.color]; const u = 'g' + (++uid);
     return `<span class="beli m-${mood}" style="--s:${size}px" role="img" aria-label="Beli, ${mood}">
       <svg viewBox="0 0 100 100" width="${size}" height="${size}">
-        <defs><radialGradient id="${u}" cx="34%" cy="26%" r="85%"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></radialGradient></defs>
+        <defs>
+          <clipPath id="${u}c"><rect x="10" y="12" width="80" height="78" rx="34"/></clipPath>
+          <filter id="${u}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+          <filter id="${u}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
+          <filter id="${u}g" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="${u}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.2"/></filter>
+        </defs>
         <g class="bd">
-          <rect x="10" y="12" width="80" height="78" rx="34" fill="url(#${u})"/>
-          <ellipse cx="33" cy="25" rx="14" ry="5.5" fill="#fff" opacity=".32" transform="rotate(-20 33 25)"/>
-          <g class="e-open" fill="${c.eye}"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
-          <g class="e-happy" fill="none" stroke="${c.eye}" stroke-width="4.5" stroke-linecap="round"><path d="M31.5 48q5.25-8.5 10.5 0"/><path d="M58 48q5.25-8.5 10.5 0"/></g>
-          <g fill="none" stroke="${c.smile}" stroke-width="5.5" stroke-linecap="round">
+          <rect x="6" y="9" width="88" height="84" rx="38" fill="${c.base}" opacity=".55" filter="url(#${u}b)"/>
+          <g clip-path="url(#${u}c)">
+            <rect width="100" height="100" fill="${c.base}"/>
+            <g filter="url(#${u}b)"><circle cx="18" cy="30" r="24" fill="${c.c1}" opacity=".85"/><circle cx="86" cy="20" r="22" fill="${c.c2}"/><circle cx="84" cy="86" r="22" fill="${c.c3}" opacity=".75"/><circle cx="48" cy="58" r="28" fill="${c.c4}"/></g>
+            <rect width="100" height="100" filter="url(#${u}n)" opacity=".16"/>
+            <rect x="10" y="12" width="80" height="78" rx="34" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" filter="url(#${u}s)"/>
+          </g>
+          <g class="e-open" fill="#fff" filter="url(#${u}g)"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
+          <g class="e-happy" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" filter="url(#${u}g)"><path d="M31.5 48q5.25-8.5 10.5 0"/><path d="M58 48q5.25-8.5 10.5 0"/></g>
+          <g fill="none" stroke="${c.smile}" stroke-width="5.5" stroke-linecap="round" filter="url(#${u}g)">
             <path class="m-smile" d="M38 66q12 9 24 0"/>
             <path class="m-wide" d="M34 63q16 15 32 0"/>
             <path class="m-flat" d="M41 70q9-3 18 0"/>
@@ -516,7 +528,7 @@ p{margin:0}
   const dock = on => `<nav class="dock glass" aria-label="Navegación">
       ${[['home','inicio','Inicio'],['activity','cuenta','Cuenta'],['card','tarjeta','Tarjeta de Beli'],['user','control','Tu control']].map(t=>`<button class="${on===t[1]?'on':''}" data-go="${t[1]}" aria-label="${t[2]}">${ic(t[0],22)}</button>`).join('')}
     </nav>
-    <button class="globo" data-go="charla" aria-label="Hablar con Beli">${beli(44, 'idle')}</button>`;
+    <button class="globo" data-go="charla" aria-label="Hablar con Beli: ayuda y 2 avisos nuevos">${beli(44, 'idle')}<span class="badge">2</span></button>`;
 
   function incomeChart(){
     const W=340, H=150, top=16, bottom=22, max=2400, slot=W/MONTHS.length, bw=26;
@@ -568,7 +580,7 @@ p{margin:0}
     inicio(){
       const tot = 412300/FX + 2340 + 420/5.5;
       return sb() + `<div class="body pad-dock">
-        <div class="top"><div class="who"><span class="avatar">C</span><div><small>Buen día</small><b>Caro</b></div></div><button class="ib" aria-label="Avisos">${ic('bell',18)}</button></div>
+        <div class="top"><div class="who"><span class="avatar">C</span><div><small>Buen día</small><b>Caro</b></div></div></div>
         <button class="balance" data-go="cuenta" aria-label="Ver tu cuenta">
           <small>Tu plata, todo junto ${ic('eye',14)}</small>
           <span class="amt">USD ${fmt(Math.floor(tot))}<span>,${String(Math.round((tot%1)*100)).padStart(2,'0')}</span></span>
@@ -773,7 +785,7 @@ p{margin:0}
       inspo:['El personaje de Claude: una forma mínima que transmite estado.','Cleo: la personalidad hace que la gente vuelva.'],
       tip:'Tocá los colores: Beli cambia al instante. Es el primer “wow” visual.'},
     {id:'inicio', tag:'N', name:'Inicio inteligente', title:'La home avisa sola',
-      body:'Negro premium con vidrio y los colores de la marca como acento. El saldo unificado rinde a la vista y el diagnóstico llega como aviso, sin que Caro lo pida. Beli flota abajo a la derecha, siempre a un toque.',
+      body:'Negro premium con vidrio y los colores de la marca como acento. El saldo unificado rinde a la vista y el diagnóstico llega como aviso, sin que Caro lo pida. Beli flota abajo a la derecha, siempre a un toque, y ahí viven la ayuda y las notificaciones.',
       tools:[['account.balances'],['account.yields','rendimiento del día']],
       guard:'El diagnóstico es automático, pero no mueve nada. Solo invita.',
       inspo:['Mercado Pago: el asistente siempre presente en la app.','Mercado Libre: tocar el saldo para ver el detalle.'],

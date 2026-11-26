@@ -13,7 +13,6 @@ actualizado: 2026-11-25
 
 ## Qué sigue
 1. Recibir el Figma y llevar la identidad final al prototipo y a la presentación.
-2. Aplicar en el prototipo la mejora de ayuda y notificaciones dentro de Beli.
 3. Reemplazar el logo recortado por el SVG oficial.
 4. Viernes: preguntas de [[Pendientes]].
 5. Definir la parte real de la demo. Ver [[Herramientas MCP]].
