@@ -52,22 +52,20 @@ export const radius = {
   pill: 999,
 } as const;
 
+/** Outfit fina: títulos en Medium y todo lo demás en Regular, para una sensación refinada. */
 export const fonts = {
   regular: 'Outfit_400Regular',
   medium: 'Outfit_500Medium',
-  semibold: 'Outfit_600SemiBold',
-  bold: 'Outfit_700Bold',
 } as const;
 
 export const type = {
-  logo: { fontFamily: fonts.bold, fontSize: 64, lineHeight: 66, letterSpacing: -2 },
-  display: { fontFamily: fonts.medium, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
-  title: { fontFamily: fonts.semibold, fontSize: 26, lineHeight: 32, letterSpacing: -0.3 },
+  display: { fontFamily: fonts.medium, fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.medium, fontSize: 26, lineHeight: 32, letterSpacing: -0.2 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 23 },
-  button: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 20 },
+  bodyStrong: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
+  button: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 20 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  code: { fontFamily: fonts.medium, fontSize: 26, lineHeight: 30 },
+  code: { fontFamily: fonts.regular, fontSize: 26, lineHeight: 30 },
 } as const;
 export type TypeVariant = keyof typeof type;
 
