@@ -8,6 +8,8 @@ export type Session = {
   handle: string;
   email: string;
   method: AuthMethod;
+  /** Foto de perfil: URL cuando venga de la API; recurso local en la demo. */
+  avatar?: string | number;
 };
 
 export type AuthErrorCode = 'invalid_email' | 'invalid_code' | 'expired_code' | 'rate_limited' | 'provider_error' | 'network';

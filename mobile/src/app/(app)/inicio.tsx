@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -59,11 +60,15 @@ export default function Inicio() {
             {/* Saludo y Beli: ayuda y avisos viven en Beli */}
             <View style={styles.header}>
               <View style={styles.who}>
-                <LinearGradient colors={gradients.avatar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-                  <AppText variant="bodyStrong" style={styles.avatarText}>
-                    {session?.name.charAt(0) ?? 'B'}
-                  </AppText>
-                </LinearGradient>
+                {session?.avatar ? (
+                  <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} />
+                ) : (
+                  <LinearGradient colors={gradients.avatar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
+                    <AppText variant="bodyStrong" style={styles.avatarText}>
+                      {session?.name.charAt(0) ?? 'B'}
+                    </AppText>
+                  </LinearGradient>
+                )}
                 <View>
                   <AppText>Hola,</AppText>
                   <AppText tone="mint">{session?.handle}</AppText>

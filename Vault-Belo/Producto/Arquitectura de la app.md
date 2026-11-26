@@ -67,7 +67,8 @@ Carga violeta ──► Bienvenida (3 fotos) ──► Iniciar sesión ──►
 - **Iniciar sesión:** el diseño de Figma de Anto (degradado violeta, logo, Google, Apple y email).
 - **Email y código:** se manda un código de 6 dígitos. En la demo el código es **123456**. Errores contemplados: email inválido, código incorrecto, reenviar con espera.
 - **Face ID:** se ofrece activarlo para entrar más rápido. Se puede saltear.
-- **Sesión:** al terminar, la sesión se guarda y las pantallas de sesión dejan de estar disponibles (rutas protegidas).
+- **Sesión:** al terminar, la sesión se guarda. Cada grupo de pantallas decide con una redirección: sin sesión, `(app)` manda a la bienvenida; con sesión, `(auth)` manda al inicio.
+- **Usuaria de la demo:** Anto ($antogisegon), con su foto, a pedido de ella.
 
 ### Contrato de API previsto (para el backend)
 | Acción | Endpoint | Pide | Devuelve | Errores |
