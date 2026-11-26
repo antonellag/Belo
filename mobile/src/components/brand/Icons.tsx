@@ -82,3 +82,13 @@ export const CardIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 6h18v12H3zM3 
 export const MenuIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6" />;
 export const QrIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />;
 export const LaptopIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 5h16v11H4zM2 19h20" />;
+
+/** Íconos del plan: base y metas. */
+export const ShieldIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />;
+export const SproutIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z" />;
+export const DocIcon = (p: IconProps) => <StrokeIcon {...p} d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />;
+export const SunIcon = (p: IconProps) => (
+  <StrokeIcon {...p} d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+);
+export const SparkIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />;
+export const CarIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 16v-3l2-5h14l2 5v3zM3 16h18M7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />;

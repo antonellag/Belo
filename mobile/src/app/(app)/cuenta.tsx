@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
@@ -10,7 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { getBeliDiagnosis } from '@/data/account';
 import type { BeliDiagnosis, MonthlyIncome } from '@/data/types';
 import { formatNumber } from '@/lib/format';
-import { colors, fonts, motion, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, motion, radius, sizes, spacing } from '@/theme/tokens';
 
 type Data = { diagnosis: BeliDiagnosis };
 
@@ -19,9 +20,11 @@ type Data = { diagnosis: BeliDiagnosis };
  * y lo que encontró, para que tenga todo lo necesario y empiece a administrar con un buen plan de base.
  */
 export default function Cuenta() {
+  const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
-  const toast = useToast();
+  // El aviso aparece arriba del botón fijo de abajo.
+  const toast = useToast(sizes.button + spacing.md);
   const pending = data?.diagnosis.tasks.filter((t) => !t.done) ?? [];
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
 
@@ -41,7 +44,16 @@ export default function Cuenta() {
 
   return (
     <View style={styles.root}>
-      <Screen>
+      <Screen
+        footer={
+          data ? (
+            <Button
+              label="Armar plan"
+              onPress={() => router.push('/plan')}
+              accessibilityHint="Beli arma tu plan de base con lo que sabe de tu plata"
+            />
+          ) : undefined
+        }>
         <View style={styles.header}>
           <BackButton fallback="/inicio" />
           <AppText variant="title">Tu cuenta</AppText>
