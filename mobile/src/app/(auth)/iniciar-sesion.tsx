@@ -41,17 +41,7 @@ export default function IniciarSesion() {
 
   return (
     <Screen
-      background={<LinearGradient colors={[colors.violet, colors.bg]} locations={[0, 0.42]} style={StyleSheet.absoluteFill} pointerEvents="none" />}
-      footer={
-        <View style={styles.help}>
-          <AppText variant="caption" tone="muted">
-            ¿Necesitás ayuda?
-          </AppText>
-          <AppText variant="caption" tone="mint" accessibilityRole="link" onPress={() => router.push('/ayuda')}>
-            Tocá acá
-          </AppText>
-        </View>
-      }>
+      background={<LinearGradient colors={[colors.violet, colors.bg]} locations={[0, 0.42]} style={StyleSheet.absoluteFill} pointerEvents="none" />}>
       <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.head}>
         <BeloLogo />
         <AppText variant="title" align="center">
@@ -67,6 +57,14 @@ export default function IniciarSesion() {
         <Button variant="secondary" label="Continuar con Apple" icon={<AppleIcon />} loading={loading === 'apple'} disabled={!!loading} onPress={() => withProvider('apple')} />
         <Divider label="o" />
         <Button variant="violet" label="Continuar con email" icon={<MailIcon />} disabled={!!loading} onPress={() => router.push('/email')} />
+        <View style={styles.help}>
+          <AppText variant="caption" tone="muted">
+            ¿Necesitás ayuda?
+          </AppText>
+          <AppText variant="caption" tone="mint" accessibilityRole="link" onPress={() => router.push('/ayuda')}>
+            Tocá acá
+          </AppText>
+        </View>
         {error ? (
           <AppText variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
             {error}
