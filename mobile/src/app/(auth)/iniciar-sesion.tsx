@@ -43,7 +43,9 @@ export default function IniciarSesion() {
     <Screen
       background={<LinearGradient colors={[colors.violet, colors.bg]} locations={[0, 0.42]} style={StyleSheet.absoluteFill} pointerEvents="none" />}>
       <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.head}>
-        <BeloLogo />
+        <View style={styles.logo}>
+          <BeloLogo />
+        </View>
         <AppText variant="title" align="center">
           {crear ? 'Creá tu cuenta' : 'Iniciar sesión'}
         </AppText>
@@ -77,6 +79,7 @@ export default function IniciarSesion() {
 
 const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xxl },
-  options: { gap: spacing.sm, paddingTop: spacing.xxl + spacing.xl },
+  logo: { marginBottom: spacing.xxl },
+  options: { gap: spacing.sm, paddingTop: spacing.xxl + spacing.md },
   help: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xxs, paddingTop: spacing.xs },
 });
