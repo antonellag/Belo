@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -67,10 +67,13 @@ function Smile() {
 
 export default function Bienvenida() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  // Se mide el ancho real del contenedor: en la web la app vive dentro de un marco de celular.
+  const [width, setWidth] = useState(0);
+  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const [index, setIndex] = useState(0);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!width) return;
     const i = Math.round(e.nativeEvent.contentOffset.x / width);
     if (i !== index) setIndex(i);
   };
@@ -79,7 +82,7 @@ export default function Bienvenida() {
     <View style={styles.root}>
       <LinearGradient colors={[colors.violetGlow, colors.transparent]} style={styles.glow} pointerEvents="none" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={styles.pager}>
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32} style={styles.pager} onLayout={onLayout}>
           {SLIDES.map((s, i) => (
             <View key={s.key} style={[styles.slide, { width }]} accessibilityLabel={`Paso ${i + 1} de ${SLIDES.length}`}>
               <View style={styles.visual}>
