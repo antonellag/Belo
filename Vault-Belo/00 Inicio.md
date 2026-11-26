@@ -39,6 +39,7 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 - [[Concepto - Beli]]
 - [[Funcionalidades]]
 - [[Herramientas MCP]]
+- [[Arquitectura de la app]]: tecnologías, estructura y flujo de inicio de sesión
 - [[Confianza y límites]]
 
 ### Diseño

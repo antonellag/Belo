@@ -12,6 +12,7 @@ actualizado: 2026-11-25
 - Anto está haciendo ajustes visuales en Figma.
 
 ## Qué sigue
+0. App móvil: el flujo de inicio de sesión está hecho (ver [[Arquitectura de la app]]). Próximo: la home de Figma.
 1. Recibir el Figma y llevar la identidad final al prototipo y a la presentación.
 3. Reemplazar el logo recortado por el SVG oficial.
 4. Viernes: preguntas de [[Pendientes]].

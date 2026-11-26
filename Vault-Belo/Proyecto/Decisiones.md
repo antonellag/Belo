@@ -58,3 +58,15 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-25 · Presentación como web animada, archivo local
 - **Decisión:** la presentación es una web con intro (cubo de vidrio líquido que se convierte en Beli, una sola frase de voz) y capítulos con scroll al estilo flowty.co.
 - **Por qué:** muestra la nueva identidad en movimiento. Queda como archivo local porque usa el logo y capturas reales de Belo; se publica solo si Anto lo decide.
+
+## 2026-11-25 · App móvil con Expo
+- **Decisión:** construir la app con Expo SDK 58 (React Native + TypeScript), empezando por el inicio de sesión.
+- **Por qué:** un solo código para iPhone, Android y web; se prueba con Expo Go sin Xcode (no está instalado) y la versión web sirve para el jurado. Detalle en [[Arquitectura de la app]].
+
+## 2026-11-25 · Movimiento con mesura
+- **Decisión:** una sola animación protagonista por pantalla; el resto, respuesta sutil al toque.
+- **Por qué:** Anto sintió que la home del prototipo tenía demasiados estímulos.
+
+## 2026-11-25 · Boca de Beli sin borde
+- **Decisión:** la sonrisa turquesa va lisa, sin halo alrededor.
+- **Por qué:** pedido de Anto al ver la app.
