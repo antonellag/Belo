@@ -19,3 +19,4 @@ actualizado: 2026-11-25
 - App móvil: base en Expo (mobile/) y flujo de inicio de sesión completo (bienvenida, iniciar sesión con el diseño de Figma, email, código, Face ID, ayuda con Beli). Logo oficial de belo en la app, la presentación y la portada.
 - App móvil: bienvenida con las fotos oficiales de belo y tipografía Outfit fina (títulos Medium, resto Regular).
 - App móvil: pantalla de carga violeta con el logo y carrusel de bienvenida automático y arrastrable.
+- App móvil: home del diseño de Figma (saldo con ojo y moneda, acciones, diagnóstico, carrusel, movimientos, barra con QR), pantalla de Beli con avisos y ayuda, y menú con cerrar sesión. Reemplaza el marcador provisorio.

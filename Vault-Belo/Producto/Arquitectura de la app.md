@@ -85,7 +85,7 @@ Carga violeta ──► Bienvenida (3 fotos) ──► Iniciar sesión ──►
 - Face ID real necesita una compilación propia (no funciona en Expo Go); mientras tanto se simula.
 
 ## Próximos pasos
-1. Home nueva (diseño de Figma) con su barra de navegación.
+1. ~~Home nueva (diseño de Figma) con su barra de navegación.~~ Hecha: saldo, acciones, diagnóstico, carrusel, movimientos, barra con QR; Beli con avisos y ayuda; menú con cerrar sesión.
 2. Beli como asistente: charla, voz y avisos.
 3. Backend en `/api` con el agente y las herramientas del MCP.
 4. Publicar la versión web en Vercel para el jurado.
