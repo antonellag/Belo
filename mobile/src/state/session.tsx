@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@/data/types';
 import { storage } from '@/lib/storage';
 
-const KEY = 'beli.session';
+const KEY = 'beli.session.v2';
 
 type SessionState = {
   /** Sesión confirmada: habilita las pantallas de la app. */

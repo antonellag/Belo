@@ -16,17 +16,15 @@ SplashScreen.preventAutoHideAsync();
 
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.mint } };
 
+/** Cada grupo decide en su layout: (auth) manda al inicio si hay sesión y (app) a la bienvenida si no la hay. */
 function RootNavigator() {
-  const { session, ready } = useSession();
+  const { ready } = useSession();
   if (!ready) return null;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(app)" />
     </Stack>
   );
 }

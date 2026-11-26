@@ -15,9 +15,10 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const demoUser = (email: string, method: Session['method']): Session => ({
-  userId: 'usr_demo_caro',
-  name: 'Caro',
-  handle: '$carofreelance',
+  userId: 'usr_demo_anto',
+  name: 'Anto',
+  handle: '$antogisegon',
+  avatar: require('@/assets/images/avatar-anto.png'),
   email,
   method,
 });
@@ -28,7 +29,7 @@ export function isValidEmail(email: string) {
 
 export async function signInWithProvider(provider: 'google' | 'apple'): Promise<Session> {
   await wait(900);
-  return demoUser(provider === 'google' ? 'caro@gmail.com' : 'caro@icloud.com', provider);
+  return demoUser('anto@ejemplo.com', provider);
 }
 
 export async function requestEmailCode(email: string): Promise<EmailCodeRequest> {

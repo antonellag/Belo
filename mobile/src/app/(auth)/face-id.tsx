@@ -14,7 +14,7 @@ import { colors, motion, radius, spacing } from '@/theme/tokens';
 type Status = 'idle' | 'scanning' | 'done' | 'unavailable' | 'failed';
 
 export default function FaceId() {
-  const { pending, confirm } = useSession();
+  const { pending, session, confirm } = useSession();
   const [status, setStatus] = useState<Status>('idle');
   const [simulated, setSimulated] = useState(false);
   const pulse = useSharedValue(1);
@@ -30,6 +30,8 @@ export default function FaceId() {
     return () => clearTimeout(t);
   }, [status, confirm]);
 
+  // Con la sesión confirmada, la navegación protegida lleva al inicio: acá no se redirige a ningún lado.
+  if (session) return null;
   if (!pending) return <Redirect href="/iniciar-sesion" />;
 
   const activate = async () => {
