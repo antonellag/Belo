@@ -15,3 +15,4 @@ actualizado: 2026-11-25
 - Mejora: ayuda y notificaciones dentro de Beli.
 - Proyecto subido a GitHub (antonellag/Belo) y publicado en Vercel (belohackathon30x.vercel.app). Ver [[Repositorio y deploy]].
 - Prototipo v3: Beli esmerilado nuevo y ayuda y notificaciones dentro de Beli (sin campana, contador en el globito).
+- Prototipo v3: nueva home según el diseño de Figma de Anto, con microanimaciones (saldo que cuenta, ojo, moneda, rendimiento que sube, tarjeta con brillo, carrusel, barra con QR).
