@@ -20,6 +20,34 @@ export class AuthError extends Error {
   }
 }
 
+export type Currency = 'ARS' | 'USDT' | 'USD';
+
+export type Money = { currency: Currency; amount: number };
+
+export type AccountSummary = {
+  /** Saldo disponible expresado en cada moneda de referencia. */
+  available: Record<Currency, number>;
+  /** Lo que rindió hoy, en dólares. */
+  yieldTodayUsd: number;
+};
+
+export type MovementKind = 'withdrawal' | 'income' | 'subscription' | 'transfer';
+
+export type Movement = {
+  id: string;
+  kind: MovementKind;
+  title: string;
+  detail: string;
+  amount: Money;
+};
+
+export type BeliNotice = {
+  id: string;
+  title: string;
+  body: string;
+  tone: 'info' | 'attention';
+};
+
 export type EmailCodeRequest = {
   sentTo: string;
   /** Segundos hasta poder pedir otro código. */

@@ -5,13 +5,13 @@ import Svg, { Path } from 'react-native-svg';
 import { colors, radius, sizes } from '@/theme/tokens';
 
 /** Botón para volver a la pantalla anterior. */
-export function BackButton() {
+export function BackButton({ fallback = '/bienvenida' }: { fallback?: '/bienvenida' | '/inicio' }) {
   const router = useRouter();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Volver"
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/bienvenida'))}
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
       hitSlop={8}
       style={({ pressed }) => [styles.btn, pressed && { backgroundColor: colors.surfacePressed }]}>
       <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.text} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
