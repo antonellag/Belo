@@ -31,9 +31,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#050507",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#7B4DFF",
+          "image": "./assets/images/belo-logo.png",
+          "imageWidth": 170
         }
       ],
       [

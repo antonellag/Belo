@@ -18,3 +18,4 @@ actualizado: 2026-11-25
 - Prototipo v3: nueva home según el diseño de Figma de Anto, con microanimaciones (saldo que cuenta, ojo, moneda, rendimiento que sube, tarjeta con brillo, carrusel, barra con QR).
 - App móvil: base en Expo (mobile/) y flujo de inicio de sesión completo (bienvenida, iniciar sesión con el diseño de Figma, email, código, Face ID, ayuda con Beli). Logo oficial de belo en la app, la presentación y la portada.
 - App móvil: bienvenida con las fotos oficiales de belo y tipografía Outfit fina (títulos Medium, resto Regular).
+- App móvil: pantalla de carga violeta con el logo y carrusel de bienvenida automático y arrastrable.

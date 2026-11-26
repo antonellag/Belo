@@ -56,13 +56,14 @@ mobile/
 ## Flujo de inicio de sesión (paso 1)
 
 ```
-Bienvenida (3 pasos) ──► Iniciar sesión ──► Google / Apple ──────────────┐
+Carga violeta ──► Bienvenida (3 fotos) ──► Iniciar sesión ──► Google / Apple ──────────────┐
                                     └──► Email ──► Código de 6 dígitos ──┤
                                                                          ▼
                                                     Activar Face ID ──► Inicio
 ```
 
-- **Bienvenida:** tres pantallas con los mensajes actuales de belo, en la nueva identidad. "Crear cuenta" e "Iniciar sesión".
+- **Carga:** fondo violeta con el logo de belo durante unos segundos (también es la pantalla de inicio nativa).
+- **Bienvenida:** carrusel con las tres fotos oficiales y los mensajes actuales de belo. Avanza solo cada 4,5 segundos y se puede arrastrar con el dedo o con el mouse; los puntos llevan a cada foto. "Crear cuenta" e "Iniciar sesión".
 - **Iniciar sesión:** el diseño de Figma de Anto (degradado violeta, logo, Google, Apple y email).
 - **Email y código:** se manda un código de 6 dígitos. En la demo el código es **123456**. Errores contemplados: email inválido, código incorrecto, reenviar con espera.
 - **Face ID:** se ofrece activarlo para entrar más rápido. Se puede saltear.

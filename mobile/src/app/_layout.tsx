@@ -4,8 +4,10 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { IntroSplash } from '@/components/brand/IntroSplash';
 import { WebFrame } from '@/components/ui/WebFrame';
 import { SessionProvider, useSession } from '@/state/session';
 import { colors } from '@/theme/tokens';
@@ -31,6 +33,8 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Outfit_400Regular, Outfit_500Medium });
+  const [intro, setIntro] = useState(true);
+  const endIntro = useCallback(() => setIntro(false), []);
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
@@ -43,9 +47,14 @@ export default function RootLayout() {
       <ThemeProvider value={theme}>
         <StatusBar style="light" />
         <WebFrame>
-          <RootNavigator />
+          <View style={styles.fill}>
+            <RootNavigator />
+            {intro ? <IntroSplash onDone={endIntro} /> : null}
+          </View>
         </WebFrame>
       </ThemeProvider>
     </SessionProvider>
   );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

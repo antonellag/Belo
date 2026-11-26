@@ -97,4 +97,10 @@ export const motion = {
   slow: 450,
   pressScale: 0.97,
   float: 3200,
+  /** Pantalla de carga violeta al abrir la app. */
+  splashHold: 1900,
+  splashFade: 350,
+  /** Carrusel de bienvenida: cada cuánto avanza solo y cuánto dura el pase. */
+  carouselInterval: 4500,
+  carouselSlide: 450,
 } as const;
