@@ -19,6 +19,8 @@ export const colors = {
   violetGlow: 'rgba(123,77,255,0.55)',
   mint: '#2BF5B4',
   mintInk: '#03140E',
+  /** Meses flojos en el gráfico de ingresos. */
+  amber: '#FFC15E',
   danger: '#FF5A5A',
   dangerSoft: 'rgba(255,90,90,0.12)',
   white: '#FFFFFF',
