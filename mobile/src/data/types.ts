@@ -74,3 +74,27 @@ export type BeliDiagnosis = {
   spendUsd: number;
   findings: DiagnosisFinding[];
 };
+
+export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car';
+
+/** Algo que el plan separa todos los meses: parte de la base (sin fecha) o una meta (con monto y fecha). */
+export type PlanItem = {
+  id: string;
+  kind: 'base' | 'goal';
+  category: PlanCategory;
+  name: string;
+  detail: string;
+  monthlyUsd: number;
+  recommended?: boolean;
+};
+
+/** Propuesta de plan que arma Beli con lo que sabe de tu plata. */
+export type PlanProposal = {
+  /** Ingreso mensual promedio, en dólares. */
+  avgIncomeUsd: number;
+  /** Sueldo propio que te pagás todos los meses, en dólares. */
+  salaryUsd: number;
+  items: PlanItem[];
+  /** Lo que Beli propone prender de entrada. */
+  selectedIds: string[];
+};

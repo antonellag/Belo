@@ -12,6 +12,7 @@ export default function AppLayout() {
       <Stack.Screen name="inicio" />
       <Stack.Screen name="beli" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="cuenta" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="plan" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="menu" />
     </Stack>
   );
