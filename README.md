@@ -11,7 +11,8 @@ Propuesta de *agentic banking* para belo: **Beli, la app que te conoce**. Un asi
 | `index.html` | Portada con links a todo |
 | `presentacion/` | Presentación web animada (intro con Beli y capítulos con scroll) |
 | `presentacion/antes/` | Capturas de la app actual para el antes y el después |
-| `prototipos/` | Prototipos clickeables v1, v2 y v3 (vigente) |
+| `prototipos/` | Prototipos clickeables v1, v2 y v3 |
+| `mobile/` | **App móvil** (Expo + React Native + TypeScript). Ver `Vault-Belo/Producto/Arquitectura de la app.md` |
 | `Vault-Belo/` | Documentación del proyecto en Obsidian: investigación, decisiones, diseño y guion |
 
 ## Publicación
@@ -19,3 +20,14 @@ Propuesta de *agentic banking* para belo: **Beli, la app que te conoce**. Un asi
 Cada push a `main` se publica en Vercel (proyecto `belo.hackathon.30x`). Es un sitio estático, sin build.
 
 Para verlo en local, abrí `index.html` en el navegador.
+
+## App móvil
+
+```bash
+cd mobile
+npm install
+npx expo start          # escaneá el QR con Expo Go en el celular
+npx expo start --web    # versión web en la compu
+```
+
+En la demo, el código que llega "por mail" es `123456`. Face ID se simula en la web y en Expo Go.
