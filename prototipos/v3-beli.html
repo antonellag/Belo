@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: storyboard oscuro en tres columnas (recorrido · teléfono · detrás de escena). Mundo visual único: negro premium, vidrio y acentos de la marca (violeta y la sonrisa menta). */
 :root{
@@ -365,6 +365,100 @@ p{margin:0}
 
 .toast{position:absolute; left:14px; right:14px; bottom:104px; z-index:55; background:var(--paper); color:var(--paper-ink); font-size:.85rem; font-weight:500; padding:12px 14px; border-radius:18px; animation:rise .25s ease both; box-shadow:0 14px 30px -12px rgba(0,0,0,.7)}
 
+/* ---------- Home nueva (diseño de Figma) con microanimaciones ---------- */
+.h-body{font-family:"Outfit",var(--font); gap:22px; padding-top:12px}
+.pad-nav{padding-bottom:134px}
+.h-body > *{flex-shrink:0}
+.h-in{animation:hin .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--d) * 80ms + 80ms)}
+@keyframes hin{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+.h-top{display:flex; justify-content:space-between; align-items:center}
+.h-who{display:flex; gap:12px; align-items:center}
+.h-ava{width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,#FFB3A6,#C77BFF 60%,#6A1CFF); display:grid; place-items:center; font-weight:600; color:#140A1F; font-size:1.15rem}
+.h-hi{display:block; font-size:1.02rem}
+.h-handle{display:block; font-weight:400; color:var(--mint); font-size:.95rem}
+.h-beli{position:relative; width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 50% 40%, #134634, #0A1F18); display:grid; place-items:center; box-shadow:inset 0 0 0 1px rgba(110,242,181,.18); transition:transform .2s}
+.h-beli:active{transform:scale(.9)}
+.h-dot{position:absolute; right:2px; bottom:4px; width:12px; height:12px; border-radius:50%; background:#2BF5B4; box-shadow:0 0 0 3px #050507}
+.h-dot::after{content:""; position:absolute; inset:0; border-radius:50%; background:#2BF5B4; animation:hping 1.8s ease-out infinite}
+@keyframes hping{to{transform:scale(2.6); opacity:0}}
+.h-tip{position:absolute; right:18px; top:122px; z-index:20; max-width:220px; padding:10px 13px; border-radius:18px 4px 18px 18px; background:rgba(40,36,54,.85); border:1px solid var(--edge); backdrop-filter:blur(16px); font-size:.82rem; text-align:left; animation:pop .5s cubic-bezier(.2,.9,.3,1.3) 1.1s both; transition:opacity .4s, transform .4s}
+.h-tip.out{opacity:0; transform:translateY(-6px); pointer-events:none}
+.h-row{display:flex; justify-content:space-between; align-items:center}
+.h-lbl{display:flex; align-items:center; gap:10px; font-size:1.02rem; color:#E6E3EE}
+.h-eye{display:grid; place-items:center; transition:transform .25s}
+.h-eye:active{transform:scale(.8)}
+.h-ccy{display:flex; align-items:center; gap:8px; padding:9px 15px; border-radius:999px; background:#1E1E22; color:#C9C6D3; font-size:.85rem; transition:background .2s}
+.h-ccy:hover{background:#28282D}
+.h-ccy svg{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.h-ccy.spin svg{transform:rotate(180deg)}
+.h-amt{display:block; text-align:left; margin-top:14px; font-size:2.9rem; font-weight:500; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; transition:filter .4s, opacity .4s}
+.h-amt small{font-size:1.5rem; font-weight:400}
+.h-amt.hid{filter:blur(14px); opacity:.55}
+.h-amt .flip{display:inline-block; animation:flip .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{from{transform:translateY(45%); opacity:0}}
+.h-gain{display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:12px; color:var(--mint); font-size:.9rem}
+.h-gain span{display:flex; align-items:center; gap:5px}
+.h-gain b{font-weight:500; display:inline-block}
+.h-gain b.tick{animation:tick .55s ease}
+@keyframes tick{40%{transform:translateY(-4px); color:#fff}}
+.h-gain svg.tr{animation:trend 2.4s ease-in-out infinite}
+@keyframes trend{50%{transform:translate(2px,-2px)}}
+.h-gain > svg{color:var(--ink)}
+.h-actions{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+.h-act{display:grid; justify-items:center; gap:8px; font-size:.82rem; color:#9C98AD}
+.h-act span{width:76px; max-width:100%; aspect-ratio:1; border-radius:50%; background:#1C1C20; display:grid; place-items:center; color:var(--ink); transition:transform .2s, background .2s}
+.h-act:hover span{background:#27272C}
+.h-act:active span{transform:scale(.88)}
+.h-act span svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.h-act.swap:hover span svg{transform:rotate(180deg)}
+.h-act.in:hover span svg{transform:translate(-3px,3px)}
+.h-act.out:hover span svg{transform:translate(3px,-3px)}
+.h-act.more:hover span svg{transform:rotate(90deg)}
+.h-diag{position:relative; overflow:hidden; display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; text-align:left; padding:26px 20px; border-radius:34px;
+  background:linear-gradient(100deg, #6A2BFF 0%, #2B1B66 26%, #0C3A2B 52%, #2A1E70 78%, #7B4DFF 100%); background-size:220% 100%;
+  animation:hin .7s cubic-bezier(.2,.8,.2,1) both, mesh 9s ease-in-out infinite alternate; animation-delay:calc(var(--d) * 80ms + 80ms), 0s}
+@keyframes mesh{to{background-position:100% 0}}
+.h-diag::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg, transparent 35%, rgba(255,255,255,.14) 48%, transparent 60%); transform:translateX(-100%); animation:shine 5s ease-in-out 1.6s infinite}
+@keyframes shine{0%{transform:translateX(-100%)} 40%,100%{transform:translateX(100%)}}
+.h-diag b{display:block; font-size:1.08rem; font-weight:500}
+.h-diag small{display:block; color:#E3DEF2; font-size:.9rem; margin-top:4px}
+.h-diag > svg{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.h-car{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -18px; padding:0 18px 4px; scrollbar-width:none}
+.h-car::-webkit-scrollbar{display:none}
+.h-card{flex:none; width:86%; height:116px; scroll-snap-align:start; display:grid; grid-template-columns:124px 1fr auto; align-items:center; gap:12px; text-align:left; border-radius:30px; background:#18181B; overflow:hidden; padding-right:16px; transition:transform .25s}
+.h-card:active{transform:scale(.97)}
+.h-card b{font-size:1.1rem; font-weight:400; line-height:1.25}
+.h-cards{position:relative; height:100%}
+.h-cards i{position:absolute; width:96px; height:64px; left:14px; top:26px; border-radius:9px; background:linear-gradient(135deg,#FAFAFA 0%,#A8A8A8 30%,#EDEDED 50%,#7A7A7A 75%,#D9D9D9 100%); box-shadow:0 8px 16px rgba(0,0,0,.5); transform-origin:bottom left; transition:transform .5s cubic-bezier(.2,.8,.2,1); overflow:hidden}
+.h-cards i:nth-child(1){transform:rotate(-14deg) translate(-6px,6px); filter:brightness(.62)}
+.h-cards i:nth-child(2){transform:rotate(-6deg); filter:brightness(.8)}
+.h-cards i:nth-child(3){transform:rotate(4deg) translate(8px,-4px)}
+.h-cards i:nth-child(3)::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 48%, transparent 62%); background-size:250% 100%; animation:sheen2 3.2s ease-in-out infinite}
+@keyframes sheen2{0%{background-position:120% 0} 60%,100%{background-position:-60% 0}}
+.h-card:hover .h-cards i:nth-child(1){transform:rotate(-20deg) translate(-10px,8px)}
+.h-card:hover .h-cards i:nth-child(3){transform:rotate(10deg) translate(12px,-8px)}
+.h-swirl{height:100%; display:grid; place-items:center; color:var(--mint)}
+.h-swirl i{width:76px; height:76px; border-radius:50%; background:conic-gradient(from 0deg, #2BF5B4, rgba(43,245,180,0) 40%, #7B4DFF 70%, #2BF5B4); -webkit-mask:radial-gradient(circle, transparent 45%, #000 47%); mask:radial-gradient(circle, transparent 45%, #000 47%); animation:hspin 6s linear infinite}
+@keyframes hspin{to{transform:rotate(360deg)}}
+.h-swirl.lap svg{animation:float 3s ease-in-out infinite}
+.h-moves .h-row{margin-bottom:12px}
+.h-moves .h-row b{font-weight:400; font-size:1.02rem}
+.h-more{display:flex; align-items:center; gap:4px; font-size:.95rem}
+.h-mv{display:grid; grid-template-columns:40px 1fr auto; gap:14px; align-items:center; padding:12px 16px; border-radius:24px; background:#141416; margin-bottom:8px; animation:hin .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 90ms + 600ms)}
+.h-mv .mi{width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#1F1F23}
+.h-mv .neg{color:#FF5A5A} .h-mv .pos{color:var(--mint)}
+.h-mv small{display:block; color:var(--muted); font-size:.74rem}
+.h-nav{position:absolute; left:0; right:0; bottom:0; z-index:30; height:96px; display:grid; grid-template-columns:repeat(5,1fr); align-items:start; padding:16px 6px 0; background:linear-gradient(#111816,#0A0F0D); border-radius:26px 26px 0 0;
+  -webkit-mask:radial-gradient(circle 48px at 50% -8px, transparent 47px, #000 48px); mask:radial-gradient(circle 48px at 50% -8px, transparent 47px, #000 48px)}
+.h-nav button{display:grid; justify-items:center; gap:5px; font-size:.8rem; color:#E6E3EE; font-family:"Outfit",var(--font)}
+.h-nav button.on{color:var(--mint)}
+.h-nav button.on svg{animation:navpop .55s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes navpop{from{transform:scale(.5)}}
+.h-qr{position:absolute; z-index:31; left:50%; bottom:54px; translate:-50% 0; width:74px; height:74px; border-radius:50%; background:#0D1210; display:grid; place-items:center; box-shadow:0 10px 24px -8px rgba(0,0,0,.8); transition:transform .2s}
+.h-qr:active{transform:scale(.92)}
+.h-qr .ring{position:absolute; inset:0; border-radius:50%; padding:3px; background:conic-gradient(from 0deg, #2BF5B4, rgba(43,245,180,0) 45%, rgba(43,245,180,0) 60%, #2BF5B4); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation:hspin 3.5s linear infinite}
+
 @media (max-width:1180px){
   .app{grid-template-columns:414px minmax(0,1fr)}
   .steps{grid-column:1 / -1; position:static}
@@ -442,7 +536,7 @@ p{margin:0}
   const S = {
     color:'violeta', mono:null, known:58, sheet:false, chat:0, sel:new Set(['emergencia','jubilacion','impuestos','notebook','floripa']),
     target:1420, signed:false, hintSeen:false, agChoice:null, claudeOn:true, previewMood:'happy',
-    perms:{p1:true,p2:true,p3:true,p4:false}, mem:['ingresos','alquiler','clases','metas','perfil']
+    perms:{p1:true,p2:true,p3:true,p4:false}, mem:['ingresos','alquiler','clases','metas','perfil'], hide:false, ccy:0, gain:33
   };
   const SUELDO = 820000, SUELDO_USD = Math.round(SUELDO/FX);
 
@@ -486,6 +580,14 @@ p{margin:0}
     box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
     trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     signal:'<path d="M4 18v-2M9 18v-5M14 18V9M19 18V5"/>',
+    chevd:'<path d="M6 9l6 6 6-6"/>',
+    chevr:'<path d="M9 6l6 6-6 6"/>',
+    inarr:'<path d="M17 7L7 17M7 9v8h8"/>',
+    outarr:'<path d="M7 17L17 7M9 7h8v8"/>',
+    swap2:'<path d="M17 4l3 3-3 3"/><path d="M20 7H9a5 5 0 0 0-5 5"/><path d="M7 20l-3-3 3-3"/><path d="M4 17h11a5 5 0 0 0 5-5"/>',
+    dollar:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.6-.6-3.1-1.6M12 6.5v11"/>',
+    grid:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/>',
+    eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     battery:'<rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 11v2"/><rect x="4" y="9" width="12" height="6" rx="1.5" fill="currentColor" stroke="none"/>'
   };
   const ic = (n,s=20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -525,10 +627,13 @@ p{margin:0}
   /* ---------- Piezas compartidas ---------- */
   const sb = (t='09:41') => `<div class="sb"><span>${t}</span><span class="ics">${ic('signal',16)}${ic('battery',24)}</span></div>`;
   const hdr = (t, back, right='') => `<div class="hdr">${back ? `<button class="ib" data-go="${back}" aria-label="Volver">${ic('back',18)}</button>` : '<span></span>'}<div class="hdr-t">${t}</div>${right||'<span></span>'}</div>`;
-  const dock = on => `<nav class="dock glass" aria-label="Navegación">
-      ${[['home','inicio','Inicio'],['activity','cuenta','Cuenta'],['card','tarjeta','Tarjeta de Beli'],['user','control','Tu control']].map(t=>`<button class="${on===t[1]?'on':''}" data-go="${t[1]}" aria-label="${t[2]}">${ic(t[0],22)}</button>`).join('')}
+  // Barra de navegación de la nueva home (diseño de Figma): QR al centro con anillo que gira.
+  const dock = on => `<nav class="h-nav" aria-label="Navegación">
+      ${[['home','inicio','Inicio'],['dollar','cuenta','Mi dinero'],null,['card','tarjeta','Tarjeta'],['grid','control','Menú']].map(t=> t ? `<button class="${on===t[1]?'on':''}" data-go="${t[1]}">${ic(t[0],24)}<span>${t[2]}</span></button>` : '<span></span>').join('')}
     </nav>
-    <button class="globo" data-go="charla" aria-label="Hablar con Beli: ayuda y 2 avisos nuevos">${beli(44, 'idle')}<span class="badge">2</span></button>`;
+    <button class="h-qr" data-act="toast:Pagar con QR queda fuera de este recorrido." aria-label="Pagar con QR"><i class="ring"></i>${ic('qr',28)}</button>`;
+  const CCYS = [{k:'ARS', pre:'$', n:100000, dec:',00'}, {k:'USDT', pre:'₮ ', n:78, dec:',43'}, {k:'USD', pre:'US$ ', n:78, dec:',40'}];
+  const MOVES = [['outarr','Retiro ARS','Hoy · 10:42','-$1.500,00','neg'],['inarr','Acme Inc.','Ayer · cobro del exterior','+USD 1.200','pos'],['card','Spotify','Suscripción en dólares','-USD 5,99','neg']];
 
   function incomeChart(){
     const W=340, H=150, top=16, bottom=22, max=2400, slot=W/MONTHS.length, bw=26;
@@ -578,22 +683,31 @@ p{margin:0}
     },
 
     inicio(){
-      const tot = 412300/FX + 2340 + 420/5.5;
-      return sb() + `<div class="body pad-dock">
-        <div class="top"><div class="who"><span class="avatar">C</span><div><small>Buen día</small><b>Caro</b></div></div></div>
-        <button class="balance" data-go="cuenta" aria-label="Ver tu cuenta">
-          <small>Tu plata, todo junto ${ic('eye',14)}</small>
-          <span class="amt">USD ${fmt(Math.floor(tot))}<span>,${String(Math.round((tot%1)*100)).padStart(2,'0')}</span></span>
-          <span class="gain">+ USD 0,33 hoy · rindiendo</span>
-        </button>
-        <div class="quick">${[['plus','Ingresar'],['send','Enviar'],['swap','Cambiar'],['qr','Pagar']].map(q=>`<button class="qa" data-act="toast:Fuera del recorrido de la demo."><span>${ic(q[0],22)}</span>${q[1]}</button>`).join('')}</div>
-        <button class="diag" data-go="cuenta">${beli(48,'happy')}<span><b>Ya te conozco un poco</b><small>Encontré 3 cosas de tu plata que te van a servir. Tocá para verlas.</small></span></button>
-        <div class="accts">
-          <div class="acct metal"><small>Dólares</small><b>${USD(2340)}</b><em>5,2% anual</em></div>
-          <div class="acct glass"><small>Pesos</small><b>${ARS(412300)}</b><em>21% TNA</em></div>
+      const c = CCYS[S.ccy];
+      return sb() + `<div class="body h-body pad-nav">
+        <div class="h-top h-in" style="--d:0">
+          <div class="h-who"><span class="h-ava">C</span><div><span class="h-hi">Hola,</span><b class="h-handle">$carofreelance</b></div></div>
+          <button class="h-beli" data-go="charla" aria-label="Beli: ayuda y avisos">${beli(46,'idle')}<i class="h-dot"></i></button>
+        </div>
+        <div class="h-bal h-in" style="--d:1">
+          <div class="h-row"><span class="h-lbl">Cuenta disponible <button class="h-eye" data-act="eye" aria-label="Mostrar u ocultar el saldo">${ic(S.hide?'eyeoff':'eye',20)}</button></span>
+            <button class="h-ccy" data-act="ccy" aria-label="Cambiar moneda de referencia"><span id="ccyk">${c.k}</span>${ic('chevd',16)}</button></div>
+          <button class="h-amt ${S.hide?'hid':''}" data-go="cuenta" aria-label="Ver tu cuenta"><span id="amtv">${c.pre}<span id="amtn">${fmt(c.n)}</span><small>${c.dec}</small></span></button>
+          <button class="h-gain" data-go="cuenta"><span>+ USD <b id="gain">0,${S.gain}</b> hoy · Rindiendo <svg class="tr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P.trend}</svg></span>${ic('chevr',18)}</button>
+        </div>
+        <div class="h-actions h-in" style="--d:2">${[['inarr','Ingresar','in'],['swap2','Cambiar','swap'],['outarr','Enviar','out'],['plus','Más','more']].map(a=>`<button class="h-act ${a[2]}" data-act="toast:${a[1]} queda fuera de este recorrido."><span>${ic(a[0],24)}</span>${a[1]}</button>`).join('')}</div>
+        <button class="h-diag h-in" style="--d:3" data-go="cuenta">${beli(56,'happy')}<span><b>Ya te conozco un poco</b><small>Encontré 3 cosas de tu plata que te van a servir.</small></span>${ic('chevr',22)}</button>
+        <div class="h-car h-in" style="--d:4">
+          <button class="h-card" data-go="tarjeta"><span class="h-cards"><i></i><i></i><i></i></span><b>Beli Card<br>tu nueva tarjeta</b>${ic('chevr',20)}</button>
+          <button class="h-card" data-go="sueldo"><span class="h-swirl"><i></i></span><b>Tu sueldo propio<br>el 1° de cada mes</b>${ic('chevr',20)}</button>
+          <button class="h-card" data-go="compra"><span class="h-swirl lap">${ic('laptop',40)}</span><b>Tu notebook<br>al mejor precio</b>${ic('chevr',20)}</button>
+        </div>
+        <div class="h-moves h-in" style="--d:5">
+          <div class="h-row"><b>Movimientos</b><button class="h-more" data-go="cuenta">Ver más ${ic('chevr',18)}</button></div>
+          ${MOVES.map((m,i)=>`<div class="h-mv" style="--i:${i}"><span class="mi ${m[4]}">${ic(m[0],18)}</span><span>${m[1]}<small>${m[2]}</small></span><b class="${m[4]}">${m[3]}</b></div>`).join('')}
         </div>
       </div>
-      ${S.hintSeen ? '' : `<button class="globo-hint glass" data-go="charla">¿Querés que te explique tu mes? Mandame un audio.</button>`}
+      ${S.hintSeen ? '' : `<button class="h-tip" id="htip" data-go="charla">Tengo 2 avisos y una idea para tu mes.</button>`}
       ${dock('inicio')}`;
     },
 
@@ -785,11 +899,11 @@ p{margin:0}
       inspo:['El personaje de Claude: una forma mínima que transmite estado.','Cleo: la personalidad hace que la gente vuelva.'],
       tip:'Tocá los colores: Beli cambia al instante. Es el primer “wow” visual.'},
     {id:'inicio', tag:'N', name:'Inicio inteligente', title:'La home avisa sola',
-      body:'Negro premium con vidrio y los colores de la marca como acento. El saldo unificado rinde a la vista y el diagnóstico llega como aviso, sin que Caro lo pida. Beli flota abajo a la derecha, siempre a un toque, y ahí viven la ayuda y las notificaciones.',
+      body:'Negro premium con vidrio y los colores de la marca como acento. El saldo unificado rinde a la vista y el diagnóstico llega como aviso, sin que Caro lo pida. Beli vive arriba a la derecha: ahí están la ayuda y las notificaciones. Diseño de home hecho en Figma.',
       tools:[['account.balances'],['account.yields','rendimiento del día']],
       guard:'El diagnóstico es automático, pero no mueve nada. Solo invita.',
       inspo:['Mercado Pago: el asistente siempre presente en la app.','Mercado Libre: tocar el saldo para ver el detalle.'],
-      tip:'Tocá el saldo o la tarjeta violeta para entrar a la cuenta.'},
+      tip:'Probá el ojo, la moneda, los botones y deslizá las tarjetas. Tocá el saldo o la tarjeta violeta para entrar a la cuenta, o a Beli arriba a la derecha para hablarle.'},
     {id:'cuenta', tag:'A', name:'Tu cuenta', title:'Diagnóstico y perfil en un mismo lugar',
       body:'Al tocar el saldo aparece lo que Beli encontró: ingresos que varían 3 veces, pesos quietos y suscripciones sin uso. El perfil se completa de a poco con tareas que suben el “qué tan bien te conozco”.',
       tools:[['account.activity'],['account.yields'],['memory.save','lo que aprende']],
@@ -880,9 +994,19 @@ p{margin:0}
     prevB.disabled = cur === 0; nextB.disabled = cur === STEPS.length-1;
     enter(STEPS[cur].id);
   }
+  function countUp(){
+    const el = document.getElementById('amtn'); if (!el) return;
+    const to = CCYS[S.ccy].n, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1100;
+    const step = now => { const p = Math.min(1,(now-t0)/dur); el.textContent = fmt(Math.round(to*(1-Math.pow(1-p,3)))); if (p < 1 && document.body.contains(el)) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
   function rerender(){ const k = paint(); const b = screen.querySelector('.body'); if (b) b.scrollTop = k; }
   function enter(id){
-    if (id === 'inicio' && !S.hintSeen) later(()=>{ S.hintSeen = true; }, 200);
+    if (id === 'inicio'){
+      if (!S.hintSeen){ later(()=>{ S.hintSeen = true; }, 200); later(()=>{ const t = document.getElementById('htip'); if (t) t.classList.add('out'); }, 5200); }
+      countUp();
+      timers.push(setInterval(()=>{ const g = document.getElementById('gain'); if (!g) return; S.gain = S.gain >= 39 ? 33 : S.gain + 1; g.textContent = '0,' + S.gain; g.classList.remove('tick'); void g.offsetWidth; g.classList.add('tick'); }, 3200));
+    }
     if (id === 'diciembre') confetti();
   }
   function confetti(){
@@ -922,6 +1046,13 @@ p{margin:0}
       const [k, v] = a.dataset.act.split(/:(.*)/s);
       if (k === 'toast') toast(v);
       else if (k === 'color'){ S.color = v; rerender(); }
+      else if (k === 'eye'){ S.hide = !S.hide; screen.querySelector('.h-amt')?.classList.toggle('hid', S.hide); a.innerHTML = ic(S.hide?'eyeoff':'eye',20); }
+      else if (k === 'ccy'){
+        S.ccy = (S.ccy + 1) % CCYS.length; const c = CCYS[S.ccy];
+        a.classList.add('spin'); setTimeout(()=>a.classList.remove('spin'), 400);
+        document.getElementById('ccyk').textContent = c.k;
+        const v = document.getElementById('amtv'); v.innerHTML = `${c.pre}<span id="amtn">${fmt(c.n)}</span><small>${c.dec}</small>`; v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip');
+      }
       else if (k === 'sheet'){ S.sheet = true; rerender(); }
       else if (k === 'closesheet'){ S.sheet = false; if (S.mono && S.known < 72) S.known = 72; rerender(); }
       else if (k === 'mono'){ S.mono = v; rerender(); }
