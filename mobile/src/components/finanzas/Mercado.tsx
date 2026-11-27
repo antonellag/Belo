@@ -86,7 +86,7 @@ const BELO_STAGE: [string, string] = ['#0A0628', '#4B1FD8'];
 const CATEGORIES: { kind: CategoryArtKind; label: string; illustration?: IllustrationName }[] = [
   { kind: 'stock', label: 'Acciones' },
   { kind: 'stable', label: 'Dólar digital', illustration: 'celular-dolar' },
-  { kind: 'crypto', label: 'Cripto', illustration: 'tienda-cripto' },
+  { kind: 'crypto', label: 'Cripto', illustration: 'cupula-cripto' },
   { kind: 'gold', label: 'Oro digital' },
 ];
 
