@@ -1,62 +1,77 @@
 /**
- * Cuenta, movimientos y avisos de Beli. HOY: simulado. MAÑANA: backend en /api con las herramientas del MCP de belo.
+ * Cuenta, movimientos y avisos. Leen la cuenta simulada que maneja el backend de Beli (src/state/beli.ts):
+ * cuando Beli separa plata, paga o cambia de moneda, la home lo refleja.
  *
- * Contrato previsto:
- *  GET /api/account/summary   → AccountSummary   (account.balances + account.yields)
- *  GET /api/account/movements → Movement[]       (account.activity)
- *  GET /api/beli/notices      → BeliNotice[]     (agente Beli)
- *  GET /api/beli/diagnosis    → BeliDiagnosis    (agente Beli sobre account.activity)
+ * Herramientas del MCP de belo detrás de cada dato:
+ *  getAccountSummary → account.balances + account.yields
+ *  getMovements      → account.activity
+ *  getBeliDiagnosis  → agente Beli sobre account.activity (POST /api/beli/diagnosis)
  */
-import type { AccountSummary, BeliDiagnosis, BeliNotice, Movement } from './types';
+import { beli, beliStore, ensureWorld } from '@/state/beli';
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import type { Movement as WorldMovement, World } from './beli-types';
+import type { AccountSummary, BeliDiagnosis, BeliNotice, Movement, MovementKind } from './types';
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function kindOf(m: WorldMovement): MovementKind {
+  if (m.amount.amount > 0) return 'income';
+  if (m.category === 'suscripciones') return 'subscription';
+  if (m.category === 'alquiler' || m.category === 'otros') return 'transfer';
+  return 'withdrawal';
+}
+
+function detailOf(m: WorldMovement, today: string) {
+  const day = m.date === today ? 'Hoy' : `${Number(m.date.slice(8, 10))} ${MONTHS[Number(m.date.slice(5, 7)) - 1]}`;
+  const what = m.note ?? (m.operationId ? 'hecho por Beli' : m.invoice === 'E' ? 'cobro del exterior' : m.category);
+  return `${day} · ${what}`;
+}
 
 export async function getAccountSummary(): Promise<AccountSummary> {
-  await wait(400);
-  return { available: { ARS: 100000, USDT: 78.43, USD: 78.4 }, yieldTodayUsd: 0.33 };
+  const w = await ensureWorld();
+  return summaryOf(w);
+}
+
+export function summaryOf(w: World): AccountSummary {
+  const sell = w.fx.usdArsSell;
+  const usd = w.balances.USD;
+  const ars = w.balances.ARS;
+  const pockets = w.pockets.filter((p) => p.status !== 'done').reduce((s, p) => s + p.balanceUsd, 0);
+  const yieldTodayUsd = ((usd + pockets) * w.fx.apyEstimated.USD) / 100 / 365 + (ars / sell) * (w.fx.apyEstimated.ARS / 100 / 365);
+  return {
+    available: { ARS: ars + usd * sell, USDT: usd + ars / sell, USD: usd + ars / sell },
+    yieldTodayUsd: Math.round(yieldTodayUsd * 100) / 100,
+  };
 }
 
 export async function getMovements(): Promise<Movement[]> {
-  await wait(500);
-  return [
-    { id: 'mv_1', kind: 'withdrawal', title: 'Retiro ARS', detail: 'Hoy · 10:42', amount: { currency: 'ARS', amount: -1500 } },
-    { id: 'mv_2', kind: 'income', title: 'Acme Inc.', detail: 'Ayer · cobro del exterior', amount: { currency: 'USD', amount: 1200 } },
-    { id: 'mv_3', kind: 'subscription', title: 'Spotify', detail: '23 nov · suscripción en dólares', amount: { currency: 'USD', amount: -5.99 } },
-    { id: 'mv_4', kind: 'transfer', title: 'Martín Gómez', detail: '20 nov · alquiler', amount: { currency: 'ARS', amount: -260000 } },
-  ];
+  const w = await ensureWorld();
+  return w.movements.slice(0, 12).map((m) => ({
+    id: m.id,
+    kind: kindOf(m),
+    title: m.title,
+    detail: detailOf(m, w.today),
+    amount: { currency: m.amount.currency === 'USD' ? 'USD' : 'ARS', amount: m.amount.amount },
+  }));
 }
 
 export async function getBeliNotices(): Promise<BeliNotice[]> {
-  await wait(300);
-  return [
-    { id: 'nt_1', tone: 'attention', title: 'Tus pesos están quietos', body: 'Tenés $ 100.000 sin rendir. Si los dejás en la cuenta remunerada, ganan alrededor de $ 1.700 por mes.' },
-    { id: 'nt_2', tone: 'info', title: 'Dos suscripciones sin uso', body: 'No abriste dos de tus suscripciones en dólares en 3 meses. Son USD 14 por mes.' },
-  ];
+  const w = await ensureWorld();
+  return w.notices.slice(0, 8).map((n) => ({ id: n.id, title: n.title, body: n.body, tone: n.tone === 'attention' ? 'attention' : 'info' }));
 }
 
+/** Diagnóstico de Beli. Si todavía no lo hizo, se lo pide al backend. */
 export async function getBeliDiagnosis(): Promise<BeliDiagnosis> {
-  await wait(450);
+  await ensureWorld();
+  const d = beliStore.get().diagnosis ?? (await beli.diagnose().then(() => beliStore.get().diagnosis));
+  if (!d) throw new Error('no_diagnosis');
+  const gains: Record<string, number> = { q_mono: 14, q_rent: 10, q_need: 8, q_goals: 4 };
   return {
-    knownPct: 58,
-    tasks: [
-      { id: 'tk_mono', label: '¿Sos monotributista?', gain: 14, done: false },
-      { id: 'tk_base', label: 'Armá tu base y tus metas', gain: 18, done: false },
-      { id: 'tk_transfers', label: 'Contame 2 transferencias', gain: 0, done: true },
-    ],
-    period: 'mayo a octubre',
-    incomeUsd: [
-      { month: 'May', usd: 1150 },
-      { month: 'Jun', usd: 1900 },
-      { month: 'Jul', usd: 700 },
-      { month: 'Ago', usd: 1450 },
-      { month: 'Sep', usd: 2200 },
-      { month: 'Oct', usd: 1650 },
-    ],
-    spendUsd: 541,
-    findings: [
-      { id: 'fd_income', figure: '3,1×', text: 'Tu mejor mes cobraste 3 veces más que el peor.', proposal: 'Te armo un sueldo fijo para que eso no te afecte.' },
-      { id: 'fd_pesos', figure: '$ 41 mil', text: 'Es lo que perdieron tus pesos quietos contra la inflación. Ahora rinden solos al 21%.' },
-      { id: 'fd_subs', figure: 'USD 14', text: 'Por mes, en dos suscripciones que no abriste en 3 meses. ¿Las damos de baja?' },
-    ],
+    knownPct: d.knownPct,
+    period: d.period,
+    incomeUsd: d.incomeUsd,
+    spendUsd: Math.round(d.spendUsd),
+    tasks: d.questions.map((q) => ({ id: q.id, label: q.text, gain: gains[q.id] ?? 4, done: false })),
+    findings: d.findings.map((f) => ({ id: f.id, figure: f.figure, text: f.text, proposal: f.proposal })),
   };
 }

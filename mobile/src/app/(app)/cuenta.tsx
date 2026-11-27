@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { useToast } from '@/components/ui/Toast';
 import { getBeliDiagnosis } from '@/data/account';
+import { beli } from '@/state/beli';
 import type { BeliDiagnosis, MonthlyIncome } from '@/data/types';
 import { formatNumber } from '@/lib/format';
 import { colors, fonts, motion, radius, sizes, spacing } from '@/theme/tokens';
@@ -26,7 +27,6 @@ export default function Cuenta() {
   // El aviso aparece arriba del botón fijo de abajo.
   const toast = useToast(sizes.button + spacing.md);
   const pending = data?.diagnosis.tasks.filter((t) => !t.done) ?? [];
-  const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
 
   const fetchAll = () =>
     getBeliDiagnosis()
@@ -49,7 +49,7 @@ export default function Cuenta() {
           data ? (
             <Button
               label="Armar plan"
-              onPress={() => router.push('/plan')}
+              onPress={() => router.push(beli.pendingQuestions().length ? '/beli' : '/plan')}
               accessibilityHint="Beli arma tu plan de base con lo que sabe de tu plata"
             />
           ) : undefined
@@ -84,7 +84,7 @@ export default function Cuenta() {
                   {pending.map((t) => (
                     <Pressable
                       key={t.id}
-                      onPress={() => soon(t.label)}
+                      onPress={() => router.push('/beli')}
                       accessibilityRole="button"
                       accessibilityLabel={`${t.label}. Suma ${t.gain}%`}
                       style={({ pressed }) => [styles.task, pressed && styles.pressed]}>

@@ -75,7 +75,7 @@ export type BeliDiagnosis = {
   findings: DiagnosisFinding[];
 };
 
-export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car';
+export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'other';
 
 /** Algo que el plan separa todos los meses: parte de la base (sin fecha) o una meta (con monto y fecha). */
 export type PlanItem = {

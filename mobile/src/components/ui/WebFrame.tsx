@@ -5,6 +5,8 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { useSession } from '@/state/session';
 import { colors, devices, fonts, radius, simulator, spacing, type DeviceId } from '@/theme/tokens';
+import { storage } from '@/lib/storage';
+import { BELI_STATE_KEY } from '@/state/beli';
 
 /**
  * Simulador de celular para la versión web.
@@ -48,6 +50,8 @@ function Simulator({ children, windowWidth, windowHeight }: { children: ReactNod
 
   const restart = async () => {
     await signOut();
+    // También vuelve la cuenta de Beli al principio (novedad, diagnóstico, plan).
+    await storage.remove(BELI_STATE_KEY);
     globalThis.location?.reload();
   };
 
