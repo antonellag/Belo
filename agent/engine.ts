@@ -15,6 +15,7 @@ import type {
   Diagnosis,
   Finding,
   Money,
+  MonotributoStatus,
   Movement,
   Notice,
   Operation,
@@ -510,6 +511,23 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
       if (bill.amount.amount > w.balances.ARS) throw new EngineError('insufficient_funds', `No hay pesos suficientes para pagar ${bill.name}.`);
       return { type: 'pay_bill', title: `Pagué ${bill.name} (${bill.provider})`, proposal: `Pagar ${bill.name} (${bill.provider})`, amount: bill.amount, amountUsd: toUsd(bill.amount, w), from: 'Tu cuenta en pesos', to: bill.provider };
     }
+    case 'pay_monotributo': {
+      const mono = w.profile.monotributo;
+      if (!mono) throw new EngineError('no_monotributo', 'Todavía no sé si sos monotributista ni en qué categoría.');
+      if (mono.paidThisMonth) throw new EngineError('already_paid', 'La cuota del monotributo de este mes ya está paga.');
+      const fee = mono.monthlyFeeArs;
+      const fromPocketUsd = Math.min(taxesPocket(w)?.balanceUsd ?? 0, fee / w.fx.usdArsSell);
+      if (fromPocketUsd * w.fx.usdArsSell + w.balances.ARS + 1 < fee) throw new EngineError('insufficient_funds', 'No alcanza entre tu apartado Impuestos y tus pesos para pagar la cuota.');
+      return {
+        type: 'pay_bill',
+        title: `Pagué el monotributo (categoría ${mono.category})`,
+        proposal: `Pagar el monotributo (categoría ${mono.category})`,
+        amount: { currency: 'ARS', amount: fee },
+        amountUsd: round2(fee / w.fx.usdArsSell),
+        from: fromPocketUsd > 0 ? 'Tu apartado Impuestos' : 'Tu cuenta en pesos',
+        to: 'ARCA',
+      };
+    }
     case 'pay_subscription':
     case 'cancel_subscription': {
       const sub = w.subscriptions.find((s) => s.id === p.subscriptionId);
@@ -586,6 +604,18 @@ function execute(w: World, op: Operation): Card[] {
       w.balances.ARS = round2(w.balances.ARS - bill.amount.amount);
       bill.paidThisMonth = true;
       addMovement(w, { title: `${bill.provider} · ${bill.name}`, category: 'servicios', amount: { ...bill.amount, amount: -bill.amount.amount }, operationId: op.id });
+      break;
+    }
+    case 'pay_monotributo': {
+      // Sale primero del apartado Impuestos (que Beli fue llenando con cada cobro) y lo que falte, de tus pesos.
+      const mono = w.profile.monotributo as Exclude<World['profile']['monotributo'], false | null>;
+      const sell = w.fx.usdArsSell;
+      const pocket = taxesPocket(w);
+      const fromPocketUsd = round2(Math.min(pocket?.balanceUsd ?? 0, mono.monthlyFeeArs / sell));
+      if (pocket) pocket.balanceUsd = round2(pocket.balanceUsd - fromPocketUsd);
+      w.balances.ARS = round2(w.balances.ARS - Math.max(0, mono.monthlyFeeArs - fromPocketUsd * sell));
+      mono.paidThisMonth = true;
+      addMovement(w, { title: `ARCA · Monotributo categoría ${mono.category}`, category: 'monotributo', amount: { currency: 'ARS', amount: -mono.monthlyFeeArs }, operationId: op.id, note: fromPocketUsd > 0 ? 'pagado con tu apartado Impuestos' : undefined });
       break;
     }
     case 'pay_subscription': {
@@ -759,6 +789,70 @@ export function undo(w: World, operationId: string) {
   w.movements = w.movements.filter((m) => m.operationId !== op.id);
   return op;
 }
+
+// ── Monotributo (tax.monotributo, propuesta) ────────────────────────────────
+
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** Día del mes en que vence la cuota del monotributo. */
+export const MONOTRIBUTO_DUE_DAY = 20;
+
+export const taxesPocket = (w: World) => w.pockets.find((p) => p.category === 'taxes' && p.status !== 'done');
+
+/**
+ * Cómo viene el monotributo: lo facturado en 12 meses contra el tope de la categoría, a qué ritmo,
+ * si conviene recategorizarse en la próxima ventana (enero o julio) y si el apartado Impuestos cubre la cuota.
+ * Devuelve null si todavía no sabemos si es monotributista (o si no lo es).
+ */
+export function monotributoStatus(w: World): MonotributoStatus | null {
+  const mono = w.profile.monotributo;
+  if (!mono) return null;
+  const sell = w.fx.usdArsSell;
+  // Lo estimado al responder la categoría, más lo que cobró después (los cobros nuevos suman al año).
+  const newIncomeArs = w.movements.filter((m) => m.category === 'clientes' && m.date > '2026-10-31').reduce((s, m) => s + toUsd(m.amount, w) * sell, 0);
+  const billedArs = Math.round(mono.billedLast12Ars + newIncomeArs);
+  const incomes = activitySummary(w, '2026-05', '2026-10').incomeUsd;
+  const avgMonthlyArs = Math.round((incomes.reduce((s, i) => s + i.usd, 0) / Math.max(1, incomes.length)) * sell);
+  const projectedArs = avgMonthlyArs * 12;
+  const capArs = mono.annualCapArs;
+  const remainingArs = Math.max(0, capArs - billedArs);
+  const usedPct = Math.round((billedArs / capArs) * 100);
+  const [y, m, d] = w.today.split('-').map(Number);
+  // Ventanas de recategorización: enero y julio. Lo que va a facturar hasta entonces también cuenta.
+  const recat = m < 7 ? `julio ${y}` : `enero ${y + 1}`;
+  const monthsToRecat = m < 7 ? 7 - m : 13 - m;
+  const atRecatArs = billedArs + avgMonthlyArs * monthsToRecat;
+  const byCap = Object.values(MONOTRIBUTO_TABLE).sort((a, b) => a.annualCapArs - b.annualCapArs);
+  const needed = byCap.find((c) => c.annualCapArs >= Math.max(projectedArs, atRecatArs));
+  const suggested = needed && needed.category !== mono.category && needed.annualCapArs > capArs ? needed : null;
+  const level: MonotributoStatus['level'] = billedArs > capArs ? 'over' : usedPct >= 75 || projectedArs > capArs || atRecatArs > capArs ? 'watch' : 'ok';
+  const dueMonth = d <= MONOTRIBUTO_DUE_DAY && !mono.paidThisMonth ? m : m + 1;
+  const dueY = dueMonth > 12 ? y + 1 : y;
+  const nextDue = `${dueY}-${String(((dueMonth - 1) % 12) + 1).padStart(2, '0')}-${MONOTRIBUTO_DUE_DAY}`;
+  const pocket = taxesPocket(w);
+  const feeUsd = round2(mono.monthlyFeeArs / sell);
+  return {
+    category: mono.category,
+    monthlyFeeArs: mono.monthlyFeeArs,
+    capArs,
+    billedArs,
+    usedPct,
+    remainingArs,
+    avgMonthlyArs,
+    projectedArs,
+    monthsToCap: avgMonthlyArs > 0 && billedArs < capArs ? Math.round((remainingArs / avgMonthlyArs) * 10) / 10 : null,
+    level,
+    suggestedCategory: suggested?.category ?? null,
+    suggestedFeeArs: suggested?.monthlyFeeArs ?? null,
+    recategorization: recat,
+    nextDue,
+    paidThisMonth: !!mono.paidThisMonth,
+    taxesPocketUsd: pocket?.balanceUsd ?? 0,
+    feeUsd,
+    covered: (pocket?.balanceUsd ?? 0) + w.balances.ARS / sell >= feeUsd,
+  };
+}
+
+export const monthNameEs = (iso: string) => MONTHS_ES[Number(iso.slice(5, 7)) - 1];
 
 // ── Compras (commerce.search, propuesta) ─────────────────────────────────────
 

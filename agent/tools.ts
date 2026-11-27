@@ -14,6 +14,7 @@ import {
   allocateIncome,
   checkMandate,
   EngineError,
+  monotributoStatus,
   offersCard,
   planHealth,
   proposeOperation,
@@ -43,6 +44,8 @@ export type ToolName =
   | 'commerce_search'
   | 'commerce_watch'
   | 'card_purchase'
+  | 'monotributo_status'
+  | 'monotributo_pay'
   | 'memory_save'
   | 'beli_diagnosis'
   | 'beli_propose_plan'
@@ -330,6 +333,38 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     },
     run: (ctx, i) => {
       const r = proposeOperation(ctx.world, { payload: { kind: 'card_purchase', offerId: str(i.offer_id, 40), pocketId: str(i.pocket_id, 40) || undefined }, reason: str(i.reason) });
+      ctx.cards.push(...r.cards);
+      return opResult(r.operation);
+    },
+  },
+  monotributo_status: {
+    mcp: 'tax.monotributo',
+    mcpStatus: 'propuesta',
+    label: () => 'Revisé tu monotributo: lo facturado contra el tope',
+    definition: {
+      name: 'monotributo_status',
+      description:
+        'Estado del monotributo: categoría, cuota, lo facturado en 12 meses contra el tope, el ritmo de facturación, la proyección a 12 meses, si conviene recategorizarse en la próxima ventana (enero o julio), cuándo vence la cuota y si el apartado Impuestos la cubre. Montos en pesos. Muestra una tarjeta con el estado.',
+      input_schema: obj({}, []),
+    },
+    run: (ctx) => {
+      const status = monotributoStatus(ctx.world);
+      if (!status) return { monotributista: false, nota: 'Todavía no sé si es monotributista ni su categoría. Preguntaselo.' };
+      if (!ctx.cards.some((c) => c.type === 'monotributo')) ctx.cards.push({ type: 'monotributo', status });
+      return status;
+    },
+  },
+  monotributo_pay: {
+    mcp: 'tax.pay',
+    mcpStatus: 'propuesta',
+    label: (_i, r) => `${pendingOf(r) ? 'Te pedí aprobación para pagar' : 'Pagué'} la cuota del monotributo`,
+    definition: {
+      name: 'monotributo_pay',
+      description: 'Paga la cuota del monotributo del mes: sale primero del apartado Impuestos y lo que falte, de los pesos. El motor de reglas decide si se ejecuta o espera aprobación.',
+      input_schema: obj({ reason: REASON }, ['reason']),
+    },
+    run: (ctx, i) => {
+      const r = proposeOperation(ctx.world, { payload: { kind: 'pay_monotributo' }, reason: str(i.reason) });
       ctx.cards.push(...r.cards);
       return opResult(r.operation);
     },

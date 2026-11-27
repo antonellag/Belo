@@ -14,6 +14,8 @@ import {
   EngineError,
   knownPct,
   money,
+  monotributoStatus,
+  monthNameEs,
   offersCard,
   planHealth,
   pocketById,
@@ -193,6 +195,7 @@ function planReply(w: World): BeliReply {
 // ── 4. Charla libre (texto o audio transcripto) ──────────────────────────────
 
 const CHAT_TOOLS: ToolName[] = [
+  'monotributo_status',
   'account_balances',
   'account_yields',
   'account_activity',
@@ -325,7 +328,59 @@ export async function handleEvent(input: World, event: BeliEvent): Promise<Agent
       return onMonthStart(input);
     case 'subscriptions_due':
       return onSubscriptionsDue(input);
+    case 'monotributo_due':
+      return onMonotributoDue(input);
   }
+}
+
+/**
+ * Vence la cuota del monotributo: Beli la paga desde el apartado Impuestos (dentro de sus reglas)
+ * y vigila el tope de la categoría: avisa si se acerca y propone recategorizarse en la próxima ventana.
+ */
+function onMonotributoDue(input: World): Promise<AgentResult> {
+  return withFallback(
+    input,
+    async (w) => {
+      const ctx = newCtx(w);
+      const s = monotributoStatus(w);
+      await runAgent({
+        ctx,
+        tools: ['monotributo_status', 'monotributo_pay', 'plan_get', 'exchange_fx', 'beli_reply'],
+        prompt: `${TASKS.monotributo_due}\n\nHOY: ${w.today}\nVENCE: ${s?.nextDue ?? 'el 20'}`,
+      });
+      return finish(ctx, 'claude', reply('Revisé tu monotributo.', 'tranqui'));
+    },
+    (w) => scriptedMonotributo(w),
+  );
+}
+
+function scriptedMonotributo(w: World): AgentResult {
+  const ctx = newCtx(w);
+  const s = monotributoStatus(w);
+  if (!s) return finish(ctx, 'guion', reply('Para cuidarte el monotributo necesito saber tu categoría. ¿Sos monotributista? ¿En qué categoría estás?', 'piensa'));
+  ctx.cards.push({ type: 'monotributo', status: s });
+  trace(ctx, { tool: 'monotributo_status', mcp: 'tax.monotributo', mcpStatus: 'propuesta', label: 'Revisé tu monotributo: lo facturado contra el tope' });
+  let paid = '';
+  if (!s.paidThisMonth) {
+    try {
+      const r = proposeOperation(w, { payload: { kind: 'pay_monotributo' }, reason: `Vence el ${Number(s.nextDue.slice(8, 10))} de ${monthNameEs(s.nextDue)} y la tenés separada en Impuestos.` });
+      ctx.cards.push(...r.cards);
+      trace(ctx, { tool: 'monotributo_pay', mcp: 'tax.pay', mcpStatus: 'propuesta', label: r.operation.status === 'executed' ? 'Pagué la cuota del monotributo' : 'Te pedí aprobación para pagar la cuota del monotributo' });
+      paid = r.operation.status === 'executed' ? `Pagué la cuota de ${ars(s.monthlyFeeArs)} (categoría ${s.category}) desde tu apartado Impuestos. ` : `La cuota de ${ars(s.monthlyFeeArs)} espera tu OK: ${r.operation.rule} `;
+    } catch (e) {
+      paid = e instanceof EngineError ? `${e.message} ` : '';
+    }
+  }
+  const pct = `Facturaste ${ars(s.billedArs)} en 12 meses: el ${s.usedPct}% del tope de la ${s.category}.`;
+  const warn =
+    s.level === 'over'
+      ? ` Ya pasaste el tope: en la recategorización de ${s.recategorization} te corresponde la ${s.suggestedCategory ?? 'siguiente'}${s.suggestedFeeArs ? ` (cuota de ${ars(s.suggestedFeeArs)})` : ''}.`
+      : s.suggestedCategory
+        ? ` A este ritmo pasás el tope ${s.monthsToCap !== null && s.monthsToCap < 1 ? 'este mes' : `en ${Math.round(s.monthsToCap ?? 1)} meses`}: en la recategorización de ${s.recategorization} te conviene pasar a la ${s.suggestedCategory} (cuota de ${ars(s.suggestedFeeArs ?? 0)}). La recategorización la hacés vos en ARCA; yo te aviso antes y separo la diferencia.`
+        : s.level === 'watch'
+          ? ' Estás cerca del tope: lo sigo de cerca y te aviso si hace falta recategorizarte.'
+          : ' Vas bien: no te acercás al tope.';
+  return finish(ctx, 'guion', reply(`${paid}${pct}${warn}`, s.level === 'over' ? 'preocupado' : 'tranqui'));
 }
 
 async function onIncome(input: World, amountUsd: number, payer: string): Promise<AgentResult> {
@@ -500,6 +555,7 @@ function onMonthStart(input: World): AgentResult {
   w.today = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
   for (const p of w.pockets) p.filledThisMonthUsd = 0;
   for (const b of w.bills) b.paidThisMonth = false;
+  if (w.profile.monotributo) w.profile.monotributo.paidThisMonth = false;
   w.plan.salaryFilledThisMonthUsd = 0;
   w.mandate.usedThisMonthUsd = 0;
   w.mandate.cardSpentThisMonthUsd = 0;
