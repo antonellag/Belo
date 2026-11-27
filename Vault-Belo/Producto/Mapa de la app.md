@@ -44,9 +44,29 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 | Pantalla | Ruta | Qué hace | Estado |
 |---|---|---|---|
 | **Beli** | `/beli` | Une al agente, las notificaciones y el soporte. Arriba, una barra fija con volver y **"?"** a la misma altura (hoja "¿Cómo funciona?": agente, notificaciones, soporte y dudas frecuentes que se le preguntan a Beli). Debajo, el título grande con la bajada, que sube al hacer scroll (queda "Beli" chico en la barra) mientras las pestañas quedan fijas. Pestañas: **Beli** (la charla, con separadores por día y la línea **"Nuevo"** donde arranca lo no leído; al entrar se abre ahí) y **Notificaciones** (arriba "Necesitan tu OK" con aprobar o rechazar, debajo los avisos de la cuenta con un puntito en los no leídos y "Marcar todas como leídas"). Cada pestaña muestra su contador | Funciona |
-| Tu cuenta | `/cuenta` | Qué tan bien te conoce, pendientes, ingresos de mayo a octubre, hallazgos, "Armar plan" | Funciona |
+| **Tu cuenta** | `/cuenta` | Pestañas **Cuenta** y **Alcancía**. Se entra desde el chevron de «Cuenta disponible» en la home. Ver abajo | Funciona |
 | Tu plan | `/plan` | Salud del plan, base y metas que se prenden y apagan, activar con Face ID | Funciona |
 | **Beli Card** | `/beli-card` | Saldo que administra Beli, rendimiento estimado, cargar, congelar, presupuesto del mes, qué paga, metas, lo último que hizo | Funciona |
+
+### Tu cuenta (`/cuenta`)
+Todo lo que tenés y lo que pasó con tu plata, hecho por vos o por Beli. Finanzas es para explorar el mercado; Tu cuenta es lo tuyo.
+
+**Cuenta**: elegís **Pesos** o **Dólares**.
+- Saldo disponible, cuánto rinde y, en dólares, cuánto tenés en la Alcancía.
+- Atajos: Ingresar, Enviar, Cambiar y Pagar (pesos) o Air (dólares).
+- En dólares, la **cotización** del dólar digital: compra, venta y costo del cambio.
+- **Movimientos** de esa moneda, con filtro Todos / Tuyos / De Beli.
+- **Análisis**: lo que entró y gastaste en 30 días, lo que Beli separó en la Alcancía, en qué gastaste, qué tan bien te conoce Beli con sus preguntas pendientes, tus ingresos de mayo a octubre y lo que encontró.
+
+**Alcancía** (como en Mercado Pago, con el plan de Beli):
+- Total guardado (objetivos, reservas e inversiones) y lo que rinde por mes.
+- Tu sueldo propio o, si no hay plan, «Armar mi plan».
+- **Objetivos** con barra de avance, monto por mes y fecha; «Nuevo» le pide a Beli un objetivo.
+- **Reservas**: fondo de emergencia, jubilación, impuestos, colchón y la Beli Card.
+- **Inversiones**: lo que tenés en cripto, acciones y oro, con «Ver en Finanzas».
+- **Lo que logró Beli**.
+
+Se puede abrir directo: `/cuenta?tab=alcancia` o `/cuenta?moneda=USD`.
 
 ## 4. Acciones de la home
 | Pantalla | Ruta | Qué hace | Estado |

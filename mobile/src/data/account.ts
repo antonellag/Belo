@@ -47,16 +47,21 @@ export function summaryOf(w: World): AccountSummary {
   };
 }
 
-export async function getMovements(): Promise<Movement[]> {
-  const w = await ensureWorld();
-  // Lo que Beli separa en tus apartados no es un movimiento de plata hacia afuera: se ve en la charla de Beli.
-  return w.movements.filter((m) => m.category !== 'ahorro').slice(0, 12).map((m) => ({
+/** Un movimiento de la cuenta simulada, listo para mostrar. */
+export function movementOf(m: WorldMovement, today: string): Movement {
+  return {
     id: m.id,
     kind: kindOf(m),
     title: m.title,
-    detail: detailOf(m, w.today),
+    detail: detailOf(m, today),
     amount: { currency: m.amount.currency === 'USD' ? 'USD' : 'ARS', amount: m.amount.amount },
-  }));
+  };
+}
+
+export async function getMovements(): Promise<Movement[]> {
+  const w = await ensureWorld();
+  // Lo que Beli separa en tus apartados no es un movimiento de plata hacia afuera: se ve en la charla de Beli.
+  return w.movements.filter((m) => m.category !== 'ahorro').slice(0, 12).map((m) => movementOf(m, w.today));
 }
 
 export async function getBeliNotices(): Promise<BeliNotice[]> {
