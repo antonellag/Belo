@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
 import { Beli } from '@/components/brand/Beli';
-import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, LaptopIcon } from '@/components/brand/Icons';
+import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, LaptopIcon, SproutIcon, SwapIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import type { Movement } from '@/data/types';
 import { formatMoney } from '@/lib/format';
@@ -26,26 +26,30 @@ export function QuickAction({ label, icon, onPress }: { label: string; icon: Rea
   );
 }
 
-/** Tarjeta del diagnóstico de Beli: "Ya te conozco un poco". */
+/** Aviso de Beli (tarjeta violeta): diagnóstico, lo que hizo, lo que espera tu OK. Va en el carrusel de la home. */
 export function DiagnosisCard({
   onPress,
   title = 'Ya te conozco un poco',
   subtitle = 'Encontré 3 cosas de tu plata que te van a servir.',
   color,
+  happy = true,
 }: {
   onPress: () => void;
   title?: string;
   subtitle?: string;
   color?: BeliColor;
+  happy?: boolean;
 }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${subtitle}`}>
       {({ pressed }) => (
         <LinearGradient colors={gradients.diagnosis} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.diag, pressed && styles.pressed]}>
-          <Beli size={56} mood="happy" color={color} />
+          <Beli size={56} mood={happy ? 'happy' : 'idle'} color={color} />
           <View style={styles.diagText}>
-            <AppText variant="bodyStrong">{title}</AppText>
-            <AppText variant="caption" style={styles.diagSub}>
+            <AppText variant="bodyStrong" numberOfLines={1}>
+              {title}
+            </AppText>
+            <AppText variant="caption" style={styles.diagSub} numberOfLines={3}>
               {subtitle}
             </AppText>
           </View>
@@ -56,7 +60,7 @@ export function DiagnosisCard({
   );
 }
 
-/** Pila de tarjetas metálicas para la Beli Card. */
+/** Pila de tarjetas metálicas para la Beli Card (la tarjeta del agente). */
 function MetalCards() {
   return (
     <View style={styles.cards}>
@@ -87,14 +91,35 @@ function Ring() {
   );
 }
 
-type HighlightKind = 'card' | 'salary' | 'laptop';
+export type HighlightKind = 'card' | 'salary' | 'laptop' | 'sale' | 'pix' | 'invest';
+
+function HighlightArt({ kind }: { kind: HighlightKind }) {
+  switch (kind) {
+    case 'card':
+      return <MetalCards />;
+    case 'salary':
+      return <Ring />;
+    case 'laptop':
+      return <LaptopIcon size={40} color={colors.mint} />;
+    case 'sale':
+      return (
+        <AppText variant="title" tone="mint">
+          -20%
+        </AppText>
+      );
+    case 'pix':
+      return <SwapIcon size={40} color={colors.mint} />;
+    case 'invest':
+      return <SproutIcon size={40} color={colors.mint} />;
+  }
+}
 
 /** Tarjeta del carrusel de la home. */
 export function Highlight({ kind, title, subtitle, onPress, width }: { kind: HighlightKind; title: string; subtitle: string; onPress: () => void; width: number }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${subtitle}`} style={({ pressed }) => [styles.highlight, { width }, pressed && styles.pressed]}>
       <View style={styles.highlightArt}>
-        {kind === 'card' ? <MetalCards /> : kind === 'salary' ? <Ring /> : <LaptopIcon size={40} color={colors.mint} />}
+        <HighlightArt kind={kind} />
       </View>
       <View style={styles.highlightText}>
         <AppText variant="bodyStrong">{title}</AppText>
@@ -110,6 +135,9 @@ const MOVE_ICON: Record<Movement['kind'], (c: string) => ReactNode> = {
   transfer: (c) => <ArrowOutIcon size={sizes.icon} color={c} />,
   income: (c) => <ArrowInIcon size={sizes.icon} color={c} />,
   subscription: (c) => <CardIcon size={sizes.icon} color={c} />,
+  purchase: (c) => <CardIcon size={sizes.icon} color={c} />,
+  saving: (c) => <SproutIcon size={sizes.icon} color={c} />,
+  exchange: (c) => <SwapIcon size={sizes.icon} color={c} />,
 };
 
 /** Fila de movimiento: ícono, descripción y monto con signo. */
@@ -142,7 +170,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionPressed: { backgroundColor: colors.surfacePressed, transform: [{ scale: motion.pressScale }] },
-  diag: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg, paddingHorizontal: spacing.md, borderRadius: radius.lg + 4 },
+  diag: { height: 112, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, borderRadius: radius.lg + 4 },
   diagText: { flex: 1, gap: spacing.xxs },
   diagSub: { color: colors.text, opacity: 0.85 },
   highlight: {

@@ -33,7 +33,7 @@ export type AccountSummary = {
   yieldTodayUsd: number;
 };
 
-export type MovementKind = 'withdrawal' | 'income' | 'subscription' | 'transfer';
+export type MovementKind = 'withdrawal' | 'income' | 'subscription' | 'transfer' | 'purchase' | 'saving' | 'exchange';
 
 export type Movement = {
   id: string;
@@ -75,7 +75,7 @@ export type BeliDiagnosis = {
   findings: DiagnosisFinding[];
 };
 
-export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'other';
+export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'card' | 'other';
 
 /** Algo que el plan separa todos los meses: parte de la base (sin fecha) o una meta (con monto y fecha). */
 export type PlanItem = {
