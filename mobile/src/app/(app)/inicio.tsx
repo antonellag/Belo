@@ -14,10 +14,11 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { getAccountSummary, getMovements } from '@/data/account';
+import { beli, ensureWorld, useBeli } from '@/state/beli';
 import type { AccountSummary, Currency, Movement } from '@/data/types';
 import { formatNumber, splitAmount } from '@/lib/format';
 import { useSession } from '@/state/session';
-import { colors, gradients, motion, radius, sizes, spacing, type } from '@/theme/tokens';
+import { colors, gradients, motion, radius, sizes, spacing, type, type BeliColor } from '@/theme/tokens';
 
 const CURRENCIES: Currency[] = ['ARS', 'USDT', 'USD'];
 
@@ -33,6 +34,8 @@ export default function Inicio() {
   const [hidden, setHidden] = useState(false);
   const [ccy, setCcy] = useState<Currency>('ARS');
   const [carouselWidth, setCarouselWidth] = useState(0);
+  const { world, latest, unread, busy, diagnosis } = useBeli();
+  const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
 
   const load = useCallback(() => {
     getAccountSummary()
@@ -43,9 +46,33 @@ export default function Inicio() {
       .catch(() => setMoves({ status: 'error' }));
   }, []);
 
+  // La home se actualiza cada vez que Beli mueve plata.
   useEffect(() => {
-    load();
-  }, [load]);
+    if (world) load();
+  }, [world, load]);
+
+  // Paso 2 y 4 del flujo: primero la novedad de Beli; después, Beli analiza la cuenta y deja su mensaje.
+  useEffect(() => {
+    ensureWorld()
+      .then((w) => {
+        if (w.stage === 'new') router.replace('/novedad');
+        else if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => toast.show('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
+      })
+      .catch(() => {
+        setSummary({ status: 'error' });
+        setMoves({ status: 'error' });
+      });
+  }, [router, toast]);
+
+  const planActive = world?.plan.status === 'active';
+  const separatedUsd = world?.pockets.reduce((sum, p) => sum + p.filledThisMonthUsd, 0) ?? 0;
+  const pendingOps = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
+  const diagTitle = planActive ? (pendingOps ? `${pendingOps} ${pendingOps === 1 ? 'operación espera' : 'operaciones esperan'} tu OK` : 'Tu plan está activo') : 'Ya te conozco un poco';
+  const diagSub = planActive
+    ? `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`
+    : diagnosis
+      ? `Encontré ${diagnosis.findings.length} cosas de tu plata que te van a servir.`
+      : 'Estoy analizando tu cuenta…';
 
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
   const nextCcy = () => setCcy((c) => CURRENCIES[(CURRENCIES.indexOf(c) + 1) % CURRENCIES.length]);
@@ -76,11 +103,32 @@ export default function Inicio() {
               </View>
               <Pressable onPress={() => router.push('/beli')} accessibilityRole="button" accessibilityLabel="Beli: ayuda y avisos" style={({ pressed }) => pressed && styles.pressed}>
                 <LinearGradient colors={gradients.beliButton} style={styles.beliBtn}>
-                  <Beli size={44} mood="idle" />
+                  <Beli size={44} mood={latest?.reply.mood === 'contento' || latest?.reply.mood === 'festeja' ? 'happy' : 'idle'} color={beliColor} />
                 </LinearGradient>
-                <View style={styles.dot} />
+                {unread > 0 ? (
+                  <View style={styles.dot} accessibilityLabel={`${unread} mensajes nuevos de Beli`}>
+                    <AppText variant="caption" tone="inverse" style={styles.dotText}>
+                      {unread}
+                    </AppText>
+                  </View>
+                ) : null}
               </Pressable>
             </View>
+
+            {/* Mensaje de Beli: llega al entrar y cada vez que hace algo */}
+            {busy || (latest && unread > 0) ? (
+              <Pressable onPress={() => router.push('/beli')} accessibilityRole="button" accessibilityLabel={busy ? 'Beli está pensando' : `Beli dice: ${latest?.reply.text}`} style={({ pressed }) => [styles.bubble, pressed && styles.pressed]}>
+                <AppText variant="caption" tone="mint">
+                  Beli
+                </AppText>
+                <AppText numberOfLines={4}>{busy ? 'Estoy mirando tu cuenta…' : latest?.reply.text}</AppText>
+                {!busy ? (
+                  <AppText variant="caption" tone="muted">
+                    Tocá para ver más
+                  </AppText>
+                ) : null}
+              </Pressable>
+            ) : null}
 
             {/* Saldo */}
             <View style={styles.balance}>
@@ -137,7 +185,7 @@ export default function Inicio() {
               <QuickAction label="Más" icon={<PlusIcon />} onPress={() => soon('Más opciones')} />
             </View>
 
-            <DiagnosisCard onPress={() => router.push('/cuenta')} />
+            <DiagnosisCard title={diagTitle} subtitle={diagSub} color={beliColor} onPress={() => router.push(planActive ? '/beli' : '/cuenta')} />
 
             {/* Carrusel */}
             <View onLayout={onCarouselLayout}>
@@ -191,7 +239,9 @@ const styles = StyleSheet.create({
   avatar: { width: sizes.avatar, height: sizes.avatar, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.mintInk },
   beliBtn: { width: sizes.beliButton, height: sizes.beliButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', right: 2, bottom: 3, width: 12, height: 12, borderRadius: radius.pill, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.bg },
+  dot: { position: 'absolute', right: -2, top: -2, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  dotText: { fontSize: 11, lineHeight: 14 },
+  bubble: { gap: spacing.xxs, padding: spacing.md, borderRadius: radius.md, borderTopRightRadius: 4, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.violet },
   pressed: { transform: [{ scale: motion.pressScale }] },
   balance: { gap: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

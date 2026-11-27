@@ -8,7 +8,7 @@ import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, LaptopIcon } fro
 import { AppText } from '@/components/ui/AppText';
 import type { Movement } from '@/data/types';
 import { formatMoney } from '@/lib/format';
-import { colors, gradients, motion, radius, sizes, spacing } from '@/theme/tokens';
+import { colors, gradients, motion, radius, sizes, spacing, type BeliColor } from '@/theme/tokens';
 
 /** Botón redondo de acción rápida (Ingresar, Cambiar, Enviar, Más). */
 export function QuickAction({ label, icon, onPress }: { label: string; icon: ReactNode; onPress: () => void }) {
@@ -27,16 +27,26 @@ export function QuickAction({ label, icon, onPress }: { label: string; icon: Rea
 }
 
 /** Tarjeta del diagnóstico de Beli: "Ya te conozco un poco". */
-export function DiagnosisCard({ onPress }: { onPress: () => void }) {
+export function DiagnosisCard({
+  onPress,
+  title = 'Ya te conozco un poco',
+  subtitle = 'Encontré 3 cosas de tu plata que te van a servir.',
+  color,
+}: {
+  onPress: () => void;
+  title?: string;
+  subtitle?: string;
+  color?: BeliColor;
+}) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Ya te conozco un poco. Encontré 3 cosas de tu plata que te van a servir.">
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${subtitle}`}>
       {({ pressed }) => (
         <LinearGradient colors={gradients.diagnosis} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.diag, pressed && styles.pressed]}>
-          <Beli size={56} mood="happy" />
+          <Beli size={56} mood="happy" color={color} />
           <View style={styles.diagText}>
-            <AppText variant="bodyStrong">Ya te conozco un poco</AppText>
+            <AppText variant="bodyStrong">{title}</AppText>
             <AppText variant="caption" style={styles.diagSub}>
-              Encontré 3 cosas de tu plata que te van a servir.
+              {subtitle}
             </AppText>
           </View>
           <ChevronRightIcon size={sizes.icon} />

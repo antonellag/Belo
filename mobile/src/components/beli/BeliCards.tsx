@@ -1,0 +1,281 @@
+/**
+ * Tarjetas que acompañan los mensajes de Beli: lo que hizo, lo que espera tu aprobación, ofertas, metas y plan.
+ * El estado de cada operación se lee en vivo de la cuenta (una operación pendiente puede pasar a aprobada).
+ *
+ * Diseño provisorio: Anto está diseñando estas pantallas en Figma; la lógica ya está conectada.
+ */
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
+import type { Card, Money, Operation, World } from '@/data/beli-types';
+import { authenticate } from '@/lib/biometrics';
+import { formatNumber } from '@/lib/format';
+import { beli } from '@/state/beli';
+import { colors, radius, spacing } from '@/theme/tokens';
+
+export const money = (m: Money) => (m.currency === 'USD' ? `USD ${formatNumber(m.amount, Number.isInteger(m.amount) ? 0 : 2)}` : `$ ${formatNumber(m.amount, 0)}`);
+const usd = (n: number) => money({ currency: 'USD', amount: n });
+
+const STATUS: Record<Operation['status'], { label: string; color: string }> = {
+  executed: { label: 'Hecho', color: colors.mint },
+  pending: { label: 'Espera tu OK', color: colors.amber },
+  rejected: { label: 'Rechazada', color: colors.textDim },
+  undone: { label: 'Deshecha', color: colors.textDim },
+  blocked: { label: 'Bloqueada por tus reglas', color: colors.danger },
+};
+
+type Props = { card: Card; world: World; onToast: (msg: string) => void };
+
+export function BeliCard({ card, world, onToast }: Props) {
+  switch (card.type) {
+    case 'operation':
+    case 'approval': {
+      const live = world.operations.find((o) => o.id === card.operation.id) ?? card.operation;
+      return <OperationCard op={live} onToast={onToast} />;
+    }
+    case 'offers':
+      return <OffersCard card={card} world={world} onToast={onToast} />;
+    case 'goal_reached':
+      return (
+        <View style={[styles.card, styles.celebrate]}>
+          <AppText variant="caption" tone="mint">
+            Meta juntada
+          </AppText>
+          <AppText variant="bodyStrong">{card.pocket.name}</AppText>
+          <AppText variant="caption" tone="muted">
+            Llegaste a {usd(card.pocket.targetUsd ?? card.pocket.balanceUsd)}. Busco el mejor precio.
+          </AppText>
+        </View>
+      );
+    case 'goal_done':
+      return (
+        <View style={[styles.card, styles.celebrate]}>
+          <AppText variant="caption" tone="mint">
+            Meta cumplida
+          </AppText>
+          <AppText variant="bodyStrong">{card.pocket.name}</AppText>
+          <AppText variant="caption" tone="muted">
+            Lo que sobró volvió a tu colchón.
+          </AppText>
+        </View>
+      );
+    case 'plan':
+      return <PlanCard card={card} />;
+    case 'finding':
+      return (
+        <View style={styles.card}>
+          <AppText variant="title">{card.finding.figure}</AppText>
+          <AppText variant="bodyStrong">{card.finding.title}</AppText>
+          <AppText variant="caption" tone="muted">
+            {card.finding.text}
+          </AppText>
+          {card.finding.proposal ? (
+            <AppText variant="caption" tone="mint">
+              {card.finding.proposal}
+            </AppText>
+          ) : null}
+        </View>
+      );
+    case 'bill_impact':
+      return (
+        <View style={styles.card}>
+          <AppText variant="caption" tone="muted">
+            {card.bill.provider} · {card.bill.name}
+          </AppText>
+          <View style={styles.row}>
+            <AppText tone="dim" style={styles.strike}>
+              {money({ currency: 'ARS', amount: card.bill.previousAmount ?? 0 })}
+            </AppText>
+            <AppText variant="bodyStrong">{money(card.bill.amount)}/mes</AppText>
+          </View>
+          <AppText variant="caption" tone="muted">
+            +{money({ currency: 'ARS', amount: card.deltaArs })} por mes · {formatNumber(card.deltaPctOfIncome, 1)}% de lo que cobrás
+          </AppText>
+        </View>
+      );
+  }
+}
+
+function OperationCard({ op, onToast }: { op: Operation; onToast: (msg: string) => void }) {
+  const [busy, setBusy] = useState<'approve' | 'reject' | 'undo' | null>(null);
+  // Se toma la hora al mostrar la tarjeta: alcanza para saber si todavía se puede deshacer.
+  const [shownAt] = useState(() => Date.now());
+  const s = STATUS[op.status];
+  const canUndo = op.status === 'executed' && !!op.undoUntil && new Date(op.undoUntil).getTime() > shownAt;
+
+  const act = async (kind: 'approve' | 'reject' | 'undo') => {
+    if (kind === 'approve') {
+      const auth = await authenticate('Aprobá la operación de Beli');
+      if (!auth.ok) {
+        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        return;
+      }
+    }
+    setBusy(kind);
+    try {
+      await beli.decide({ type: kind, operationId: op.id });
+    } catch {
+      onToast('No pude hacerlo. Probá de nuevo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <View style={[styles.card, op.status === 'pending' && styles.pending]} accessible={op.status !== 'pending'} accessibilityLabel={`${op.title}. ${s.label}. ${op.reason}`}>
+      <View style={styles.rowBetween}>
+        <View style={[styles.pill, { borderColor: s.color }]}>
+          <AppText variant="caption" style={{ color: s.color }}>
+            {s.label}
+          </AppText>
+        </View>
+        <AppText variant="bodyStrong">{money(op.amount)}</AppText>
+      </View>
+      <AppText variant="bodyStrong">{op.title}</AppText>
+      {op.received ? (
+        <AppText variant="caption" tone="muted">
+          Recibís {money(op.received)}
+        </AppText>
+      ) : null}
+      <AppText variant="caption" tone="muted">
+        {op.from} → {op.to}
+      </AppText>
+      <AppText variant="caption">Por qué: {op.reason}</AppText>
+      <AppText variant="caption" tone="dim">
+        Regla: {op.rule}
+      </AppText>
+      {op.status === 'pending' ? (
+        <View style={styles.actions}>
+          <View style={styles.flex}>
+            <Button label="Aprobar" onPress={() => act('approve')} loading={busy === 'approve'} disabled={!!busy} accessibilityHint="Se confirma con Face ID" />
+          </View>
+          <View style={styles.flex}>
+            <Button label="Rechazar" variant="secondary" onPress={() => act('reject')} loading={busy === 'reject'} disabled={!!busy} />
+          </View>
+        </View>
+      ) : canUndo ? (
+        <Button variant="link" label="Deshacer" onPress={() => act('undo')} loading={busy === 'undo'} />
+      ) : null}
+    </View>
+  );
+}
+
+function OffersCard({ card, world, onToast }: { card: Extract<Card, { type: 'offers' }>; world: World; onToast: (msg: string) => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const live = world.catalog.find((p) => p.id === card.product.id);
+  const offers = live ? [...live.offers].sort((a, b) => a.priceUsd - b.priceUsd) : card.offers;
+  const best = offers[0];
+  const goal = world.pockets.find((p) => p.status === 'reached' && p.productQuery && live?.keywords.includes(p.productQuery));
+  const watching = world.watchlist.some((x) => x.productId === card.product.id);
+  const history = live?.historyUsd ?? card.product.historyUsd;
+  const max = Math.max(...history);
+  const min = Math.min(...history);
+
+  const buy = async (offerId: string) => {
+    setBusy(offerId);
+    try {
+      await beli.decide({ type: 'buy_offer', offerId, pocketId: goal?.id });
+    } catch {
+      onToast('No pude hacer la compra.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const watch = async () => {
+    setBusy('watch');
+    try {
+      await beli.decide({ type: 'watch_product', productId: card.product.id, targetUsd: Math.round(best.priceUsd * 0.85), pocketId: goal?.id });
+    } catch {
+      onToast('No pude guardarlo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <View style={styles.card}>
+      <AppText variant="bodyStrong">{card.product.name}</AppText>
+      <View style={styles.spark} accessibilityLabel={`Precio de las últimas 8 semanas: de ${usd(history[0])} a ${usd(history[history.length - 1])}`}>
+        {history.map((v, i) => (
+          <View key={i} style={[styles.bar, { height: 8 + ((v - min) / Math.max(1, max - min)) * 28, backgroundColor: i === history.length - 1 ? colors.mint : colors.surfacePressed }]} />
+        ))}
+      </View>
+      {offers.map((o) => (
+        <View key={o.id} style={[styles.offer, o.id === best.id && styles.offerBest]}>
+          <View style={styles.flex}>
+            <AppText variant="caption" tone={o.id === best.id ? 'mint' : 'muted'}>
+              {o.store}
+              {o.abroad ? ' · afuera' : ''}
+            </AppText>
+            <AppText variant="bodyStrong">{money(o.price)}</AppText>
+            <AppText variant="caption" tone="dim">
+              {o.shipping}
+              {o.note ? ` · ${o.note}` : ''}
+            </AppText>
+          </View>
+          {o.id === best.id ? <Button label="Comprar" variant="secondary" onPress={() => buy(o.id)} loading={busy === o.id} disabled={!!busy} /> : null}
+        </View>
+      ))}
+      {card.saleEvent ? (
+        <AppText variant="caption" tone="mint">
+          Se viene {card.saleEvent.name} ({card.saleEvent.start.slice(8, 10)}/{card.saleEvent.start.slice(5, 7)}): suele bajar alrededor de {card.saleEvent.expectedDiscountPct}% (estimado).
+        </AppText>
+      ) : null}
+      {watching ? (
+        <AppText variant="caption" tone="muted">
+          Estoy atenta al precio.
+        </AppText>
+      ) : (
+        <Button variant="link" label="Avisame si baja" onPress={watch} loading={busy === 'watch'} />
+      )}
+    </View>
+  );
+}
+
+function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
+  const router = useRouter();
+  const color = card.health.level === 'ok' ? colors.mint : card.health.level === 'warn' ? colors.amber : colors.danger;
+  const selected = card.plan.items.filter((i) => card.plan.selectedIds.includes(i.id));
+  return (
+    <View style={styles.card}>
+      <View style={styles.rowBetween}>
+        <AppText variant="bodyStrong">Tu plan</AppText>
+        <AppText variant="caption" style={{ color }}>
+          {card.health.label}
+        </AppText>
+      </View>
+      <AppText variant="caption" tone="muted">
+        Sueldo propio: {usd(card.plan.salaryUsd)} por mes, en pesos
+      </AppText>
+      {selected.map((i) => (
+        <View key={i.id} style={styles.rowBetween}>
+          <AppText variant="caption">{i.name}</AppText>
+          <AppText variant="caption" tone="muted">
+            {usd(i.monthlyUsd)}/mes
+          </AppText>
+        </View>
+      ))}
+      {card.plan.status !== 'active' ? <Button label="Ver y activar mi plan" onPress={() => router.push('/plan')} /> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  pending: { borderColor: colors.amber },
+  celebrate: { borderColor: colors.mint, backgroundColor: colors.mintSoft },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  pill: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, borderWidth: 1 },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+  flex: { flex: 1 },
+  strike: { textDecorationLine: 'line-through' },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  offerBest: { borderWidth: 1, borderColor: colors.mint },
+  spark: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 40 },
+  bar: { flex: 1, borderRadius: 3 },
+});
