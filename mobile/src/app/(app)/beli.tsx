@@ -125,6 +125,16 @@ export default function BeliScreen() {
     }
   };
 
+  // Una consulta de soporte va siempre a Beli, aunque haya preguntas del diagnóstico pendientes.
+  const ask = async (q: string) => {
+    if (busy) return;
+    try {
+      await beli.chat(q);
+    } catch {
+      fail();
+    }
+  };
+
   const onQuick = (q: string) => {
     if (/meta nueva|próxima meta/i.test(q)) return setGoalForm({ name: '', amount: '' });
     if (/ver mi plan/i.test(q)) return router.push('/plan');
@@ -320,7 +330,7 @@ export default function BeliScreen() {
         onClose={() => setHelp(false)}
         onAsk={(q) => {
           setTab('chat');
-          void send(q);
+          void ask(q);
         }}
       />
       {toast.node}
