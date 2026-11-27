@@ -18,7 +18,7 @@ const LEFT: Item[] = [
 ];
 const RIGHT: Item[] = [
   { key: 'tarjeta', label: 'Tarjetas', icon: (c) => <CardIcon color={c} />, href: '/tarjetas' },
-  { key: 'menu', label: 'Menú', icon: (c) => <MenuIcon color={c} />, href: '/menu' },
+  { key: 'menu', label: 'Descubrir', icon: (c) => <MenuIcon color={c} />, href: '/menu' },
 ];
 
 /** Margen oscuro que separa el botón de QR de la barra. */
