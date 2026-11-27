@@ -87,3 +87,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 - **Decisión:** el agente corre en funciones de Vercel con la Messages API de Claude y herramientas propias, sobre una cuenta simulada que viaja en cada pedido.
 - **Por qué:** el motor de reglas tiene que correr en nuestro backend, y así cuando llegue el MCP solo cambia la implementación de las herramientas.
 
+## 2026-11-27 · Beli Card: la plata del agente, para todo lo que hace sola
+- **Decisión:** la Beli Card es un saldo propio del agente que rinde, paga suscripciones y metas dentro de un presupuesto mensual y se puede congelar. Belo Lux es la tarjeta de la persona.
+- **Por qué:** deja una regla simple de confianza (lo de la Beli Card lo maneja Beli, lo demás no sin tu OK), limita el daño si algo sale mal y genera uso diario. Se habla de "rendimiento" y no de "inversiones" para no necesitar un socio CNV en la demo.
+

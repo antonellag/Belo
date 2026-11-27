@@ -21,7 +21,7 @@ Una app **Expo (React Native) con TypeScript** que corre en iPhone, Android y we
 | Animaciones | **React Native Reanimated 4** | Animaciones fluidas en el hilo nativo. Regla: **una sola animación protagonista por pantalla** (ver más abajo). |
 | Vidrio y degradados | **expo-blur**, **expo-linear-gradient** y **expo-glass-effect** (vidrio líquido nativo en iOS 26) | Componentes oficiales de Expo, compatibles con la web. |
 | Beli | **react-native-svg** | Beli se dibuja con vectores: cualquier tamaño, color elegible y emociones sin imágenes. |
-| Tipografía | **Outfit** (Google Fonts): títulos en Medium y el resto en Regular | Es la de los diseños de Figma de Anto. Fina, para una sensación refinada y elegante. |
+| Tipografía | **Outfit Light** para títulos y montos, **Figtree** para el resto (Google Fonts) | La misma que la web de Beli, a pedido de Anto (26/11). |
 | Face ID | **expo-local-authentication** | Biometría nativa. En la web y en Expo Go se simula. |
 | Guardar la sesión | **expo-secure-store** | Guarda datos sensibles cifrados en el teléfono. En la web, memoria del navegador. |
 | Vibración sutil | **expo-haptics** | Respuesta táctil en las acciones importantes. |
