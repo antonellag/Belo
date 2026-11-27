@@ -33,8 +33,15 @@ Busca en tiendas, compara con comprar afuera con la tarjeta en dólares, muestra
 ## Sueldo propio
 Ingresos irregulares → sueldo fijo en pesos el 1° de cada mes. Colchón en dólares para los meses flojos. Aguinaldo propio en junio y diciembre.
 
-## Tarjeta de Beli
-Tarjeta virtual separada con plata asignada. Beli la usa sola para suscripciones, compras con precio objetivo e inversión mensual según el perfil (con socio CNV). Se firma una vez con Face ID.
+## Beli Card (tarjeta de Beli)
+> No confundir con **Belo Lux**, la tarjeta de la persona.
+
+La **plata que administra el agente**: un saldo propio, visible, que Beli usa sola dentro de su presupuesto mensual (USD 200 por defecto). La regla para explicarla: *lo que está en la Beli Card lo maneja Beli; lo de tu cuenta no lo toca sin tu OK*.
+- **Rinde** mientras espera (rendimiento estimado del dólar digital, no inversiones).
+- **Paga las suscripciones** y propone dar de baja las que no usás (eso siempre lo pregunta).
+- **Paga las metas** cuando se juntan, con la plata de esa meta, al mejor precio.
+- Se **recarga** con el plan (las suscripciones dejan de salir del sueldo) o a mano, y se puede **congelar**.
+- Invertir en fondos o acciones queda para más adelante, con socio CNV.
 
 ## Avisos
 Beli reparte cobros, compra metas y avisa del tope del monotributo. Cada aviso dice qué hizo, por qué y hasta cuándo se deshace.
@@ -43,3 +50,10 @@ Beli reparte cobros, compra metas y avisa del tope del monotributo. Cada aviso d
 Personalizar a Beli, ver y borrar lo que sabe, prender y apagar permisos, revocar agentes externos (Claude por MCP).
 
 Ver [[Herramientas MCP]] y [[Confianza y límites]].
+
+## Tarjetas
+Tres tarjetas, cada una con su uso:
+- **Tarjeta Local** (violeta, Mastercard, virtual y física): compras en Argentina con beneficios.
+- **Tarjeta Global LUX** (holográfica, Visa Platinum, virtual): compras en el exterior sin impuestos.
+- **Beli Card** (degradado de luz turquesa y menta, virtual): la plata que administra Beli. Ver arriba.
+

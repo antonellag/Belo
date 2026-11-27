@@ -11,6 +11,9 @@ actualizado: 2026-11-26
 - **App conectada**: novedad "¡Conocé a Beli!", mensaje de Beli en la home, charla con preguntas, plan con Face ID, cobro de USD 1.500 con aprobaciones, meta cumplida y meta nueva con precios. Probado de punta a punta en modo guion.
 - Anto está diseñando en Figma las pantallas que faltan (novedad, charla y tarjetas de Beli). Las actuales son provisorias, con la lógica ya conectada.
 
+## Hecho el 27/11
+Correcciones de Anto pantalla por pantalla: novedad, home (avisos de Beli en carrusel, novedades, hoja de moneda), Ingresar, Cambiar, Enviar, Belo Air, QR, Beli Card (la plata del agente), Finanzas, Tarjetas (vitrina 3D, Local, Global LUX y Beli Card), Tu perfil y Servicios. Detalle en [[Registro de cambios]].
+
 ## Qué sigue
 1. **Cargar la clave de la API de Claude** en `.env.local` y en Vercel, y probar el recorrido con IA (`npm run test:agent`).
 2. **Viernes 17 h**: llega el MCP de belo. Enchufar las herramientas que ya existen (ver [[Agente Beli#Cuando llegue el MCP (viernes 17 h)]]).

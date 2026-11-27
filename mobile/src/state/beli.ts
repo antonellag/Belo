@@ -16,14 +16,14 @@ const KEY = BELI_STATE_KEY;
 
 export type ChatMessage =
   | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'beli'; reply: BeliReply; trace: TraceStep[]; engine: 'claude' | 'guion' };
+  | { id: string; role: 'beli'; reply: BeliReply; trace: TraceStep[]; engine: 'claude' | 'guion'; /** Ya apareció en pantalla. */ seen?: boolean };
 
 export type BeliState = {
   ready: boolean;
   world: World | null;
   diagnosis: Diagnosis | null;
   messages: ChatMessage[];
-  /** Mensajes de Beli que la persona todavía no vio (contador del globito). */
+  /** Mensajes de Beli que la persona todavía no vio (contador del globito). Baja a medida que aparecen en la charla. */
   unread: number;
   /** Último mensaje de Beli, para el globo de la home. */
   latest: (ChatMessage & { role: 'beli' }) | null;
@@ -38,12 +38,15 @@ let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [
 const listeners = new Set<() => void>();
 let msgSeq = 0;
 
+const countUnread = (messages: ChatMessage[]) => messages.filter((m) => m.role === 'beli' && m.seen === false).length;
+
 function set(patch: Partial<BeliState>) {
   state = { ...state, ...patch };
+  if (patch.messages) state.unread = countUnread(state.messages);
   listeners.forEach((l) => l());
   if (patch.world || patch.messages || patch.diagnosis) {
-    const { world, diagnosis, messages, unread } = state;
-    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60), unread }));
+    const { world, diagnosis, messages } = state;
+    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60) }));
   }
 }
 
@@ -69,11 +72,15 @@ export function ensureWorld(): Promise<World> {
       const raw = await storage.get(KEY);
       if (raw) {
         try {
-          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages' | 'unread'>;
+          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages'>;
           if (saved.world?.version === 1) {
+            // Cuentas guardadas antes de la Beli Card: se la agregamos (igual que el backend).
+            if (!saved.world.pockets.some((p) => p.kind === 'card')) {
+              saved.world.pockets.unshift({ id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false });
+            }
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
-            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, unread: saved.unread, latest });
+            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });
             return saved.world;
           }
         } catch {
@@ -91,8 +98,8 @@ export function ensureWorld(): Promise<World> {
 }
 
 function pushBeli(result: AgentResult<unknown>, opts: { silent?: boolean } = {}) {
-  const msg: ChatMessage & { role: 'beli' } = { id: `m${++msgSeq}`, role: 'beli', reply: result.reply, trace: result.trace, engine: result.engine };
-  set({ world: result.world, messages: [...state.messages, msg], latest: msg, engine: result.engine, unread: opts.silent ? state.unread : state.unread + 1 });
+  const msg: ChatMessage & { role: 'beli' } = { id: `m${++msgSeq}`, role: 'beli', reply: result.reply, trace: result.trace, engine: result.engine, seen: !!opts.silent };
+  set({ world: result.world, messages: [...state.messages, msg], latest: msg, engine: result.engine });
   return msg;
 }
 
@@ -148,13 +155,39 @@ export const beli = {
   /** Algo que pasa en la cuenta (en la demo lo dispara el panel de demo). */
   event: (event: BeliEvent) => run(async (w) => pushBeli(await beliApi.event(w, event))),
 
+  /** Pagar un servicio (luz, gas, internet, expensas) desde Pagar servicios. */
+  payBill: (billId: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'pay_bill', billId }), { silent: true })),
+
+  /** Congelar o descongelar la Beli Card. */
+  cardFreeze: (frozen: boolean) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_freeze', frozen }), { silent: true })),
+  /** Cargarle plata a la Beli Card desde la cuenta en dólares. */
+  cardTopUp: (amountUsd: number) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_top_up', amountUsd }), { silent: true })),
+
+  /** Plata que llega por Belo Air cuando la otra persona paga la solicitud. */
+  airReceive: (currency: 'ARS' | 'USD', amount: number, from: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'air_receive', currency, amount, from }), { silent: true })),
+
+  /** Envío que hace la persona desde Enviar (ya confirmado con Face ID). */
+  send: (s: { currency: 'ARS' | 'USD'; amount: number; to: string; via: string; destination: string }) =>
+    run(async (w) => pushBeli(await beliApi.decide(w, { type: 'send', ...s }), { silent: true })),
+
+  /** Cambio de moneda que hace la persona desde Cambiar. No suma un aviso: lo hizo ella. */
+  convert: (from: 'ARS' | 'USD', to: 'ARS' | 'USD', amount: number) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'convert', from, to, amount }), { silent: true })),
+
   /** Decisiones de la persona: aprobar, rechazar, deshacer, activar plan, metas, reglas. */
   decide: (decision: Decision) => run(async (w) => pushBeli(await beliApi.decide(w, decision))),
 
   /** Agrega un mensaje de la persona sin llamar al backend (por ejemplo, la respuesta a una pregunta). */
   say: (text: string) => pushUser(text),
 
-  markRead: () => set({ unread: 0 }),
+  /** Marca como vistos los mensajes que aparecieron en la charla: el número del globito va bajando. */
+  markSeen(ids: string[]) {
+    if (!ids.length) return;
+    const set_ = new Set(ids);
+    set({ messages: state.messages.map((m) => (m.role === 'beli' && set_.has(m.id) && m.seen === false ? { ...m, seen: true } : m)) });
+  },
+
+  /** Mensajes de Beli sin ver, en orden. */
+  unseenIds: () => state.messages.filter((m) => m.role === 'beli' && m.seen === false).map((m) => m.id),
 
   /** Preguntas del diagnóstico que faltan responder. */
   pendingQuestions: (): Question[] => state.diagnosis?.questions ?? [],

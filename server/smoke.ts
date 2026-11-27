@@ -65,6 +65,10 @@ r = await call('chat', { world, message: 'Quiero comprarme una licuadora, ¿dón
 show('Licuadora', r);
 world = r.world;
 
+r = await call('event', { world, event: { type: 'subscriptions_due' } });
+show('Suscripciones del mes', r);
+world = r.world;
+
 r = await call('event', { world, event: { type: 'bill_increase', billId: 'bill_internet', newAmountArs: 37800 } });
 show('Sube internet', r);
 world = r.world;

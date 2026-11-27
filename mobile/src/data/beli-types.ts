@@ -96,12 +96,13 @@ export type Profile = {
   beliColor: string;
 };
 
-export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'other';
+export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'card' | 'other';
 
 /** Apartado (evolución de las Alcancías): plata separada para algo. */
 export type Pocket = {
   id: string;
-  kind: 'base' | 'goal' | 'salary' | 'cushion';
+  /** 'card' = la Beli Card: la plata que administra el agente (suscripciones, metas, rendimiento). */
+  kind: 'base' | 'goal' | 'salary' | 'cushion' | 'card';
   category: PlanCategory;
   name: string;
   /** Saldo del apartado, en dólares. */
@@ -115,6 +116,8 @@ export type Pocket = {
   /** Lo que ya separó este mes (se reinicia el 1°). */
   filledThisMonthUsd: number;
   status: 'active' | 'reached' | 'done' | 'paused';
+  /** Solo la Beli Card: congelada, Beli no la puede usar. */
+  frozen?: boolean;
   /** Producto asociado a la meta, si Beli lo puede comprar. */
   productQuery?: string;
 };
@@ -205,7 +208,7 @@ export type OperationPayload =
   | { kind: 'pay_subscription'; subscriptionId: string }
   | { kind: 'cancel_subscription'; subscriptionId: string }
   | { kind: 'card_purchase'; offerId: string; pocketId?: string }
-  | { kind: 'transfer_to_person'; to: string; amount: Money };
+  | { kind: 'transfer_to_person'; to: string; amount: Money; /** Por dónde sale: belotag, CBU/CVU/alias, wallet, Airtm o Payoneer. */ via?: string; destination?: string };
 
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
@@ -330,7 +333,8 @@ export type BeliEvent =
   | { type: 'price_drop'; productId: string; newPriceUsd: number }
   | { type: 'bill_increase'; billId: string; newAmountArs: number }
   | { type: 'bill_due'; billId: string }
-  | { type: 'month_start' };
+  | { type: 'month_start' }
+  | { type: 'subscriptions_due' };
 
 export type Decision =
   | { type: 'approve'; operationId: string }
@@ -341,5 +345,11 @@ export type Decision =
   | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; productQuery?: string }
   | { type: 'forget_fact'; factId: string }
   | { type: 'buy_offer'; offerId: string; pocketId?: string }
+  | { type: 'convert'; from: Currency; to: Currency; amount: number }
+  | { type: 'send'; currency: Currency; amount: number; to: string; via: string; destination: string }
+  | { type: 'air_receive'; currency: Currency; amount: number; from: string }
+  | { type: 'card_freeze'; frozen: boolean }
+  | { type: 'pay_bill'; billId: string }
+  | { type: 'card_top_up'; amountUsd: number }
   | { type: 'watch_product'; productId: string; targetUsd: number; pocketId?: string }
   | { type: 'set_color'; color: string };

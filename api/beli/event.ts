@@ -7,7 +7,7 @@ import { handleEvent } from '../../agent/flows';
 import { handler, HttpError, json, readBody, requireMethod } from '../../agent/http';
 import type { BeliEvent } from '../../agent/types';
 
-const TYPES = ['income', 'price_drop', 'bill_increase', 'bill_due', 'month_start'];
+const TYPES = ['income', 'price_drop', 'bill_increase', 'bill_due', 'month_start', 'subscriptions_due'];
 
 const run = handler(async (req) => {
   requireMethod(req, 'POST');

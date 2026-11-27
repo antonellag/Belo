@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/AppText';
+import { BackButton } from '@/components/ui/BackButton';
+import { Button } from '@/components/ui/Button';
+import { Screen } from '@/components/ui/Screen';
+import { useToast } from '@/components/ui/Toast';
+import { authenticate } from '@/lib/biometrics';
+import { formatNumber } from '@/lib/format';
+import { beli, ensureWorld, useBeli } from '@/state/beli';
+import { colors, radius, sizes, spacing } from '@/theme/tokens';
+
+/** Si Beli todavía no sabe la categoría, la demo muestra la D (valores simulados, no oficiales). */
+const DEFAULT = { category: 'D', monthlyFeeArs: 82000, annualCapArs: 30000000, billedLast12Ars: 25600000 };
+
+/** ARCA: la cuota del monotributo y cuánto falta para el tope de la categoría. */
+export default function Arca() {
+  const toast = useToast(sizes.button + spacing.md);
+  const { world } = useBeli();
+  const [paying, setPaying] = useState(false);
+  const [paid, setPaid] = useState(false);
+
+  useEffect(() => {
+    ensureWorld().catch(() => toast.show('No me pude conectar. Revisá que el backend esté prendido.'));
+  }, [toast]);
+
+  const mono = world?.profile.monotributo || null;
+  const m = mono ?? DEFAULT;
+  const usedPct = Math.min(100, (m.billedLast12Ars / m.annualCapArs) * 100);
+  const taxes = world?.pockets.find((p) => p.category === 'taxes');
+
+  const pay = async () => {
+    const auth = await authenticate(`Pagar la cuota del monotributo ($ ${formatNumber(m.monthlyFeeArs, 0)})`);
+    if (!auth.ok) return;
+    setPaying(true);
+    try {
+      await beli.send({ currency: 'ARS', amount: m.monthlyFeeArs, to: 'ARCA · Monotributo', via: 'ARCA', destination: `VEP categoría ${m.category}` });
+      setPaid(true);
+      toast.show('Pagaste la cuota del monotributo. Quedó en tus movimientos.');
+    } catch {
+      toast.show('No alcanzan los pesos o no pude pagarlo. Probá de nuevo.');
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  return (
+    <View style={styles.root}>
+      <Screen footer={<Button variant="violet" label={paid ? 'Cuota pagada' : `Pagar $ ${formatNumber(m.monthlyFeeArs, 0)}`} onPress={pay} loading={paying} disabled={paid} />}>
+        <BackButton fallback="/inicio" />
+        <View style={styles.head}>
+          <AppText variant="title">ARCA</AppText>
+          <AppText tone="muted">Monotributo e impuestos</AppText>
+        </View>
+
+        <View style={styles.card}>
+          <AppText variant="caption" tone="muted">
+            Cuota de este mes · categoría {m.category}
+          </AppText>
+          <AppText variant="display">$ {formatNumber(m.monthlyFeeArs, 0)}</AppText>
+          <AppText variant="caption" tone="muted">
+            Incluye jubilación y obra social. Vence el 20.
+          </AppText>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <AppText variant="bodyStrong">Tope de tu categoría</AppText>
+            <AppText variant="caption" tone={usedPct > 85 ? 'danger' : 'muted'}>
+              {formatNumber(usedPct, 0)}%
+            </AppText>
+          </View>
+          <View style={styles.bar}>
+            <View style={[styles.fill, { width: `${usedPct}%`, backgroundColor: usedPct > 85 ? colors.amber : colors.mint }]} />
+          </View>
+          <AppText variant="caption" tone="muted">
+            Facturaste $ {formatNumber(m.billedLast12Ars, 0)} de $ {formatNumber(m.annualCapArs, 0)} en los últimos 12 meses.
+            {usedPct > 85 ? ' Beli te avisa antes de cada factura para que no te pases.' : ''}
+          </AppText>
+        </View>
+
+        {taxes ? (
+          <View style={styles.tip}>
+            <AppText variant="caption" tone="muted">
+              Tenés USD {formatNumber(taxes.balanceUsd, 0)} separados para impuestos en tu plan.
+            </AppText>
+          </View>
+        ) : null}
+        {!mono ? (
+          <AppText variant="caption" tone="dim" style={styles.note}>
+            Beli todavía no sabe tu categoría: la demo muestra la D. Contáselo en la charla y se ajusta.
+          </AppText>
+        ) : null}
+        <AppText variant="caption" tone="dim" style={styles.note}>
+          Valores de ejemplo, no son los oficiales de ARCA. Beli no da asesoramiento impositivo.
+        </AppText>
+      </Screen>
+      {toast.node}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  head: { gap: spacing.xxs, marginTop: spacing.md, marginBottom: spacing.lg },
+  card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, marginBottom: spacing.sm },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfacePressed, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill },
+  tip: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
+  note: { marginTop: spacing.md },
+});

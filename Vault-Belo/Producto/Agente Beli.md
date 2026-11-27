@@ -33,7 +33,7 @@ Cada operación pasa por `checkMandate` antes de ejecutarse:
 
 | Resultado | Cuándo | Qué ve la persona |
 |---|---|---|
-| **Se hace sola** | Dentro del límite por operación (USD 500), del mes (USD 2.500) y del presupuesto de la tarjeta (USD 200) | Tarjeta "Hecho" con el porqué, la regla y "Deshacer" (24 h) |
+| **Se hace sola** | Dentro del límite por operación (USD 500), del mes (USD 2.500) y del presupuesto de la Beli Card (USD 200 por mes, para suscripciones y compras) | Tarjeta "Hecho" con el porqué, la regla y "Deshacer" (24 h) |
 | **Espera tu OK** | Supera un límite, o es algo que siempre pregunta (mandar plata a otra persona, dar de baja una suscripción) | Tarjeta "Espera tu OK" con "Aprobar" (Face ID) y "Rechazar" |
 | **Bloqueada** | La persona apagó ese permiso | Beli lo dice y no insiste |
 
@@ -67,6 +67,9 @@ La app muestra este rastro debajo de cada mensaje ("Cómo lo hice"), con la herr
 7. **Aprobás** → se compra la notebook, la meta se cumple y Beli pregunta **cuál es tu próxima meta**.
 8. **Meta nueva** (licuadora) → Beli busca precios y avisa que **se viene Black Friday** (27/11).
 9. Extra: baja el precio de la licuadora, sube el internet 18% (impacto en tus ingresos), vencen las expensas (pago automático).
+
+## Beli Card
+Es el apartado `beli_card`: la plata que administra el agente. Paga suscripciones y metas, rinde mientras espera y se puede congelar (`decide: card_freeze`) o cargar (`decide: card_top_up`). El plan le asigna una recarga mensual igual a las suscripciones y el sueldo baja en ese monto. Evento `subscriptions_due` para la demo.
 
 ## Modo guion
 Si no hay clave de la API de Claude, o la API falla, cada flujo responde con las **mismas operaciones y reglas** y textos armados. La demo nunca se cae. Se fuerza con `BELI_MODE=guion`. La app dice qué motor respondió ("Agente con IA" o "Modo demo").

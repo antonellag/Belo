@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Beli } from '@/components/brand/Beli';
-import { CarIcon, CheckIcon, DocIcon, LaptopIcon, PlusIcon, ShieldIcon, SparkIcon, SproutIcon, SunIcon } from '@/components/brand/Icons';
+import { CardIcon, CarIcon, CheckIcon, DocIcon, LaptopIcon, PlusIcon, ShieldIcon, SparkIcon, SproutIcon, SunIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
@@ -26,6 +26,7 @@ const ICON: Record<PlanCategory, (color: string) => ReactNode> = {
   course: (c) => <SparkIcon color={c} />,
   car: (c) => <CarIcon color={c} />,
   home: (c) => <SparkIcon color={c} />,
+  card: (c) => <CardIcon color={c} />,
   other: (c) => <SparkIcon color={c} />,
 };
 

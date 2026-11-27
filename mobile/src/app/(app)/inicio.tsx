@@ -2,14 +2,16 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Beli } from '@/components/brand/Beli';
-import { ArrowInIcon, ArrowOutIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, PlusIcon, SwapIcon, TrendIcon } from '@/components/brand/Icons';
+import { AirIcon, ArrowInIcon, ArrowOutIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SwapIcon, TrendIcon } from '@/components/brand/Icons';
 import { BottomNav } from '@/components/home/BottomNav';
-import { DiagnosisCard, Highlight, MovementRow, QuickAction } from '@/components/home/HomeParts';
+import { CurrencySheet } from '@/components/home/CurrencySheet';
+import { DiagnosisCard, Highlight, MovementRow, QuickAction, type HighlightKind } from '@/components/home/HomeParts';
+import { Carousel } from '@/components/ui/Carousel';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
@@ -20,7 +22,18 @@ import { formatNumber, splitAmount } from '@/lib/format';
 import { useSession } from '@/state/session';
 import { colors, gradients, motion, radius, sizes, spacing, type, type BeliColor } from '@/theme/tokens';
 
-const CURRENCIES: Currency[] = ['ARS', 'USDT', 'USD'];
+/** Avisos de Beli en el carrusel violeta: los más importantes primero. */
+type BeliNote = { key: string; title: string; text: string; happy: boolean; to: '/beli' | '/cuenta' };
+
+/** Novedades y publicidades del segundo carrusel. */
+const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string; to?: '/plan' | '/beli' | '/beli-card' }[] = [
+  { key: 'card', kind: 'card', title: 'Beli Card', subtitle: 'tu nueva tarjeta', to: '/beli-card' },
+  { key: 'salary', kind: 'salary', title: 'Tu sueldo propio', subtitle: 'el 1° de cada mes', to: '/plan' },
+  { key: 'blackfriday', kind: 'sale', title: 'Black Friday', subtitle: 'Beli te avisa el mejor precio', to: '/beli' },
+  { key: 'laptop', kind: 'laptop', title: 'Comprá afuera', subtitle: 'con tu tarjeta en dólares' },
+  { key: 'pix', kind: 'pix', title: 'Pagá con Pix', subtitle: 'en Brasil, con tus pesos' },
+  { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '21% anual estimado' },
+];
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
 
@@ -33,7 +46,7 @@ export default function Inicio() {
   const [moves, setMoves] = useState<Load<Movement[]>>({ status: 'loading' });
   const [hidden, setHidden] = useState(false);
   const [ccy, setCcy] = useState<Currency>('ARS');
-  const [carouselWidth, setCarouselWidth] = useState(0);
+  const [sheet, setSheet] = useState(false);
   const { world, latest, unread, busy, diagnosis } = useBeli();
   const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
 
@@ -65,19 +78,18 @@ export default function Inicio() {
   }, [router, toast]);
 
   const planActive = world?.plan.status === 'active';
+  const pendingCount = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
   const separatedUsd = world?.pockets.reduce((sum, p) => sum + p.filledThisMonthUsd, 0) ?? 0;
-  const pendingOps = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
-  const diagTitle = planActive ? (pendingOps ? `${pendingOps} ${pendingOps === 1 ? 'operación espera' : 'operaciones esperan'} tu OK` : 'Tu plan está activo') : 'Ya te conozco un poco';
-  const diagSub = planActive
-    ? `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`
-    : diagnosis
-      ? `Encontré ${diagnosis.findings.length} cosas de tu plata que te van a servir.`
-      : 'Estoy analizando tu cuenta…';
+  const notes: BeliNote[] = [];
+  if (busy) notes.push({ key: 'busy', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
+  if (pendingCount) notes.push({ key: 'pending', title: `${pendingCount} ${pendingCount === 1 ? 'operación espera' : 'operaciones esperan'} tu OK`, text: 'Lo que supera tus límites te lo pregunto antes. Tocá para revisarlo.', happy: false, to: '/beli' });
+  if (latest && !busy) notes.push({ key: 'latest', title: unread > 0 ? 'Beli · nuevo' : 'Beli', text: latest.reply.text, happy: latest.reply.mood === 'contento' || latest.reply.mood === 'festeja', to: '/beli' });
+  if (planActive) notes.push({ key: 'plan', title: 'Tu plan está activo', text: `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`, happy: true, to: '/beli' });
+  else if (diagnosis) notes.push({ key: 'diag', title: 'Ya te conozco un poco', text: `Encontré ${diagnosis.findings.length} cosas de tu plata que te van a servir.`, happy: true, to: '/cuenta' });
+  for (const n of world?.notices.slice(0, 2) ?? []) notes.push({ key: n.id, title: n.title, text: n.body, happy: n.tone === 'success', to: '/beli' });
+  if (!notes.length) notes.push({ key: 'hello', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
 
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
-  const nextCcy = () => setCcy((c) => CURRENCIES[(CURRENCIES.indexOf(c) + 1) % CURRENCIES.length]);
-  const onCarouselLayout = (e: LayoutChangeEvent) => setCarouselWidth(e.nativeEvent.layout.width);
-  const cardWidth = Math.max(0, carouselWidth * 0.84);
 
   return (
     <View style={styles.root}>
@@ -86,7 +98,7 @@ export default function Inicio() {
           <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.stack}>
             {/* Saludo y Beli: ayuda y avisos viven en Beli */}
             <View style={styles.header}>
-              <View style={styles.who}>
+              <Pressable onPress={() => router.push('/perfil')} accessibilityRole="button" accessibilityLabel="Tu perfil" style={styles.who}>
                 {session?.avatar ? (
                   <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} />
                 ) : (
@@ -100,13 +112,13 @@ export default function Inicio() {
                   <AppText>Hola,</AppText>
                   <AppText tone="mint">{session?.handle}</AppText>
                 </View>
-              </View>
+              </Pressable>
               <Pressable onPress={() => router.push('/beli')} accessibilityRole="button" accessibilityLabel="Beli: ayuda y avisos" style={({ pressed }) => pressed && styles.pressed}>
                 <LinearGradient colors={gradients.beliButton} style={styles.beliBtn}>
                   <Beli size={44} mood={latest?.reply.mood === 'contento' || latest?.reply.mood === 'festeja' ? 'happy' : 'idle'} color={beliColor} />
                 </LinearGradient>
                 {unread > 0 ? (
-                  <View style={styles.dot} accessibilityLabel={`${unread} mensajes nuevos de Beli`}>
+                  <View style={styles.dot} accessibilityLabel={`${unread} ${unread === 1 ? 'aviso nuevo' : 'avisos nuevos'} de Beli`}>
                     <AppText variant="caption" tone="inverse" style={styles.dotText}>
                       {unread}
                     </AppText>
@@ -114,21 +126,6 @@ export default function Inicio() {
                 ) : null}
               </Pressable>
             </View>
-
-            {/* Mensaje de Beli: llega al entrar y cada vez que hace algo */}
-            {busy || (latest && unread > 0) ? (
-              <Pressable onPress={() => router.push('/beli')} accessibilityRole="button" accessibilityLabel={busy ? 'Beli está pensando' : `Beli dice: ${latest?.reply.text}`} style={({ pressed }) => [styles.bubble, pressed && styles.pressed]}>
-                <AppText variant="caption" tone="mint">
-                  Beli
-                </AppText>
-                <AppText numberOfLines={4}>{busy ? 'Estoy mirando tu cuenta…' : latest?.reply.text}</AppText>
-                {!busy ? (
-                  <AppText variant="caption" tone="muted">
-                    Tocá para ver más
-                  </AppText>
-                ) : null}
-              </Pressable>
-            ) : null}
 
             {/* Saldo */}
             <View style={styles.balance}>
@@ -139,7 +136,7 @@ export default function Inicio() {
                     {hidden ? <EyeOffIcon size={sizes.icon} /> : <EyeIcon size={sizes.icon} />}
                   </Pressable>
                 </View>
-                <Pressable onPress={nextCcy} style={styles.ccy} accessibilityRole="button" accessibilityLabel={`Moneda: ${ccy}. Cambiar`}>
+                <Pressable onPress={() => setSheet(true)} style={styles.ccy} accessibilityRole="button" accessibilityLabel={`Moneda de referencia: ${ccy}. Cambiar`}>
                   <AppText variant="caption" tone="muted">
                     {ccy}
                   </AppText>
@@ -179,22 +176,30 @@ export default function Inicio() {
 
             {/* Acciones */}
             <View style={styles.actions}>
-              <QuickAction label="Ingresar" icon={<ArrowInIcon />} onPress={() => soon('Ingresar')} />
-              <QuickAction label="Cambiar" icon={<SwapIcon />} onPress={() => soon('Cambiar')} />
-              <QuickAction label="Enviar" icon={<ArrowOutIcon />} onPress={() => soon('Enviar')} />
-              <QuickAction label="Más" icon={<PlusIcon />} onPress={() => soon('Más opciones')} />
+              <QuickAction label="Ingresar" icon={<ArrowInIcon />} onPress={() => router.push('/ingresar')} />
+              <QuickAction label="Cambiar" icon={<SwapIcon />} onPress={() => router.push('/cambiar')} />
+              <QuickAction label="Enviar" icon={<ArrowOutIcon />} onPress={() => router.push('/enviar')} />
+              <QuickAction label="Air" icon={<AirIcon />} onPress={() => router.push('/air')} />
             </View>
 
-            <DiagnosisCard title={diagTitle} subtitle={diagSub} color={beliColor} onPress={() => router.push(planActive ? '/beli' : '/cuenta')} />
+            {/* Avisos de Beli: lo más importante, en carrusel */}
+            <Carousel
+              accessibilityLabel="Avisos de Beli"
+              count={notes.length}
+              renderItem={(i, _w, guard) => (
+                <DiagnosisCard title={notes[i].title} subtitle={notes[i].text} happy={notes[i].happy} color={beliColor} onPress={guard(() => router.push(notes[i].to))} />
+              )}
+            />
 
-            {/* Carrusel */}
-            <View onLayout={onCarouselLayout}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + spacing.sm} decelerationRate="fast" contentContainerStyle={styles.carousel}>
-                <Highlight kind="card" title="Beli Card" subtitle="tu nueva tarjeta" width={cardWidth} onPress={() => soon('Beli Card')} />
-                <Highlight kind="salary" title="Tu sueldo propio" subtitle="el 1° de cada mes" width={cardWidth} onPress={() => soon('Tu sueldo propio')} />
-                <Highlight kind="laptop" title="Tu notebook" subtitle="al mejor precio" width={cardWidth} onPress={() => soon('Compras al mejor precio')} />
-              </ScrollView>
-            </View>
+            {/* Novedades y publicidades */}
+            <Carousel
+              accessibilityLabel="Novedades"
+              count={NEWS.length}
+              renderItem={(i, width, guard) => {
+                const n = NEWS[i];
+                return <Highlight kind={n.kind} title={n.title} subtitle={n.subtitle} width={width} onPress={guard(() => (n.to ? router.push(n.to) : soon(n.title)))} />;
+              }}
+            />
 
             {/* Movimientos */}
             <View style={styles.moves}>
@@ -222,8 +227,9 @@ export default function Inicio() {
       </SafeAreaView>
 
       <View style={styles.nav}>
-        <BottomNav active="inicio" onUnavailable={soon} onQr={() => soon('Pagar con QR')} />
+        <BottomNav active="inicio" onUnavailable={soon} onQr={() => router.push('/qr')} />
       </View>
+      <CurrencySheet open={sheet} value={ccy} onSelect={setCcy} onClose={() => setSheet(false)} />
       {toast.node}
     </View>
   );
@@ -241,7 +247,6 @@ const styles = StyleSheet.create({
   beliBtn: { width: sizes.beliButton, height: sizes.beliButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', right: -2, top: -2, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   dotText: { fontSize: 11, lineHeight: 14 },
-  bubble: { gap: spacing.xxs, padding: spacing.md, borderRadius: radius.md, borderTopRightRadius: 4, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.violet },
   pressed: { transform: [{ scale: motion.pressScale }] },
   balance: { gap: spacing.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -249,7 +254,6 @@ const styles = StyleSheet.create({
   ccy: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
   skeletonAmount: { height: sizes.amount + 6, width: '70%', borderRadius: radius.sm, backgroundColor: colors.surface },
   actions: { flexDirection: 'row', justifyContent: 'space-between' },
-  carousel: { gap: spacing.sm },
   moves: { gap: spacing.sm },
   skeletonRow: { height: 64, borderRadius: radius.lg, backgroundColor: colors.surface },
   nav: { position: 'absolute', left: 0, right: 0, bottom: 0 },

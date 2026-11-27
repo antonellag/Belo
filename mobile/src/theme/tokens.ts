@@ -1,3 +1,5 @@
+import { Platform, type TextStyle } from 'react-native';
+
 /**
  * Tokens de diseño de Beli. Única fuente de colores, espacios, radios, tipografía y movimiento.
  * Regla: ningún componente usa un valor visual que no salga de acá.
@@ -55,22 +57,26 @@ export const radius = {
   pill: 999,
 } as const;
 
-/** Outfit fina: títulos en Medium y todo lo demás en Regular, para una sensación refinada. */
+/**
+ * Misma tipografía que la web de Beli (presentación y portada):
+ * títulos en Outfit fina (Light) y todo lo demás en Figtree, clara y amigable.
+ */
 export const fonts = {
-  regular: 'Outfit_400Regular',
-  medium: 'Outfit_500Medium',
+  display: 'Outfit_300Light',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_600SemiBold',
 } as const;
 
 export const type = {
-  display: { fontFamily: fonts.medium, fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
-  title: { fontFamily: fonts.medium, fontSize: 26, lineHeight: 32, letterSpacing: -0.2 },
-  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
-  bodyStrong: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23 },
-  button: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 20 },
+  display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24 },
+  button: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 20 },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   code: { fontFamily: fonts.regular, fontSize: 26, lineHeight: 30 },
-  amount: { fontFamily: fonts.medium, fontSize: 44, lineHeight: 50, letterSpacing: -0.5 },
-  amountDecimals: { fontFamily: fonts.regular, fontSize: 24, lineHeight: 30 },
+  amount: { fontFamily: fonts.display, fontSize: 46, lineHeight: 50, letterSpacing: -1 },
+  amountDecimals: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
 } as const;
 export type TypeVariant = keyof typeof type;
 
@@ -158,3 +164,10 @@ export const motion = {
   carouselInterval: 4500,
   carouselSlide: 450,
 } as const;
+
+/**
+ * Sin el borde de foco del navegador en los campos de texto grandes (en la web Chrome dibuja uno naranja).
+ * El campo ya muestra el cursor; el foco sigue siendo accesible con el teclado.
+ */
+export const noFocusRing: TextStyle = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : {};
+

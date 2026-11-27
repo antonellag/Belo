@@ -47,7 +47,15 @@ export async function readBody<T extends object>(req: Request): Promise<T & { wo
   }
   const world = body.world === undefined ? seedWorld() : body.world;
   if (!isWorld(world)) throw new HttpError(400, 'invalid_world', 'El estado de la cuenta no es válido. Reiniciá la demo.');
+  migrate(world);
   return { ...(body as T), world };
+}
+
+/** Cuentas guardadas antes de que existiera la Beli Card: se la agregamos. */
+function migrate(w: World) {
+  if (!w.pockets.some((p) => p.kind === 'card')) {
+    w.pockets.unshift({ id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false });
+  }
 }
 
 function isWorld(w: unknown): w is World {

@@ -19,8 +19,9 @@ Pasar a un **negro elegante, moderno y futurista**, con efecto vidrio, bordes mu
 | Ámbar / coral | `#FFC15E` / `#FF7A6B` | Aviso / riesgo |
 
 ## Tipografía
-- **Outfit** en la app (títulos Medium, el resto Regular), la de los diseños de Figma de Anto.
-- **Figtree** (UI y números) en el prototipo v3: geométrica, amigable, estilo Figma.
+Igual en la web y en la app (desde el 26/11):
+- **Outfit fina** (Light) para títulos y montos grandes.
+- **Figtree** para todo lo demás (Regular y SemiBold): geométrica, amigable, estilo Figma.
 - **Geist Mono** para etiquetas técnicas.
 
 ## Componentes clave

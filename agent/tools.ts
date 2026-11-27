@@ -157,7 +157,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     label: () => 'Revisé tus suscripciones',
     definition: {
       name: 'subscriptions_list',
-      description: 'Suscripciones que se cobran en la tarjeta, con monto, día de cobro y hace cuántos días se usaron por última vez.',
+      description: 'Suscripciones que paga la Beli Card (la plata que administra Beli), con monto, día de cobro y hace cuántos días se usaron por última vez.',
       input_schema: obj({}, []),
     },
     run: ({ world: w }) => w.subscriptions.map((s) => ({ id: s.id, nombre: s.name, monto: s.amount, dia: s.day, ultimoUsoHaceDias: s.lastUsedDays, activa: s.active })),
