@@ -231,8 +231,62 @@ export async function chat(input: World, message: string, history: ChatTurn[] = 
   );
 }
 
+/** Dudas de soporte que Beli responde con los datos de la cuenta (el soporte es preguntarle a Beli). */
+function scriptedSupport(w: World, ctx: RunContext, text: string): BeliReply | null {
+  const t = text.toLowerCase();
+  if (/d[oó]nde est[aá] mi plata|mi saldo|cu[aá]nta plata tengo/.test(t)) {
+    trace(ctx, { tool: 'account_balances', mcp: 'account.balances', mcpStatus: 'belo', label: 'Miré tus saldos' });
+    const pockets = w.pockets.filter((p) => p.status !== 'done');
+    const card = pockets.find((p) => p.kind === 'card');
+    const saved = round2(pockets.filter((p) => p.kind !== 'card').reduce((sum, p) => sum + p.balanceUsd, 0));
+    const pending = w.operations.filter((o) => o.status === 'pending').length;
+    return reply(
+      `Tenés ${ars(w.balances.ARS)} y ${usd(w.balances.USD)} libres, ${usd(saved)} separados en tus apartados${card ? ` y ${usd(card.balanceUsd)} en la Beli Card` : ''}.${pending ? ` Hay ${pending} ${pending === 1 ? 'operación que espera' : 'operaciones que esperan'} tu OK en Notificaciones.` : ' No hay nada en proceso.'}`,
+      'tranqui',
+    );
+  }
+  if (/cuesta cambiar|comisi[oó]n|spread|cotizaci[oó]n/.test(t)) {
+    trace(ctx, { tool: 'exchange_fx', mcp: 'exchange.fx', mcpStatus: 'belo', label: 'Consulté la cotización' });
+    const pct = round2((((w.fx.usdArsBuy - w.fx.usdArsSell) / 2) / ((w.fx.usdArsBuy + w.fx.usdArsSell) / 2)) * 100);
+    return reply(`Hoy vendés dólares a ${ars(w.fx.usdArsSell)} y comprás a ${ars(w.fx.usdArsBuy)}. El costo está en esa diferencia: alrededor de ${String(pct).replace('.', ',')}%. No hay otras comisiones, y antes de cada cambio te lo muestro.`, 'tranqui');
+  }
+  if (/qu[eé] puede hacer|sola|mis reglas|l[ií]mite/.test(t)) {
+    trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tus reglas' });
+    const m = w.mandate;
+    return reply(
+      m.signed
+        ? `Sola puedo ordenar tu plata en apartados, pasar tu sueldo a pesos y pagar suscripciones y servicios, hasta ${usd(m.perOperationLimitUsd)} por operación y ${usd(m.monthlyLimitUsd)} por mes. Mandarle plata a otra persona o dar de baja algo siempre te lo pregunto.`
+        : 'Todavía no firmaste mis reglas, así que te pregunto todo antes de hacerlo. Cuando actives tu plan, te muestro qué puedo hacer sola y con qué límites.',
+      'tranqui',
+    );
+  }
+  if (/deshac|deshago|volver atr[aá]s/.test(t)) {
+    const undoable = w.operations.filter((o) => o.status === 'executed' && o.undoUntil).length;
+    return reply(`Lo que hago sola (separar plata, cambiar de moneda, dar de baja algo) se puede deshacer durante ${w.mandate.undoHours} horas: tocá «Deshacer» en esa operación, acá en la charla.${undoable ? ` Ahora tenés ${undoable} que podés deshacer.` : ''} Los pagos y las compras no se deshacen: por eso, si son grandes, te pido tu OK antes.`, 'tranqui');
+  }
+  // Lo que llega desde "Lo que te conviene", en Finanzas.
+  if (/bitcoin|s&p|invert|inversi[oó]n|seguir comprando|equilibrar/.test(t)) {
+    trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
+    const margin = w.plan.status === 'active' ? ` Con tu plan te quedan ${usd(planHealth(w.plan, w.plan.selectedIds).cushionUsd)} por mes de margen, así que entra sin tocar tu colchón.` : ' Primero conviene armar tu plan, así sé cuánto podés invertir sin tocar lo que necesitás.';
+    const close = ' Invertir siempre te lo pregunto antes: nunca compro sin tu OK. Es información para decidir, no asesoramiento.';
+    if (/por qu[eé] no|seguir comprando/.test(t)) {
+      return reply(`Porque ya es una parte grande de lo que invertiste. Si a esa empresa le va mal, te pega en todo junto. Mejor mantenerla y que lo nuevo vaya a otra cosa, como el S&P 500, que reparte entre 500 empresas.${close}`, 'piensa');
+    }
+    if (/s&p|equilibrar/.test(t)) {
+      return reply(`Casi todo lo que invertiste está en cripto, que sube y baja mucho. El S&P 500 reparte tu plata entre 500 empresas de Estados Unidos y suaviza esos saltos.${margin}${close}`, 'piensa');
+    }
+    return reply(`Comprar un monto fijo todos los meses, pase lo que pase con el precio, suaviza las subas y bajas: a veces comprás más caro y a veces más barato.${margin}${close}`, 'piensa');
+  }
+  if (/persona|humano|hablar con alguien/.test(t)) {
+    return reply('Te paso con alguien del equipo con tu caso ya armado, para que no tengas que explicarlo de nuevo. Suele responder en menos de una hora.', 'tranqui');
+  }
+  return null;
+}
+
 function scriptedChat(w: World, text: string): AgentResult {
   const ctx = newCtx(w);
+  const support = scriptedSupport(w, ctx, text);
+  if (support) return finish(ctx, 'guion', support);
   const found = searchCatalog(w, text);
   if (found) {
     trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué precios de "${found.product.name}"` });
@@ -245,6 +299,10 @@ function scriptedChat(w: World, text: string): AgentResult {
     trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
     const h = planHealth(w.plan, w.plan.selectedIds);
     return finish(ctx, 'guion', reply(w.plan.status === 'active' ? `Con tu plan actual te quedan ${usd(h.cushionUsd)} por mes de margen. Contame cuánto sale y te digo si entra.` : 'Para saberlo bien primero armemos tu plan. ¿Arrancamos?', 'piensa'));
+  }
+  // Una pregunta no es un dato sobre la persona: no se guarda en la memoria.
+  if (text.trim().endsWith('?')) {
+    return finish(ctx, 'guion', reply('Buena pregunta. En el modo demo no tengo esa respuesta; con la IA prendida te respondo con los datos de tu cuenta.', 'piensa'));
   }
   saveFact(w, text);
   trace(ctx, { tool: 'memory_save', mcp: 'memory.save', mcpStatus: 'propuesta', label: 'Anoté lo que me contaste' });
