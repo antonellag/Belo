@@ -264,6 +264,19 @@ function scriptedSupport(w: World, ctx: RunContext, text: string): BeliReply | n
     const undoable = w.operations.filter((o) => o.status === 'executed' && o.undoUntil).length;
     return reply(`Lo que hago sola (separar plata, cambiar de moneda, dar de baja algo) se puede deshacer durante ${w.mandate.undoHours} horas: tocá «Deshacer» en esa operación, acá en la charla.${undoable ? ` Ahora tenés ${undoable} que podés deshacer.` : ''} Los pagos y las compras no se deshacen: por eso, si son grandes, te pido tu OK antes.`, 'tranqui');
   }
+  // Lo que llega desde "Lo que te conviene", en Finanzas.
+  if (/bitcoin|s&p|invert|inversi[oó]n|seguir comprando|equilibrar/.test(t)) {
+    trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
+    const margin = w.plan.status === 'active' ? ` Con tu plan te quedan ${usd(planHealth(w.plan, w.plan.selectedIds).cushionUsd)} por mes de margen, así que entra sin tocar tu colchón.` : ' Primero conviene armar tu plan, así sé cuánto podés invertir sin tocar lo que necesitás.';
+    const close = ' Invertir siempre te lo pregunto antes: nunca compro sin tu OK. Es información para decidir, no asesoramiento.';
+    if (/por qu[eé] no|seguir comprando/.test(t)) {
+      return reply(`Porque ya es una parte grande de lo que invertiste. Si a esa empresa le va mal, te pega en todo junto. Mejor mantenerla y que lo nuevo vaya a otra cosa, como el S&P 500, que reparte entre 500 empresas.${close}`, 'piensa');
+    }
+    if (/s&p|equilibrar/.test(t)) {
+      return reply(`Casi todo lo que invertiste está en cripto, que sube y baja mucho. El S&P 500 reparte tu plata entre 500 empresas de Estados Unidos y suaviza esos saltos.${margin}${close}`, 'piensa');
+    }
+    return reply(`Comprar un monto fijo todos los meses, pase lo que pase con el precio, suaviza las subas y bajas: a veces comprás más caro y a veces más barato.${margin}${close}`, 'piensa');
+  }
   if (/persona|humano|hablar con alguien/.test(t)) {
     return reply('Te paso con alguien del equipo con tu caso ya armado, para que no tengas que explicarlo de nuevo. Suele responder en menos de una hora.', 'tranqui');
   }
