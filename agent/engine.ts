@@ -1,0 +1,709 @@
+/**
+ * Motor determinístico de Beli. Acá viven las cuentas de plata y las reglas del mandato.
+ *
+ * Regla de oro: la IA propone y explica, pero NUNCA decide si una operación se ejecuta.
+ * Eso lo decide `checkMandate`, con los límites que firmó la persona. Si la IA se equivoca,
+ * el motor la frena igual.
+ *
+ * Todas las funciones que reciben un World lo modifican en el lugar (el llamador trabaja sobre una copia).
+ */
+import { MONOTRIBUTO_TABLE } from './seed';
+import type {
+  ActionType,
+  Card,
+  Currency,
+  Diagnosis,
+  Finding,
+  Money,
+  Movement,
+  Notice,
+  Operation,
+  OperationPayload,
+  Plan,
+  PlanHealth,
+  PlanItem,
+  Pocket,
+  Product,
+  SaleEvent,
+  World,
+} from './types';
+
+// ── Plata ─────────────────────────────────────────────────────────────────────
+
+/** Redondea a centavos. Toda la plata pasa por acá antes de guardarse. */
+export const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export function toUsd(m: Money, w: World) {
+  return m.currency === 'USD' ? m.amount : round2(m.amount / w.fx.usdArsSell);
+}
+
+const fmt = (n: number, d = 0) => Math.abs(n).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const usd = (n: number) => `USD ${fmt(n, Number.isInteger(round2(n)) ? 0 : 2)}`;
+export const ars = (n: number) => `$ ${fmt(n)}`;
+export const money = (m: Money) => (m.currency === 'USD' ? usd(m.amount) : ars(m.amount));
+
+export function newId(w: World, prefix: string) {
+  w.seq += 1;
+  return `${prefix}_${w.seq}`;
+}
+
+const nowIso = () => new Date().toISOString();
+
+function addMovement(w: World, mv: Omit<Movement, 'id' | 'date'>) {
+  w.movements.unshift({ id: newId(w, 'mv'), date: w.today, ...mv });
+}
+
+function addNotice(w: World, n: Omit<Notice, 'id' | 'date' | 'read'>) {
+  w.notices.unshift({ id: newId(w, 'nt'), date: w.today, read: false, ...n });
+}
+
+export const pocketById = (w: World, id: string) => w.pockets.find((p) => p.id === id);
+const cushion = (w: World) => w.pockets.find((p) => p.kind === 'cushion');
+
+// ── Lectura de la cuenta (account.activity) ──────────────────────────────────
+
+const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const MONTH_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const monthLabel = (ym: string) => MONTH_NAMES[Number(ym.slice(5, 7)) - 1];
+const monthLong = (ym: string) => MONTH_LONG[Number(ym.slice(5, 7)) - 1];
+
+/** Resumen de los movimientos por mes y categoría, ya en dólares. Lo usa el agente y el diagnóstico. */
+export function activitySummary(w: World, fromMonth = '2026-05', toMonth = '2026-10') {
+  const inRange = w.movements.filter((m) => m.date.slice(0, 7) >= fromMonth && m.date.slice(0, 7) <= toMonth && !m.operationId);
+  const months: string[] = [];
+  for (let y = Number(fromMonth.slice(0, 4)), mo = Number(fromMonth.slice(5, 7)); `${y}-${String(mo).padStart(2, '0')}` <= toMonth; mo === 12 ? ((mo = 1), y++) : mo++) {
+    months.push(`${y}-${String(mo).padStart(2, '0')}`);
+  }
+  const incomeUsd = months.map((ym) => ({
+    month: monthLabel(ym),
+    usd: round2(inRange.filter((m) => m.date.startsWith(ym) && m.category === 'clientes').reduce((s, m) => s + toUsd(m.amount, w), 0)),
+  }));
+  const spendCats = inRange.filter((m) => m.amount.amount < 0 && !['cambio', 'ahorro'].includes(m.category));
+  const byCategory: Record<string, number> = {};
+  for (const m of spendCats) byCategory[m.category] = round2((byCategory[m.category] ?? 0) + Math.abs(toUsd(m.amount, w)) / months.length);
+  const spendUsd = round2(Object.values(byCategory).reduce((s, v) => s + v, 0));
+  const incomes = incomeUsd.map((i) => i.usd).filter((v) => v > 0);
+  const avgIncomeUsd = round2(incomes.reduce((s, v) => s + v, 0) / Math.max(1, incomeUsd.length));
+  const best = Math.max(...incomes);
+  const worst = Math.min(...incomes);
+  const conversions = inRange.filter((m) => m.category === 'cambio');
+  const facturaE = inRange.filter((m) => m.invoice === 'E');
+  const rent = inRange.filter((m) => m.title === 'Martín Gómez');
+  return {
+    period: `${monthLong(fromMonth)} a ${monthLong(toMonth)}`,
+    incomeUsd,
+    avgIncomeUsd,
+    bestToWorstRatio: round2(best / Math.max(1, worst)),
+    spendUsd,
+    spendByCategoryUsd: byCategory,
+    clients: [...new Set(facturaE.map((m) => m.title))],
+    facturaECount: facturaE.length,
+    manualConversions: { count: conversions.length, totalUsd: round2(conversions.reduce((s, m) => s + Math.abs(m.amount.amount), 0)) },
+    recurringTransfers: rent.length ? [{ to: 'Martín Gómez', monthlyArs: Math.abs(rent[0].amount.amount), times: rent.length, explained: !!w.profile.facts.find((f) => /alquiler/i.test(f.text)) }] : [],
+    idleArs: w.balances.ARS,
+    /** Lo que habrían rendido los pesos quietos en 6 meses (tasa estimada, no garantizada). */
+    missedYieldArs: Math.round((w.balances.ARS * (w.fx.apyEstimated.ARS / 100) * 6) / 12),
+    unusedSubscriptions: w.subscriptions.filter((s) => s.active && s.lastUsedDays > 60).map((s) => ({ id: s.id, name: s.name, monthly: s.amount, lastUsedDays: s.lastUsedDays })),
+  };
+}
+
+export function recentMovements(w: World, limit = 20, category?: string) {
+  return w.movements.filter((m) => !category || m.category === category).slice(0, limit);
+}
+
+/** "Qué tan bien te conozco": sube a medida que la persona cuenta cosas y arma su plan. */
+export function knownPct(w: World) {
+  let pct = 46;
+  if (w.profile.monotributo !== null) pct += 14;
+  if (w.profile.facts.some((f) => /alquiler/i.test(f.text))) pct += 10;
+  if (w.profile.monthlyNeedArs) pct += 8;
+  if (w.profile.facts.length >= 3) pct += 4;
+  if (w.plan.status === 'active') pct += 18;
+  return Math.min(100, pct);
+}
+
+/** Diagnóstico armado solo con reglas: lo usa el modo guion y como red de seguridad. */
+export function scriptedFindings(w: World): Finding[] {
+  const a = activitySummary(w);
+  const findings: Finding[] = [
+    {
+      id: 'fd_income',
+      figure: `${fmt(a.bestToWorstRatio, 1)}×`,
+      title: 'Tus ingresos suben y bajan mucho',
+      text: `Tu mejor mes cobraste ${fmt(a.bestToWorstRatio, 1)} veces más que el peor. Y ${a.manualConversions.count} veces vendiste dólares a las apuradas para llegar a fin de mes.`,
+      proposal: `Te armo un sueldo fijo en pesos el 1° de cada mes, con un colchón para los meses flojos.`,
+      severity: 'attention',
+    },
+    {
+      id: 'fd_pesos',
+      figure: ars(a.missedYieldArs),
+      title: 'Tus pesos están quietos',
+      text: `Es lo que dejaron de rendir tus ${ars(a.idleArs)} en 6 meses. En la cuenta remunerada rinden alrededor de ${w.fx.apyEstimated.ARS}% anual (estimado).`,
+      proposal: 'Los pongo a rendir solos, sin que hagas nada.',
+      severity: 'opportunity',
+    },
+  ];
+  if (a.unusedSubscriptions.length) {
+    const total = round2(a.unusedSubscriptions.reduce((s, x) => s + toUsd(x.monthly, w), 0));
+    findings.push({
+      id: 'fd_subs',
+      figure: usd(total),
+      title: 'Suscripciones que no usás',
+      text: `Por mes, en ${a.unusedSubscriptions.map((s) => s.name).join(' y ')}. No las abrís hace más de 3 meses.`,
+      proposal: '¿Las damos de baja?',
+      severity: 'opportunity',
+    });
+  }
+  if (a.facturaECount) {
+    findings.push({
+      id: 'fd_factura',
+      figure: String(a.facturaECount),
+      title: 'Cobros con Factura E',
+      text: `Facturaste ${a.facturaECount} cobros del exterior. Si sos monotributista, te aviso antes de pasarte de categoría y separo lo de la cuota.`,
+      severity: 'info',
+    });
+  }
+  return findings;
+}
+
+export function scriptedQuestions(w: World) {
+  const qs = [];
+  if (w.profile.monotributo === null) {
+    qs.push({ id: 'q_mono', text: 'Veo cobros con Factura E. ¿Sos monotributista?', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false });
+  }
+  if (!w.profile.facts.some((f) => /alquiler/i.test(f.text))) {
+    qs.push({ id: 'q_rent', text: 'Todos los 5 le transferís $ 260.000 a Martín Gómez. ¿Es el alquiler?', options: ['Sí, es el alquiler', 'No, es otra cosa'], allowFreeText: true });
+  }
+  if (!w.profile.monthlyNeedArs) {
+    qs.push({ id: 'q_need', text: '¿Cuánto necesitás por mes para vivir tranqui, en pesos?', options: ['$ 900.000', '$ 1.000.000', '$ 1.200.000'], allowFreeText: true });
+  }
+  qs.push({ id: 'q_goals', text: '¿Qué querés lograr en los próximos meses?', options: ['Terminar la notebook', 'Viajar a Floripa en enero', 'Un curso', 'Comprarme un auto'], allowFreeText: true });
+  return qs;
+}
+
+export function buildDiagnosis(w: World, findings?: Finding[], questions?: Diagnosis['questions']): Diagnosis {
+  const a = activitySummary(w);
+  return {
+    knownPct: knownPct(w),
+    period: a.period,
+    incomeUsd: a.incomeUsd,
+    spendUsd: a.spendUsd,
+    findings: findings?.length ? findings : scriptedFindings(w),
+    questions: questions?.length ? questions : scriptedQuestions(w),
+  };
+}
+
+// ── Memoria (memory.save) ────────────────────────────────────────────────────
+
+/** Guarda lo que la persona cuenta. Entiende algunas respuestas para completar el perfil. */
+export function saveFact(w: World, text: string, source: 'conversacion' | 'pregunta' | 'movimientos' = 'conversacion') {
+  const clean = text.trim().slice(0, 300);
+  if (!clean) return null;
+  const mono = clean.match(/categor[ií]a\s*([A-K])\b/i);
+  if (mono && /monotribut|categor/i.test(clean)) {
+    const cat = mono[1].toUpperCase();
+    const base = MONOTRIBUTO_TABLE[cat] ?? MONOTRIBUTO_TABLE.D;
+    const billed = Math.round(activitySummary(w, '2026-05', '2026-10').incomeUsd.reduce((s, i) => s + i.usd, 0) * 2 * w.fx.usdArsSell * 0.97);
+    w.profile.monotributo = { ...base, category: cat, billedLast12Ars: billed };
+  } else if (/no soy monotribut|^no$/i.test(clean) && /monotribut/i.test(clean)) {
+    w.profile.monotributo = false;
+  }
+  const need = clean.replace(/\./g, '').match(/\$?\s*(\d{6,8})/);
+  if (need && /necesit|vivir|por mes/i.test(clean)) w.profile.monthlyNeedArs = Number(need[1]);
+  const fact = { id: newId(w, 'fact'), text: clean, source, date: w.today };
+  w.profile.facts.push(fact);
+  if (/martín gómez|martin gomez/i.test(clean) && /alquiler/i.test(clean)) {
+    for (const m of w.movements) if (m.title === 'Martín Gómez') m.note = 'Alquiler';
+  }
+  return fact;
+}
+
+// ── Plan (base, metas y sueldo propio) ───────────────────────────────────────
+
+/** Salud del plan. Mismas reglas que la app (mobile/src/lib/plan.ts). */
+export function planHealth(plan: Pick<Plan, 'avgIncomeUsd' | 'salaryUsd' | 'items'>, selected: string[]): PlanHealth {
+  const monthly = plan.items.filter((i) => selected.includes(i.id)).reduce((s, i) => s + i.monthlyUsd, 0);
+  const cushionUsd = round2(plan.avgIncomeUsd - plan.salaryUsd - monthly);
+  const meterPct = Math.max(6, Math.min(100, Math.round((cushionUsd + 200) / 6)));
+  if (cushionUsd >= 220) return { level: 'ok', label: 'Sano', message: `Te quedan ${usd(cushionUsd)} por mes para tu colchón. Vas muy bien.`, cushionUsd, meterPct };
+  if (cushionUsd >= 80) return { level: 'warn', label: 'Exigente', message: `Te quedan ${usd(cushionUsd)} para el colchón. Un mes flojo te deja sin margen. ¿Estiramos alguna fecha?`, cushionUsd, meterPct };
+  return { level: 'risk', label: 'No alcanza', message: `Te faltan ${usd(Math.abs(cushionUsd))} por mes. Estirá una fecha o pausá una meta.`, cushionUsd, meterPct };
+}
+
+/** Plan propuesto con reglas (modo guion y punto de partida para el agente). */
+export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanItem[]; selectedIds: string[]; rationale: string } {
+  const a = activitySummary(w);
+  const needArs = w.profile.monthlyNeedArs ?? 930000;
+  const salaryUsd = Math.round(needArs / w.fx.usdArsSell);
+  const mono = w.profile.monotributo;
+  const taxesUsd = mono ? Math.ceil((mono.monthlyFeeArs / w.fx.usdArsSell) / 10) * 10 : 60;
+  const nb = pocketById(w, 'notebook');
+  const items: PlanItem[] = [
+    { id: 'emergencia', kind: 'base', category: 'emergency', name: 'Fondo de emergencia', detail: `3 meses de gastos · ${usd(Math.round(a.spendUsd * 3))}`, monthlyUsd: 150, targetUsd: Math.round(a.spendUsd * 3), recommended: true },
+    { id: 'jubilacion', kind: 'base', category: 'retirement', name: 'Jubilación', detail: 'Un 10% de lo que cobrás, para siempre', monthlyUsd: 150, recommended: true },
+    { id: 'impuestos', kind: 'base', category: 'taxes', name: 'Impuestos', detail: mono ? `Cuota del monotributo (cat. ${mono.category}) y margen` : 'Cuota del monotributo y margen', monthlyUsd: taxesUsd, recommended: true },
+    { id: 'notebook', kind: 'goal', category: 'laptop', name: 'Notebook nueva', detail: nb ? `${usd(nb.targetUsd ?? 1420)} · juntaste ${usd(nb.balanceUsd)}` : 'USD 1.420', monthlyUsd: 110, targetUsd: nb?.targetUsd ?? 1420, dueDate: '2026-12-31', productQuery: 'notebook' },
+    { id: 'floripa', kind: 'goal', category: 'trip', name: 'Floripa en enero', detail: 'USD 800 para el 10/1', monthlyUsd: 120, targetUsd: 800, dueDate: '2027-01-10', productQuery: 'floripa' },
+    { id: 'curso', kind: 'goal', category: 'course', name: 'Curso de motion', detail: 'USD 400 para marzo', monthlyUsd: 100, targetUsd: 400, dueDate: '2027-03-01' },
+    { id: 'auto', kind: 'goal', category: 'car', name: 'Auto usado', detail: 'USD 6.000 en 2 años', monthlyUsd: 250, targetUsd: 6000, dueDate: '2028-11-30' },
+  ];
+  return {
+    salaryUsd,
+    items,
+    selectedIds: ['emergencia', 'jubilacion', 'impuestos', 'notebook', 'floripa'],
+    rationale: `Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salaryUsd)} de sueldo en pesos, separo la base y dos metas, y lo que sobra va a tu colchón para los meses flojos.`,
+  };
+}
+
+/** Normaliza un plan que propone el agente: ids únicos, montos positivos, máximo 10 ítems. */
+export function setProposedPlan(w: World, p: { salaryUsd: number; items: PlanItem[]; selectedIds: string[]; rationale?: string }) {
+  const a = activitySummary(w);
+  const seen = new Set<string>();
+  const items = p.items
+    .filter((i) => i.name && i.monthlyUsd > 0 && !seen.has(i.id) && seen.add(i.id))
+    .slice(0, 10)
+    .map((i) => ({ ...i, monthlyUsd: Math.round(i.monthlyUsd), targetUsd: i.targetUsd ? Math.round(i.targetUsd) : undefined }));
+  w.plan = {
+    status: 'proposed',
+    avgIncomeUsd: Math.round(a.avgIncomeUsd),
+    salaryUsd: Math.max(0, Math.round(p.salaryUsd)),
+    salaryFilledThisMonthUsd: 0,
+    items,
+    selectedIds: p.selectedIds.filter((id) => items.some((i) => i.id === id)),
+    rationale: p.rationale,
+  };
+  w.stage = 'planning';
+  return w.plan;
+}
+
+/** Activa el plan: crea los apartados, firma las reglas y Beli empieza a trabajar. */
+export function activatePlan(w: World, selectedIds: string[]) {
+  if (w.plan.status === 'none') throw new EngineError('no_plan', 'Todavía no hay un plan para activar.');
+  const selected = w.plan.items.filter((i) => selectedIds.includes(i.id));
+  if (!selected.length) throw new EngineError('empty_plan', 'Elegí al menos una parte del plan.');
+  const health = planHealth(w.plan, selectedIds);
+  if (health.level === 'risk') throw new EngineError('plan_not_viable', health.message);
+  for (const item of selected) {
+    const existing = pocketById(w, item.id);
+    if (existing) {
+      Object.assign(existing, { monthlyUsd: item.monthlyUsd, targetUsd: item.targetUsd ?? existing.targetUsd, dueDate: item.dueDate ?? existing.dueDate, status: 'active' });
+    } else {
+      w.pockets.push({ id: item.id, kind: item.kind, category: item.category, name: item.name, balanceUsd: 0, targetUsd: item.targetUsd, dueDate: item.dueDate, monthlyUsd: item.monthlyUsd, filledThisMonthUsd: 0, status: 'active', productQuery: item.productQuery });
+    }
+  }
+  if (!cushion(w)) w.pockets.push({ id: 'colchon', kind: 'cushion', category: 'other', name: 'Colchón', balanceUsd: 0, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active' });
+  w.plan.status = 'active';
+  w.plan.selectedIds = selectedIds;
+  w.plan.activeFrom = w.today;
+  w.mandate.signed = true;
+  w.mandate.signedAt = w.today;
+  w.stage = 'plan_active';
+  const monthly = selected.reduce((s, i) => s + i.monthlyUsd, 0);
+  addNotice(w, { tone: 'success', title: 'Tu plan está activo', body: `Cada vez que cobres, separo ${usd(monthly)} para tu base y tus metas y te pago ${usd(w.plan.salaryUsd)} de sueldo en pesos.` });
+  return { monthlyUsd: monthly, health };
+}
+
+/** Meta nueva (por ejemplo, después de cumplir una). */
+export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?: string; productQuery?: string }) {
+  const name = g.name.trim().slice(0, 60);
+  if (!name || !(g.targetUsd > 0)) throw new EngineError('invalid_goal', 'La meta necesita un nombre y un monto.');
+  const months = g.dueDate ? Math.max(1, monthsBetween(w.today, g.dueDate)) : 6;
+  const pocket: Pocket = {
+    id: newId(w, 'meta'),
+    kind: 'goal',
+    category: 'other',
+    name,
+    balanceUsd: 0,
+    targetUsd: Math.round(g.targetUsd),
+    dueDate: g.dueDate,
+    monthlyUsd: Math.ceil(g.targetUsd / months / 10) * 10,
+    filledThisMonthUsd: 0,
+    status: 'active',
+    productQuery: g.productQuery,
+  };
+  w.pockets.push(pocket);
+  return pocket;
+}
+
+function monthsBetween(a: string, b: string) {
+  return (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
+}
+
+/**
+ * Cómo repartir un cobro según el plan. Orden: impuestos → sueldo → base → metas (la más cercana primero) → colchón.
+ * Devuelve montos exactos en centavos: la suma siempre da el cobro.
+ */
+export function allocateIncome(w: World, amountUsd: number) {
+  if (w.plan.status !== 'active') return { planActive: false as const, steps: [], leftoverUsd: amountUsd };
+  let left = Math.round(amountUsd * 100);
+  const steps: { action: 'move_to_pocket' | 'convert'; pocketId?: string; label: string; amountUsd: number; why: string }[] = [];
+  const take = (wantUsd: number) => {
+    const c = Math.max(0, Math.min(left, Math.round(wantUsd * 100)));
+    left -= c;
+    return c / 100;
+  };
+  const active = w.pockets.filter((p) => p.status === 'active');
+  const taxes = active.find((p) => p.category === 'taxes');
+  if (taxes) {
+    const v = take(taxes.monthlyUsd - taxes.filledThisMonthUsd);
+    if (v > 0) steps.push({ action: 'move_to_pocket', pocketId: taxes.id, label: taxes.name, amountUsd: v, why: 'Primero lo de impuestos: es lo único que no puede faltar.' });
+  }
+  const salary = take(w.plan.salaryUsd - w.plan.salaryFilledThisMonthUsd);
+  if (salary > 0) steps.push({ action: 'convert', label: 'Sueldo propio (a pesos)', amountUsd: salary, why: `Tu sueldo de ${usd(w.plan.salaryUsd)} por mes, en pesos.` });
+  const base = active.filter((p) => p.kind === 'base' && p.category !== 'taxes');
+  const goals = active.filter((p) => p.kind === 'goal').sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
+  for (const p of [...base, ...goals]) {
+    let want = p.monthlyUsd - p.filledThisMonthUsd;
+    if (p.targetUsd) want = Math.min(want, p.targetUsd - p.balanceUsd);
+    const v = take(want);
+    if (v > 0) steps.push({ action: 'move_to_pocket', pocketId: p.id, label: p.name, amountUsd: v, why: p.kind === 'base' ? 'Parte de tu base.' : `Tu meta${p.dueDate ? ` para el ${p.dueDate.slice(8, 10)}/${p.dueDate.slice(5, 7)}` : ''}.` });
+  }
+  const c = cushion(w);
+  const rest = left / 100;
+  if (rest > 0 && c) steps.push({ action: 'move_to_pocket', pocketId: c.id, label: c.name, amountUsd: rest, why: 'Lo que sobra va al colchón para los meses flojos.' });
+  return { planActive: true as const, steps, leftoverUsd: c ? 0 : rest };
+}
+
+// ── Mandato: la regla que decide si Beli puede hacerlo sola ──────────────────
+
+const ACTION_NAMES: Record<ActionType, string> = {
+  move_to_pocket: 'mover plata entre tus apartados',
+  convert: 'cambiar de moneda',
+  pay_bill: 'pagar servicios',
+  pay_subscription: 'pagar suscripciones',
+  card_purchase: 'comprar con la tarjeta de Beli',
+  transfer_to_person: 'mandarle plata a otra persona',
+  cancel_subscription: 'dar de baja una suscripción',
+};
+
+export function checkMandate(w: World, type: ActionType, amountUsd: number, opts: { fromGoalPocket?: boolean } = {}): { decision: 'execute' | 'pending' | 'blocked'; rule: string } {
+  const m = w.mandate;
+  const perm = m.permissions[type];
+  if (perm === 'off') return { decision: 'blocked', rule: `Apagaste el permiso para ${ACTION_NAMES[type]}.` };
+  if (!m.signed) return { decision: 'pending', rule: 'Todavía no firmaste mis reglas: te pregunto todo antes de hacerlo.' };
+  if (perm === 'ask') return { decision: 'pending', rule: `Siempre te pregunto antes de ${ACTION_NAMES[type]}.` };
+  // Mover entre apartados no saca plata de la cuenta: solo la ordena.
+  if (type === 'move_to_pocket') return { decision: 'execute', rule: 'Ordenar tu plata entre tus apartados está permitido: no sale de tu cuenta.' };
+  if (amountUsd > m.perOperationLimitUsd) return { decision: 'pending', rule: `Supera tu límite de ${usd(m.perOperationLimitUsd)} por operación.` };
+  if (m.usedThisMonthUsd + amountUsd > m.monthlyLimitUsd) return { decision: 'pending', rule: `Me pasaría de los ${usd(m.monthlyLimitUsd)} que puedo mover sola este mes.` };
+  if (type === 'card_purchase' && !opts.fromGoalPocket && m.cardSpentThisMonthUsd + amountUsd > m.cardBudgetUsd) {
+    return { decision: 'pending', rule: `Me pasaría del presupuesto de ${usd(m.cardBudgetUsd)} de mi tarjeta este mes.` };
+  }
+  return { decision: 'execute', rule: `Dentro de tu límite de ${usd(m.perOperationLimitUsd)} por operación.` };
+}
+
+export class EngineError extends Error {
+  code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+// ── Operaciones ──────────────────────────────────────────────────────────────
+
+type Draft = { payload: OperationPayload; reason: string };
+
+/** Arma la operación con sus montos, la pasa por el mandato y la ejecuta o la deja esperando aprobación. */
+export function proposeOperation(w: World, draft: Draft): { operation: Operation; cards: Card[] } {
+  const base = describe(w, draft.payload);
+  const fromGoalPocket = draft.payload.kind === 'card_purchase' && !!draft.payload.pocketId;
+  const check = checkMandate(w, base.type, base.amountUsd, { fromGoalPocket });
+  const op: Operation = {
+    id: newId(w, 'op'),
+    status: check.decision === 'execute' ? 'executed' : check.decision,
+    reason: draft.reason.trim().slice(0, 280) || base.title,
+    rule: check.rule,
+    createdAt: nowIso(),
+    payload: draft.payload,
+    ...base,
+    // Mientras no se hace, el título es una propuesta: "Pasar USD 641 a pesos".
+    title: check.decision === 'execute' ? base.title : base.proposal,
+  };
+  w.operations.unshift(op);
+  if (check.decision === 'execute') return { operation: op, cards: execute(w, op) };
+  if (check.decision === 'pending') {
+    addNotice(w, { tone: 'attention', title: 'Necesito tu aprobación', body: `${op.title}. ${check.rule}` });
+    return { operation: op, cards: [{ type: 'approval', operation: op }] };
+  }
+  return { operation: op, cards: [] };
+}
+
+/** Valida y describe una operación antes de hacerla. Tira EngineError si no se puede. */
+function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'title' | 'amount' | 'amountUsd' | 'received' | 'from' | 'to'> & { proposal: string } {
+  switch (p.kind) {
+    case 'move_to_pocket': {
+      const pocket = pocketById(w, p.pocketId);
+      if (!pocket) throw new EngineError('unknown_pocket', `No existe el apartado ${p.pocketId}.`);
+      const amt = round2(p.amountUsd);
+      if (!(amt > 0)) throw new EngineError('invalid_amount', 'El monto tiene que ser mayor a cero.');
+      const source = p.fromPocketId ? pocketById(w, p.fromPocketId) : undefined;
+      const available = source ? source.balanceUsd : w.balances.USD;
+      if (amt > available + 0.001) throw new EngineError('insufficient_funds', `No alcanza: hay ${usd(available)} disponibles.`);
+      return { type: 'move_to_pocket', title: `Separé ${usd(amt)} para ${pocket.name}`, proposal: `Separar ${usd(amt)} para ${pocket.name}`, amount: { currency: 'USD', amount: amt }, amountUsd: amt, from: source?.name ?? 'Tu cuenta en dólares', to: pocket.name };
+    }
+    case 'convert': {
+      const amt = round2(p.amount);
+      if (!(amt > 0) || p.from === p.to) throw new EngineError('invalid_amount', 'Conversión inválida.');
+      const available = p.fromPocketId ? (pocketById(w, p.fromPocketId)?.balanceUsd ?? 0) : w.balances[p.from];
+      if (amt > available + 0.001) throw new EngineError('insufficient_funds', `No alcanza: hay ${money({ currency: p.from, amount: available })} disponibles.`);
+      const received = p.from === 'USD' ? round2(amt * w.fx.usdArsSell) : round2(amt / w.fx.usdArsBuy);
+      const amountUsd = p.from === 'USD' ? amt : received;
+      return {
+        type: 'convert',
+        title: `Pasé ${money({ currency: p.from, amount: amt })} a ${p.to === 'ARS' ? 'pesos' : 'dólares'}`,
+        proposal: `Pasar ${money({ currency: p.from, amount: amt })} a ${p.to === 'ARS' ? 'pesos' : 'dólares'}`,
+        amount: { currency: p.from, amount: amt },
+        amountUsd,
+        received: { currency: p.to, amount: received },
+        from: p.from === 'USD' ? 'Tu cuenta en dólares' : 'Tu cuenta en pesos',
+        to: p.to === 'ARS' ? 'Tu cuenta en pesos' : 'Tu cuenta en dólares',
+      };
+    }
+    case 'pay_bill': {
+      const bill = w.bills.find((b) => b.id === p.billId);
+      if (!bill) throw new EngineError('unknown_bill', 'No encontré ese servicio.');
+      if (bill.paidThisMonth) throw new EngineError('already_paid', `${bill.name} ya está pago este mes.`);
+      if (bill.amount.amount > w.balances.ARS) throw new EngineError('insufficient_funds', `No hay pesos suficientes para pagar ${bill.name}.`);
+      return { type: 'pay_bill', title: `Pagué ${bill.name} (${bill.provider})`, proposal: `Pagar ${bill.name} (${bill.provider})`, amount: bill.amount, amountUsd: toUsd(bill.amount, w), from: 'Tu cuenta en pesos', to: bill.provider };
+    }
+    case 'pay_subscription':
+    case 'cancel_subscription': {
+      const sub = w.subscriptions.find((s) => s.id === p.subscriptionId);
+      if (!sub) throw new EngineError('unknown_subscription', 'No encontré esa suscripción.');
+      if (p.kind === 'cancel_subscription') {
+        if (!sub.active) throw new EngineError('already_cancelled', `${sub.name} ya está dada de baja.`);
+        return { type: 'cancel_subscription', title: `Di de baja ${sub.name}`, proposal: `Dar de baja ${sub.name}`, amount: sub.amount, amountUsd: toUsd(sub.amount, w), from: 'Tarjeta de Beli', to: sub.name };
+      }
+      return { type: 'pay_subscription', title: `Pagué ${sub.name}`, proposal: `Pagar ${sub.name}`, amount: sub.amount, amountUsd: toUsd(sub.amount, w), from: 'Tarjeta de Beli', to: sub.name };
+    }
+    case 'card_purchase': {
+      const offer = w.catalog.flatMap((pr) => pr.offers).find((o) => o.id === p.offerId);
+      if (!offer) throw new EngineError('unknown_offer', 'No encontré esa oferta.');
+      const product = w.catalog.find((pr) => pr.id === offer.productId)!;
+      const pocket = p.pocketId ? pocketById(w, p.pocketId) : undefined;
+      if (p.pocketId && !pocket) throw new EngineError('unknown_pocket', 'No existe ese apartado.');
+      const available = pocket ? pocket.balanceUsd + (cushion(w)?.balanceUsd ?? 0) : w.balances.USD;
+      if (offer.priceUsd > available + 0.001) throw new EngineError('insufficient_funds', `No alcanza: hay ${usd(available)}.`);
+      return { type: 'card_purchase', title: `Compré ${product.name} en ${offer.store}`, proposal: `Comprar ${product.name} en ${offer.store}`, amount: offer.price, amountUsd: offer.priceUsd, from: pocket ? `Apartado ${pocket.name}` : 'Tarjeta de Beli', to: offer.store };
+    }
+    case 'transfer_to_person': {
+      const amountUsd = toUsd(p.amount, w);
+      if (p.amount.amount > w.balances[p.amount.currency]) throw new EngineError('insufficient_funds', 'No alcanza el saldo.');
+      return { type: 'transfer_to_person', title: `Le mandé ${money(p.amount)} a ${p.to}`, proposal: `Mandarle ${money(p.amount)} a ${p.to}`, amount: p.amount, amountUsd, from: 'Tu cuenta', to: p.to };
+    }
+  }
+}
+
+/** Ejecuta una operación ya permitida. Devuelve las tarjetas que la app tiene que mostrar. */
+function execute(w: World, op: Operation): Card[] {
+  const p = op.payload;
+  const cards: Card[] = [];
+  const undoable = ['move_to_pocket', 'convert', 'cancel_subscription'].includes(op.type);
+  op.status = 'executed';
+  if (undoable) op.undoUntil = new Date(Date.now() + w.mandate.undoHours * 3600 * 1000).toISOString();
+  if (op.type !== 'move_to_pocket') w.mandate.usedThisMonthUsd = round2(w.mandate.usedThisMonthUsd + op.amountUsd);
+
+  switch (p.kind) {
+    case 'move_to_pocket': {
+      const pocket = pocketById(w, p.pocketId)!;
+      const source = p.fromPocketId ? pocketById(w, p.fromPocketId) : undefined;
+      if (source) source.balanceUsd = round2(source.balanceUsd - p.amountUsd);
+      else w.balances.USD = round2(w.balances.USD - p.amountUsd);
+      pocket.balanceUsd = round2(pocket.balanceUsd + p.amountUsd);
+      pocket.filledThisMonthUsd = round2(pocket.filledThisMonthUsd + p.amountUsd);
+      addMovement(w, { title: `Apartado ${pocket.name}`, category: 'ahorro', amount: { currency: 'USD', amount: -p.amountUsd }, operationId: op.id });
+      if (pocket.kind === 'goal' && pocket.targetUsd && pocket.balanceUsd >= pocket.targetUsd && pocket.status === 'active') {
+        pocket.status = 'reached';
+        addNotice(w, { tone: 'success', title: `¡Juntaste lo de ${pocket.name}!`, body: `Llegaste a ${usd(pocket.targetUsd)}. Busco el mejor precio y te aviso.` });
+        cards.push({ type: 'goal_reached', pocket: { ...pocket } });
+      }
+      break;
+    }
+    case 'convert': {
+      const src = p.fromPocketId ? pocketById(w, p.fromPocketId) : undefined;
+      if (src) src.balanceUsd = round2(src.balanceUsd - p.amount);
+      else w.balances[p.from] = round2(w.balances[p.from] - p.amount);
+      w.balances[p.to] = round2(w.balances[p.to] + op.received!.amount);
+      if (p.from === 'USD' && p.to === 'ARS' && /sueldo/i.test(op.reason)) w.plan.salaryFilledThisMonthUsd = round2(w.plan.salaryFilledThisMonthUsd + p.amount);
+      addMovement(w, { title: `Cambio a ${p.to === 'ARS' ? 'pesos' : 'dólares'}`, category: 'cambio', amount: { currency: p.from, amount: -p.amount }, operationId: op.id });
+      addMovement(w, { title: /sueldo/i.test(op.reason) ? 'Tu sueldo de Beli' : `Cambio desde ${p.from === 'USD' ? 'dólares' : 'pesos'}`, category: 'cambio', amount: op.received!, operationId: op.id });
+      break;
+    }
+    case 'pay_bill': {
+      const bill = w.bills.find((b) => b.id === p.billId)!;
+      w.balances.ARS = round2(w.balances.ARS - bill.amount.amount);
+      bill.paidThisMonth = true;
+      addMovement(w, { title: `${bill.provider} · ${bill.name}`, category: 'servicios', amount: { ...bill.amount, amount: -bill.amount.amount }, operationId: op.id });
+      break;
+    }
+    case 'pay_subscription': {
+      const sub = w.subscriptions.find((s) => s.id === p.subscriptionId)!;
+      w.balances[sub.amount.currency] = round2(w.balances[sub.amount.currency] - sub.amount.amount);
+      w.mandate.cardSpentThisMonthUsd = round2(w.mandate.cardSpentThisMonthUsd + op.amountUsd);
+      addMovement(w, { title: sub.name, category: 'suscripciones', amount: { ...sub.amount, amount: -sub.amount.amount }, operationId: op.id });
+      break;
+    }
+    case 'cancel_subscription': {
+      const sub = w.subscriptions.find((s) => s.id === p.subscriptionId)!;
+      sub.active = false;
+      break;
+    }
+    case 'card_purchase': {
+      const offer = w.catalog.flatMap((pr) => pr.offers).find((o) => o.id === p.offerId)!;
+      const product = w.catalog.find((pr) => pr.id === offer.productId)!;
+      const pocket = p.pocketId ? pocketById(w, p.pocketId) : undefined;
+      if (pocket) {
+        let cost = offer.priceUsd;
+        const fromPocket = Math.min(cost, pocket.balanceUsd);
+        pocket.balanceUsd = round2(pocket.balanceUsd - fromPocket);
+        cost = round2(cost - fromPocket);
+        const c = cushion(w);
+        if (cost > 0 && c) c.balanceUsd = round2(c.balanceUsd - cost);
+        // Lo que sobró de la meta vuelve al colchón.
+        if (pocket.balanceUsd > 0 && c) {
+          c.balanceUsd = round2(c.balanceUsd + pocket.balanceUsd);
+          pocket.balanceUsd = 0;
+        }
+        pocket.status = 'done';
+        cards.push({ type: 'goal_done', pocket: { ...pocket } });
+        addNotice(w, { tone: 'success', title: `¡Cumpliste tu meta ${pocket.name}!`, body: `Compré ${product.name} en ${offer.store} a ${money(offer.price)}. ¿Qué querés lograr ahora?` });
+      } else {
+        w.balances.USD = round2(w.balances.USD - offer.priceUsd);
+        w.mandate.cardSpentThisMonthUsd = round2(w.mandate.cardSpentThisMonthUsd + offer.priceUsd);
+      }
+      w.watchlist = w.watchlist.filter((x) => x.productId !== product.id);
+      addMovement(w, { title: `${offer.store} · ${product.name}`, category: 'compras', amount: { ...offer.price, amount: -offer.price.amount }, operationId: op.id });
+      break;
+    }
+    case 'transfer_to_person': {
+      w.balances[p.amount.currency] = round2(w.balances[p.amount.currency] - p.amount.amount);
+      addMovement(w, { title: p.to, category: 'otros', amount: { ...p.amount, amount: -p.amount.amount }, operationId: op.id });
+      break;
+    }
+  }
+  cards.unshift({ type: 'operation', operation: { ...op } });
+  return cards;
+}
+
+export function approve(w: World, operationId: string) {
+  const op = w.operations.find((o) => o.id === operationId);
+  if (!op) throw new EngineError('unknown_operation', 'No encontré esa operación.');
+  if (op.status !== 'pending') throw new EngineError('not_pending', 'Esa operación ya no espera aprobación.');
+  // Se vuelve a validar con el saldo de ahora: pudo cambiar desde que se propuso.
+  const { proposal: _proposal, ...fresh } = describe(w, op.payload);
+  Object.assign(op, fresh);
+  op.rule = 'La aprobaste vos.';
+  return { operation: op, cards: execute(w, op) };
+}
+
+export function reject(w: World, operationId: string) {
+  const op = w.operations.find((o) => o.id === operationId);
+  if (!op || op.status !== 'pending') throw new EngineError('not_pending', 'Esa operación ya no espera aprobación.');
+  op.status = 'rejected';
+  return op;
+}
+
+export function undo(w: World, operationId: string) {
+  const op = w.operations.find((o) => o.id === operationId);
+  if (!op) throw new EngineError('unknown_operation', 'No encontré esa operación.');
+  if (op.status !== 'executed' || !op.undoUntil) throw new EngineError('not_undoable', 'Esa operación no se puede deshacer.');
+  if (new Date(op.undoUntil).getTime() < Date.now()) throw new EngineError('undo_expired', 'Pasó el plazo para deshacerla.');
+  const p = op.payload;
+  if (p.kind === 'move_to_pocket') {
+    const pocket = pocketById(w, p.pocketId)!;
+    if (pocket.balanceUsd + 0.001 < p.amountUsd) throw new EngineError('not_undoable', 'Esa plata ya se usó.');
+    pocket.balanceUsd = round2(pocket.balanceUsd - p.amountUsd);
+    pocket.filledThisMonthUsd = round2(Math.max(0, pocket.filledThisMonthUsd - p.amountUsd));
+    if (pocket.status === 'reached' && pocket.targetUsd && pocket.balanceUsd < pocket.targetUsd) pocket.status = 'active';
+    const source = p.fromPocketId ? pocketById(w, p.fromPocketId) : undefined;
+    if (source) source.balanceUsd = round2(source.balanceUsd + p.amountUsd);
+    else w.balances.USD = round2(w.balances.USD + p.amountUsd);
+  } else if (p.kind === 'convert') {
+    if (w.balances[p.to] + 0.001 < op.received!.amount) throw new EngineError('not_undoable', 'Esa plata ya se usó.');
+    w.balances[p.to] = round2(w.balances[p.to] - op.received!.amount);
+    w.balances[p.from] = round2(w.balances[p.from] + p.amount);
+    if (/sueldo/i.test(op.reason)) w.plan.salaryFilledThisMonthUsd = round2(Math.max(0, w.plan.salaryFilledThisMonthUsd - p.amount));
+    w.mandate.usedThisMonthUsd = round2(Math.max(0, w.mandate.usedThisMonthUsd - op.amountUsd));
+  } else if (p.kind === 'cancel_subscription') {
+    const sub = w.subscriptions.find((s) => s.id === p.subscriptionId)!;
+    sub.active = true;
+  }
+  op.status = 'undone';
+  w.movements = w.movements.filter((m) => m.operationId !== op.id);
+  return op;
+}
+
+// ── Compras (commerce.search, propuesta) ─────────────────────────────────────
+
+export function searchCatalog(w: World, query: string): { product: Product; best: Product['offers'][number]; saleEvent?: SaleEvent } | null {
+  const q = query.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const product = w.catalog.find((p) => p.keywords.some((k) => q.includes(k.normalize('NFD').replace(/\p{Diacritic}/gu, ''))) || q.includes(p.name.toLowerCase()));
+  if (!product) return null;
+  const best = [...product.offers].sort((a, b) => a.priceUsd - b.priceUsd)[0];
+  const cat = product.keywords[0];
+  const saleEvent = w.saleEvents.find((e) => e.end >= w.today && (e.categories.includes(cat) || e.categories.includes('electro')) && monthsBetween(w.today, e.start) <= 1);
+  return { product, best, saleEvent };
+}
+
+export function offersCard(found: NonNullable<ReturnType<typeof searchCatalog>>): Card {
+  const { product, best, saleEvent } = found;
+  return {
+    type: 'offers',
+    product: { id: product.id, name: product.name, low90Usd: product.low90Usd, historyUsd: product.historyUsd },
+    offers: [...product.offers].sort((a, b) => a.priceUsd - b.priceUsd),
+    bestOfferId: best.id,
+    saleEvent,
+  };
+}
+
+export function watchProduct(w: World, productId: string, targetUsd: number, pocketId?: string) {
+  const product = w.catalog.find((p) => p.id === productId);
+  if (!product) throw new EngineError('unknown_product', 'No encontré ese producto.');
+  w.watchlist = w.watchlist.filter((x) => x.productId !== productId);
+  const item = { id: newId(w, 'watch'), productId, name: product.name, targetUsd: round2(targetUsd), pocketId, createdAt: w.today };
+  w.watchlist.push(item);
+  return item;
+}
+
+// ── Eventos de la demo (lo que "pasa" en la cuenta) ──────────────────────────
+
+export function applyIncome(w: World, amountUsd: number, payer: string) {
+  const amt = round2(amountUsd);
+  if (!(amt > 0) || amt > 50000) throw new EngineError('invalid_amount', 'Monto de cobro inválido.');
+  w.balances.USD = round2(w.balances.USD + amt);
+  addMovement(w, { title: payer.slice(0, 40).trim() || 'Cliente', category: 'clientes', amount: { currency: 'USD', amount: amt }, invoice: 'E' });
+  const mono = w.profile.monotributo;
+  if (mono) mono.billedLast12Ars = Math.round(mono.billedLast12Ars + amt * w.fx.usdArsSell);
+}
+
+export function applyPriceDrop(w: World, productId: string, newPriceUsd: number) {
+  const product = w.catalog.find((p) => p.id === productId);
+  if (!product) throw new EngineError('unknown_product', 'No encontré ese producto.');
+  const best = [...product.offers].sort((a, b) => a.priceUsd - b.priceUsd)[0];
+  const ratio = newPriceUsd / best.priceUsd;
+  best.priceUsd = round2(newPriceUsd);
+  best.price = { currency: best.price.currency, amount: best.price.currency === 'USD' ? round2(newPriceUsd) : Math.round((best.price.amount * ratio) / 100) * 100 };
+  best.note = 'Bajó de precio hoy';
+  product.historyUsd = [...product.historyUsd.slice(1), best.priceUsd];
+  product.low90Usd = Math.min(product.low90Usd, best.priceUsd);
+  return { product, best };
+}
+
+export function applyBillIncrease(w: World, billId: string, newAmountArs: number) {
+  const bill = w.bills.find((b) => b.id === billId);
+  if (!bill) throw new EngineError('unknown_bill', 'No encontré ese servicio.');
+  bill.previousAmount = bill.amount.amount;
+  bill.amount = { currency: 'ARS', amount: Math.round(newAmountArs) };
+  const deltaArs = bill.amount.amount - bill.previousAmount;
+  const incomeArs = (w.plan.avgIncomeUsd || activitySummary(w).avgIncomeUsd) * w.fx.usdArsSell;
+  const card: Card = { type: 'bill_impact', bill: { ...bill }, deltaArs, deltaPctOfIncome: round2((deltaArs / incomeArs) * 100) };
+  addNotice(w, { tone: 'attention', title: `Subió ${bill.name}`, body: `${bill.provider} pasó de ${ars(bill.previousAmount)} a ${ars(bill.amount.amount)} por mes.` });
+  return { bill, card, deltaArs };
+}
+
+/** Totales para mostrar en la home. */
+export function totals(w: World) {
+  const pocketsUsd = round2(w.pockets.filter((p) => p.status !== 'done').reduce((s, p) => s + p.balanceUsd, 0));
+  return { freeUsd: w.balances.USD, freeArs: w.balances.ARS, pocketsUsd, totalUsd: round2(w.balances.USD + pocketsUsd + w.balances.ARS / w.fx.usdArsSell) };
+}
