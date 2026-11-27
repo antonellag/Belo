@@ -16,7 +16,7 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 | Botón | Pantalla |
 |---|---|
 | Inicio | Home |
-| Finanzas | Cuenta, Portfolio y Mercado |
+| Finanzas | Qué te conviene comprar e invertir, lo que hacen otros y el mercado |
 | QR (centro) | Pagar con QR |
 | Tarjetas | Vitrina de tarjetas |
 | Descubrir | Acciones y Beneficios |
@@ -64,13 +64,19 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 - **Mostrar QR**: código QR real que se renueva cada 30 s, "Pagás con" (Belo Lux, pesos o dólar digital), comercios, subte y colectivos. **Funciona como pantalla**.
 
 ## 6. Finanzas (`/finanzas`)
-| Pestaña | Qué tiene |
-|---|---|
-| **Cuenta** | Tu plata en belo y rendimiento del mes, métricas, gráfico de ingresos y gastos, el plan de Beli con cada apartado y lo que logró Beli |
-| **Portfolio** | Valor total, variación del día, distribución (pesos, dólar digital, cripto, acciones, oro) y cada activo |
-| **Mercado** | Filtros, las más elegidas, tendencias con gráfico chico e ideas para invertir. Aclaración: información, no recomendación; acciones con socio CNV |
+Para decidir qué comprar o invertir sin ir y volver: arriba un resumen chico de lo que tenés y el foco en lo nuevo. Una sola pantalla, sin pestañas.
 
-Precios y tenencias de ejemplo. Ver un activo es próximo paso.
+| Bloque | Qué tiene |
+|---|---|
+| **Tus inversiones** | Total, cuánto cambió hoy y cada activo en chico (símbolo, valor, variación) |
+| **Lo que te conviene** | Beli dice qué **seguir comprando**, qué **sumar** y qué **mantener sin sumar**, con el porqué y cuántos perfiles como el tuyo lo tienen. "Que Beli lo arme" le pregunta en la charla |
+| **Lo que hacen otros** | Datos de la comunidad (freelancers como vos) y lo más comprado hoy con la barra compra/vende |
+| **Se están moviendo hoy** | Los activos con más variación, con gráfico chico y "Lo tenés" si es tuyo |
+| **Mercado** | Filtros Todo, Lo que tenés, Acciones, Dólar digital, Cripto. Si un activo es tuyo dice "Tenés USD …" |
+
+Reglas de "Lo que te conviene" (simuladas, explicables): compra fija mensual de lo que ya acumulás, diversificar si una clase pesa más del 40%, y no sumar a una acción que ya es más del 15%. Aclaración: información para decidir, no asesoramiento; Beli no compra sin tu OK. Precios y datos de ejemplo. Ver un activo es próximo paso.
+
+Las métricas y el plan que estaban en la pestaña Cuenta pasan a **Tu cuenta**.
 
 ## 7. Tarjetas
 | Pantalla | Ruta | Qué hace |
