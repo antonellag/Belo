@@ -2,7 +2,7 @@ import { Text, type TextProps } from 'react-native';
 
 import { colors, type TypeVariant, type as typeScale } from '@/theme/tokens';
 
-type Tone = 'default' | 'muted' | 'dim' | 'mint' | 'danger' | 'inverse';
+type Tone = 'default' | 'muted' | 'dim' | 'mint' | 'danger' | 'inverse' | 'violet' | 'amber';
 
 const toneColor: Record<Tone, string> = {
   default: colors.text,
@@ -11,6 +11,9 @@ const toneColor: Record<Tone, string> = {
   mint: colors.mint,
   danger: colors.danger,
   inverse: colors.mintInk,
+  // Violeta más claro que la marca para que el texto se lea sobre fondo oscuro.
+  violet: '#B49BFF',
+  amber: colors.amber,
 };
 
 export type AppTextProps = TextProps & {

@@ -65,10 +65,30 @@ export const HOLDINGS: { assetId: string; amount: number }[] = [
 
 export const CLASS_LABEL: Record<AssetClass, string> = { stable: 'Dólar digital', crypto: 'Cripto', stock: 'Acciones (CEDEARs)', gold: 'Oro digital' };
 
-/** Ideas para invertir: información general, no recomendaciones personalizadas. */
-export const IDEAS = [
-  { id: 'i_stable', title: 'Tus dólares, rindiendo', text: 'El dólar digital rinde alrededor de 4,5% anual estimado, sin hacer nada.', tag: 'Bajo riesgo' },
-  { id: 'i_dca', title: 'Bitcoin de a poco', text: 'Comprar un monto fijo todos los meses reduce el impacto de las subas y bajas.', tag: 'Largo plazo' },
-  { id: 'i_index', title: 'El mercado entero', text: 'Un CEDEAR del S&P 500 reparte tu plata entre 500 empresas de Estados Unidos.', tag: 'Diversificado' },
-  { id: 'i_latam', title: 'Empresas de la región', text: 'Mercado Libre y YPF son de las más elegidas por usuarios de belo.', tag: 'Tendencia' },
+
+/**
+ * Lo que hacen otros usuarios de belo con cada activo en las últimas 24 h (SIMULADO).
+ * `buyPct`: de cada 100 operaciones, cuántas fueron compras. `similarPct`: cuántos usuarios con un perfil
+ * parecido al tuyo (freelancers que cobran en dólares) lo tienen.
+ */
+export const CROWD: Record<string, { buyPct: number; similarPct: number }> = {
+  usdt: { buyPct: 64, similarPct: 81 },
+  usdc: { buyPct: 55, similarPct: 22 },
+  btc: { buyPct: 71, similarPct: 46 },
+  eth: { buyPct: 58, similarPct: 24 },
+  sol: { buyPct: 77, similarPct: 11 },
+  xaut: { buyPct: 62, similarPct: 9 },
+  meli: { buyPct: 68, similarPct: 33 },
+  aapl: { buyPct: 60, similarPct: 21 },
+  nvda: { buyPct: 74, similarPct: 18 },
+  ypf: { buyPct: 41, similarPct: 15 },
+  spy: { buyPct: 69, similarPct: 38 },
+  ko: { buyPct: 52, similarPct: 7 },
+};
+
+/** Datos sueltos de la comunidad para "Lo que hacen otros" (SIMULADO). */
+export const COMMUNITY = [
+  { id: 'c_dca', stat: '1 de cada 3', text: 'freelancers como vos compra Bitcoin todos los meses, con un monto fijo.' },
+  { id: 'c_spy', stat: '38%', text: 'de los perfiles parecidos al tuyo tiene el S&P 500. Es lo que más creció este mes.' },
+  { id: 'c_idle', stat: '81%', text: 'tiene sus dólares digitales rindiendo en vez de quietos.' },
 ];

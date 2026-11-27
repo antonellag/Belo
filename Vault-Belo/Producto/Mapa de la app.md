@@ -16,7 +16,7 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 | Botón | Pantalla |
 |---|---|
 | Inicio | Home |
-| Finanzas | Cuenta, Portfolio y Mercado |
+| Finanzas | Portfolio y Mercado (qué te conviene comprar e invertir) |
 | QR (centro) | Pagar con QR |
 | Tarjetas | Vitrina de tarjetas |
 | Descubrir | Acciones y Beneficios |
@@ -64,13 +64,23 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 - **Mostrar QR**: código QR real que se renueva cada 30 s, "Pagás con" (Belo Lux, pesos o dólar digital), comercios, subte y colectivos. **Funciona como pantalla**.
 
 ## 6. Finanzas (`/finanzas`)
-| Pestaña | Qué tiene |
-|---|---|
-| **Cuenta** | Tu plata en belo y rendimiento del mes, métricas, gráfico de ingresos y gastos, el plan de Beli con cada apartado y lo que logró Beli |
-| **Portfolio** | Valor total, variación del día, distribución (pesos, dólar digital, cripto, acciones, oro) y cada activo |
-| **Mercado** | Filtros, las más elegidas, tendencias con gráfico chico e ideas para invertir. Aclaración: información, no recomendación; acciones con socio CNV |
+Dos pestañas: primero **Portfolio** (ver lo que tenés) y después **Mercado** (comprar e invertir). Abre en Portfolio. Lo de tu plata del día a día (métricas, movimientos, plan) va a **Tu cuenta**.
 
-Precios y tenencias de ejemplo. Ver un activo es próximo paso.
+**Portfolio**: valor total, variación del día, distribución (pesos, dólar digital, cripto, acciones, oro) y cada activo con su logo.
+
+**Mercado**: secciones con color y distinta jerarquía, para decidir sin ir y volver.
+| Sección | Qué tiene |
+|---|---|
+| Tus inversiones | Resumen chico: total, cambio de hoy y cada activo con su logo |
+| **Lo que te conviene** (banda violeta) | Beli dice qué **seguir comprando**, qué **sumar** y qué **mantener sin sumar**, con el porqué. «Que Beli lo arme» le pregunta en la charla |
+| Lo más elegido hoy | Logos grandes con la variación |
+| Tendencias | Más subieron / Más bajaron en 24 h, con "Tenés USD …" si es tuyo |
+| **Lo que hacen otros** (banda menta) | Datos de freelancers como vos y lo más comprado hoy con la barra compra/vende |
+| Quienes tienen Bitcoin, como vos | Qué más eligieron para no tener todo en cripto |
+| Explorá por categoría | Acciones, Dólar digital, Cripto y Oro con ilustraciones; al tocar, filtra la lista y baja hasta ella |
+| Todos los activos | Filtros (Todo, Lo que tenés, Acciones, Dólar digital, Cripto, Oro) |
+
+Reglas de «Lo que te conviene» (simuladas, explicables): compra fija mensual de lo que ya acumulás, diversificar si una clase pesa más del 40%, no sumar a una acción que ya es más del 15%. Aclaración: información para decidir, no asesoramiento; Beli no compra sin tu OK. Logos dibujados (sin marcas reales), precios y datos de ejemplo. Referencia de onda: Lemon (bandas de color, ilustraciones), sin copiarlo.
 
 ## 7. Tarjetas
 | Pantalla | Ruta | Qué hace |
