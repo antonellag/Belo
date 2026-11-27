@@ -61,6 +61,9 @@ export function DiagnosisCard({
   );
 }
 
+/** Ancho real de la Beli Card antes de escalarla para la novedad. */
+const CARD_W = 300;
+
 export type HighlightKind = 'card' | 'salary' | 'laptop' | 'sale' | 'pix' | 'invest' | 'abroad';
 
 function HighlightArt({ kind }: { kind: HighlightKind }) {
@@ -68,8 +71,9 @@ function HighlightArt({ kind }: { kind: HighlightKind }) {
     // La Beli Card se ve igual que en Tarjetas; el resto, con las ilustraciones de belo.
     case 'card':
       return (
-        <View style={styles.cardTilt}>
-          <CardArt kind="beli" width={96} />
+        // Se dibuja a tamaño real y se escala entera: así la etiqueta y el logo se achican con ella.
+        <View style={styles.cardScaled}>
+          <CardArt kind="beli" width={CARD_W} />
         </View>
       );
     case 'salary':
@@ -158,7 +162,7 @@ const styles = StyleSheet.create({
   },
   highlightArt: { width: 120, height: '100%', alignItems: 'center', justifyContent: 'center' },
   highlightText: { flex: 1 },
-  cardTilt: { transform: [{ rotate: '-14deg' }] },
+  cardScaled: { position: 'absolute', width: CARD_W, height: CARD_W / 1.586, left: (120 - CARD_W) / 2, top: (sizes.highlight - CARD_W / 1.586) / 2, transform: [{ scale: 0.36 }, { rotate: '-14deg' }] },
   move: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
   moveIcon: { width: sizes.movementIcon, height: sizes.movementIcon, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
   moveText: { flex: 1 },
