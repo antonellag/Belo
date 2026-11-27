@@ -1,4 +1,5 @@
 import { useRouter, type Href } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Carousel } from '@/components/ui/Carousel';
 import { PromoCard, type Promo } from '@/components/ui/PromoCard';
 import { useToast } from '@/components/ui/Toast';
-import { SERVICE_GROUPS, type Service } from '@/data/services';
+import { BELO_TRAVEL_URL, SERVICE_GROUPS, type Service } from '@/data/services';
 import { colors, fonts, noFocusRing, radius, sizes, spacing } from '@/theme/tokens';
 
 /** Publicidades de cada pestaña, con ilustraciones de belo. */
@@ -37,12 +38,14 @@ export default function Menu() {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<'acciones' | 'beneficios'>('acciones');
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
-  const benefits = useBenefits((b) => (b.method === 'qr' ? router.push('/qr') : router.push('/tarjetas')));
+  const openTravel = () => WebBrowser.openBrowserAsync(BELO_TRAVEL_URL).catch(() => toast.show('No pude abrir belo travel.'));
+  // belo travel abre su app; el resto lleva a pagar con QR o a tus tarjetas.
+  const benefits = useBenefits((b) => (b.id === 'b_hoteles' ? openTravel() : b.method === 'qr' ? router.push('/qr') : router.push('/tarjetas')));
 
   const q = norm(query.trim());
   const match = (s: Service) => !q || norm(`${s.title} ${s.detail} ${s.keywords ?? ''}`).includes(q);
   const groups = SERVICE_GROUPS.map((g) => ({ ...g, items: g.items.filter(match) })).filter((g) => g.items.length);
-  const open = (s: Service) => (s.route ? router.push(s.route) : soon(s.title));
+  const open = (s: Service) => (s.url ? WebBrowser.openBrowserAsync(s.url).catch(() => soon(s.title)) : s.route ? router.push(s.route) : soon(s.title));
   const promos = (list: (Promo & { to: Href })[], label: string) => (
     <Carousel accessibilityLabel={label} count={list.length} itemRatio={0.9} renderItem={(i, w, guard) => <PromoCard promo={list[i]} width={w} onPress={guard(() => router.push(list[i].to))} />} />
   );
@@ -74,7 +77,7 @@ export default function Menu() {
                 count={BENEFIT_PROMOS.length + 1}
                 itemRatio={0.9}
                 renderItem={(i, w, guard) =>
-                  i === 0 ? <BeloTravelCard width={w} onPress={guard(() => benefits.open('b_hoteles'))} /> : <PromoCard promo={BENEFIT_PROMOS[i - 1]} width={w} onPress={guard(() => router.push(BENEFIT_PROMOS[i - 1].to))} />
+                  i === 0 ? <BeloTravelCard width={w} onPress={guard(openTravel)} /> : <PromoCard promo={BENEFIT_PROMOS[i - 1]} width={w} onPress={guard(() => router.push(BENEFIT_PROMOS[i - 1].to))} />
                 }
               />
               {benefits.content}
