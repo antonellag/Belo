@@ -1,0 +1,76 @@
+/**
+ * Utilidades HTTP compartidas por las funciones de /api (formato Web: Request → Response).
+ */
+import { EngineError } from './engine';
+import { seedWorld } from './seed';
+import type { World } from './types';
+
+const MAX_BODY = 1_000_000;
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Beli-Demo-Token',
+};
+
+export function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
+}
+
+export const preflight = () => new Response(null, { status: 204, headers: CORS });
+
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Si BELI_DEMO_TOKEN está configurado, solo responde a quien lo mande (protege la clave de la API de Claude). */
+function checkToken(req: Request) {
+  const expected = process.env.BELI_DEMO_TOKEN;
+  if (expected && req.headers.get('x-beli-demo-token') !== expected) throw new HttpError(401, 'unauthorized', 'Falta el token de la demo.');
+}
+
+export async function readBody<T extends object>(req: Request): Promise<T & { world: World }> {
+  checkToken(req);
+  const raw = await req.text();
+  if (raw.length > MAX_BODY) throw new HttpError(413, 'too_large', 'El pedido es demasiado grande.');
+  let body: Record<string, unknown>;
+  try {
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new HttpError(400, 'invalid_json', 'El cuerpo no es JSON válido.');
+  }
+  const world = body.world === undefined ? seedWorld() : body.world;
+  if (!isWorld(world)) throw new HttpError(400, 'invalid_world', 'El estado de la cuenta no es válido. Reiniciá la demo.');
+  return { ...(body as T), world };
+}
+
+function isWorld(w: unknown): w is World {
+  if (!w || typeof w !== 'object') return false;
+  const x = w as Record<string, unknown>;
+  return x.version === 1 && typeof x.today === 'string' && Array.isArray(x.movements) && Array.isArray(x.pockets) && Array.isArray(x.operations) && typeof x.balances === 'object' && typeof x.mandate === 'object';
+}
+
+/** Envuelve un handler: errores conocidos → respuesta clara; el resto → 500 sin detalles internos. */
+export function handler(fn: (req: Request) => Promise<Response> | Response) {
+  return async (req: Request) => {
+    if (req.method === 'OPTIONS') return preflight();
+    try {
+      return await fn(req);
+    } catch (e) {
+      if (e instanceof HttpError) return json({ error: { code: e.code, message: e.message } }, e.status);
+      if (e instanceof EngineError) return json({ error: { code: e.code, message: e.message } }, 422);
+      console.error('[beli] error inesperado', e);
+      return json({ error: { code: 'internal', message: 'Algo salió mal. Probá de nuevo.' } }, 500);
+    }
+  };
+}
+
+export function requireMethod(req: Request, method: 'GET' | 'POST') {
+  if (req.method !== method) throw new HttpError(405, 'method_not_allowed', `Usá ${method}.`);
+}
