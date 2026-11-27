@@ -65,13 +65,6 @@ export const HOLDINGS: { assetId: string; amount: number }[] = [
 
 export const CLASS_LABEL: Record<AssetClass, string> = { stable: 'Dólar digital', crypto: 'Cripto', stock: 'Acciones (CEDEARs)', gold: 'Oro digital' };
 
-/** Ideas para invertir: información general, no recomendaciones personalizadas. */
-export const IDEAS = [
-  { id: 'i_stable', title: 'Tus dólares, rindiendo', text: 'El dólar digital rinde alrededor de 4,5% anual estimado, sin hacer nada.', tag: 'Bajo riesgo' },
-  { id: 'i_dca', title: 'Bitcoin de a poco', text: 'Comprar un monto fijo todos los meses reduce el impacto de las subas y bajas.', tag: 'Largo plazo' },
-  { id: 'i_index', title: 'El mercado entero', text: 'Un CEDEAR del S&P 500 reparte tu plata entre 500 empresas de Estados Unidos.', tag: 'Diversificado' },
-  { id: 'i_latam', title: 'Empresas de la región', text: 'Mercado Libre y YPF son de las más elegidas por usuarios de belo.', tag: 'Tendencia' },
-];
 
 /**
  * Lo que hacen otros usuarios de belo con cada activo en las últimas 24 h (SIMULADO).
