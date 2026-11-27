@@ -48,7 +48,9 @@ export default function Inicio() {
   const [hidden, setHidden] = useState(false);
   const [ccy, setCcy] = useState<Currency>('ARS');
   const [sheet, setSheet] = useState(false);
-  const { world, latest, unread, busy, diagnosis } = useBeli();
+  const { world, latest, unread: unreadChat, unreadNotices, busy, diagnosis } = useBeli();
+  // El globito suma los mensajes de Beli y las notificaciones sin leer.
+  const unread = unreadChat + unreadNotices;
   const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
 
   const load = useCallback(() => {
@@ -99,7 +101,7 @@ export default function Inicio() {
   const finding = diagnosis?.findings[0];
   if (busy) add({ key: 'busy', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
   if (pendingCount) add({ key: 'pending', title: `${pendingCount} ${pendingCount === 1 ? 'operación espera' : 'operaciones esperan'} tu OK`, text: 'Lo que supera tus límites te lo pregunto antes. Tocá para revisarlo.', happy: false, to: '/beli' });
-  if (latest && !busy) add({ key: 'latest', title: unread > 0 ? 'Beli · nuevo' : 'Beli', text: latest.reply.text, happy: latest.reply.mood === 'contento' || latest.reply.mood === 'festeja', to: '/beli' });
+  if (latest && !busy) add({ key: 'latest', title: unreadChat > 0 ? 'Beli · nuevo' : 'Beli', text: latest.reply.text, happy: latest.reply.mood === 'contento' || latest.reply.mood === 'festeja', to: '/beli' });
   if (question) add({ key: 'question', title: 'Una pregunta para conocerte', text: question.text, happy: false, to: '/beli' });
   if (planActive) add({ key: 'plan', title: 'Tu plan está activo', text: `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`, happy: true, to: '/cuenta?tab=alcancia' });
   else if (finding) add({ key: 'finding', title: `Encontré esto · ${finding.figure}`, text: finding.text, happy: true, to: '/cuenta' });
