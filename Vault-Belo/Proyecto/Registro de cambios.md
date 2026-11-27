@@ -81,3 +81,7 @@ actualizado: 2026-11-26
 - Beneficios: Hospedajes pasa a ser **belo travel** (app de viajes de belo) con el logo de belo, y suma una tarjeta destacada arriba de la lista. Los demás beneficios usan el logo real de cada marca.
 - belo travel en Acciones (reemplaza Hospedajes). La tarjeta del carrusel, el servicio y «Usar beneficio» abren la app de viajes de belo (`travel.belo.app/access`, el link del sitio oficial).
 - Pagar con QR: el monto se pone en una pantalla aparte después de leer el QR («¿Cuánto vas a pagar?»), con confirmación por Face ID y pantalla de pago hecho.
+
+## 2026-11-27 (tarde)
+- Beli funciona con IA real: clave de la API en `.env.local` (cuenta personal de Anto, vence el 4/12). La prueba de punta a punta corre con Claude; las aprobaciones y operaciones fijas siguen en guion a propósito.
+- La tarea de suba de servicios ahora tiene la cotización (`exchange.fx`) para calcular el impacto en tus ingresos.

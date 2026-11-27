@@ -429,7 +429,7 @@ async function onBillIncrease(input: World, billId: string, newAmountArs: number
     async (w) => {
       const ctx = newCtx(w);
       ctx.cards.push(card);
-      await runAgent({ ctx, tools: ['bills_list', 'plan_get', 'account_activity', 'beli_reply'], prompt: `${TASKS.bill_increase}\n\nHOY: ${w.today}\nSERVICIO: ${bill.name} de ${bill.provider} pasó de ${ars(bill.previousAmount!)} a ${ars(bill.amount.amount)} por mes (+${ars(deltaArs)}).` });
+      await runAgent({ ctx, tools: ['bills_list', 'plan_get', 'account_activity', 'exchange_fx', 'beli_reply'], prompt: `${TASKS.bill_increase}\n\nHOY: ${w.today}\nSERVICIO: ${bill.name} de ${bill.provider} pasó de ${ars(bill.previousAmount!)} a ${ars(bill.amount.amount)} por mes (+${ars(deltaArs)}).` });
       return finish(ctx, 'claude', reply(`Subió ${bill.name}: ${ars(deltaArs)} más por mes.`, 'preocupado'));
     },
     (w) => {
