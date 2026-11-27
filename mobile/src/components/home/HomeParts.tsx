@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
 import { Beli } from '@/components/brand/Beli';
-import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, LaptopIcon, SproutIcon, SwapIcon } from '@/components/brand/Icons';
+import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, SproutIcon, SwapIcon } from '@/components/brand/Icons';
+import { Illustration } from '@/components/brand/Illustration';
+import { CardArt } from '@/components/cards/CardArt';
 import { AppText } from '@/components/ui/AppText';
 import type { Movement } from '@/data/types';
 import { formatMoney } from '@/lib/format';
@@ -60,57 +61,33 @@ export function DiagnosisCard({
   );
 }
 
-/** Pila de tarjetas metálicas para la Beli Card (la tarjeta del agente). */
-function MetalCards() {
-  return (
-    <View style={styles.cards}>
-      {[-14, -6, 4].map((deg, i) => (
-        <LinearGradient
-          key={deg}
-          colors={gradients.metal}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.metal, { transform: [{ rotate: `${deg}deg` }, { translateX: i * 6 - 6 }], opacity: 0.6 + i * 0.2 }]}
-        />
-      ))}
-    </View>
-  );
-}
+/** Ancho real de la Beli Card antes de escalarla para la novedad. */
+const CARD_W = 300;
 
-function Ring() {
-  return (
-    <Svg width={64} height={64}>
-      <Defs>
-        <SvgGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={colors.mint} />
-          <Stop offset="1" stopColor={colors.violet} />
-        </SvgGradient>
-      </Defs>
-      <Circle cx={32} cy={32} r={24} stroke="url(#ring)" strokeWidth={10} fill="none" />
-    </Svg>
-  );
-}
-
-export type HighlightKind = 'card' | 'salary' | 'laptop' | 'sale' | 'pix' | 'invest';
+export type HighlightKind = 'card' | 'salary' | 'laptop' | 'sale' | 'pix' | 'invest' | 'abroad';
 
 function HighlightArt({ kind }: { kind: HighlightKind }) {
   switch (kind) {
+    // La Beli Card se ve igual que en Tarjetas; el resto, con las ilustraciones de belo.
     case 'card':
-      return <MetalCards />;
-    case 'salary':
-      return <Ring />;
-    case 'laptop':
-      return <LaptopIcon size={40} color={colors.mint} />;
-    case 'sale':
       return (
-        <AppText variant="title" tone="mint">
-          -20%
-        </AppText>
+        // Se dibuja a tamaño real y se escala entera: así la etiqueta y el logo se achican con ella.
+        <View style={styles.cardScaled}>
+          <CardArt kind="beli" width={CARD_W} />
+        </View>
       );
+    case 'salary':
+      return <Illustration name="alcancia-holograma" width={120} height={112} />;
+    case 'abroad':
+      return <Illustration name="banco-plataformas" width={120} height={108} />;
+    case 'laptop':
+      return <Illustration name="tarjeta-global" width={120} height={108} />;
+    case 'sale':
+      return <Illustration name="posnet-tarjeta" width={120} height={108} />;
     case 'pix':
-      return <SwapIcon size={40} color={colors.mint} />;
+      return <Illustration name="qr-pago" width={120} height={108} />;
     case 'invest':
-      return <SproutIcon size={40} color={colors.mint} />;
+      return <Illustration name="celular-dolar" width={120} height={108} />;
   }
 }
 
@@ -185,8 +162,7 @@ const styles = StyleSheet.create({
   },
   highlightArt: { width: 120, height: '100%', alignItems: 'center', justifyContent: 'center' },
   highlightText: { flex: 1 },
-  cards: { width: 110, height: 80, alignItems: 'center', justifyContent: 'center' },
-  metal: { position: 'absolute', width: 92, height: 60, borderRadius: radius.sm - 4 },
+  cardScaled: { position: 'absolute', width: CARD_W, height: CARD_W / 1.586, left: (120 - CARD_W) / 2, top: (sizes.highlight - CARD_W / 1.586) / 2, transform: [{ scale: 0.36 }, { rotate: '-14deg' }] },
   move: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
   moveIcon: { width: sizes.movementIcon, height: sizes.movementIcon, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
   moveText: { flex: 1 },

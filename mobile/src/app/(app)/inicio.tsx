@@ -26,10 +26,11 @@ import { colors, gradients, motion, radius, sizes, spacing, type, type BeliColor
 type BeliNote = { key: string; title: string; text: string; happy: boolean; to: '/beli' | '/cuenta' };
 
 /** Novedades y publicidades del segundo carrusel. */
-const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string; to?: '/plan' | '/beli' | '/beli-card' }[] = [
+const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string; to?: '/plan' | '/beli' | '/beli-card' | '/ingresar/platforms' }[] = [
   { key: 'card', kind: 'card', title: 'Beli Card', subtitle: 'tu nueva tarjeta', to: '/beli-card' },
   { key: 'salary', kind: 'salary', title: 'Tu sueldo propio', subtitle: 'el 1° de cada mes', to: '/plan' },
   { key: 'blackfriday', kind: 'sale', title: 'Black Friday', subtitle: 'Beli te avisa el mejor precio', to: '/beli' },
+  { key: 'abroad', kind: 'abroad', title: 'Cobrá de afuera', subtitle: 'Deel, Payoneer, PayPal y más', to: '/ingresar/platforms' },
   { key: 'laptop', kind: 'laptop', title: 'Comprá afuera', subtitle: 'con tu tarjeta en dólares' },
   { key: 'pix', kind: 'pix', title: 'Pagá con Pix', subtitle: 'en Brasil, con tus pesos' },
   { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '21% anual estimado' },

@@ -52,3 +52,33 @@ Tablero: [Propuesta Belo](https://ar.pinterest.com/antogisegon/propuesta-belo/) 
 - [Fitness app concept](https://ar.pinterest.com/pin/1125337025668233935/)
 
 Ver [[Personaje Beli]].
+
+## Ilustraciones de belo
+belo tiene un estilo propio de ilustración. Lo usamos en lo más visual: novedades de la home, recomendaciones, categorías y tarjetas promocionales.
+
+**Cómo es el estilo**
+- Isométrico, en 3D plano: el volumen sale de un canto negro, no de sombras realistas.
+- Objetos violeta saturado (`#5A34F0` a `#6E1CFF`) con un **contorno menta grueso**, como un neón.
+- **Hologramas**: a veces el objeto se dibuja solo con líneas menta y sale del celular con un haz de luz menta.
+- La **sonrisa de belo** o un ✓ en la pantalla del celular.
+- Escenario: fondo azul noche que se va a violeta (`#0A0628` a `#4B1FD8`). Sobre fondos claros o menta el contorno se pierde: no usarlas ahí.
+- Un objeto por ilustración y mucho aire. Detalles de línea fina (monedas, anillos) flotando.
+
+**Las que tenemos** (`mobile/assets/ilustraciones/`, componente `Illustration`)
+| Archivo | Qué muestra | Dónde va |
+|---|---|---|
+| `cupula-cripto` | Cúpula con monedas cripto (trae su círculo de fondo) | Categoría Cripto en Mercado |
+| `celular-dolar` | Celular con un $ holográfico | Categoría Dólar digital, novedad "Tus pesos rinden" |
+| `alcancia-holograma` | Alcancía holográfica saliendo del celular | Encabezado de la Alcancía, novedad "Tu sueldo propio" |
+| `banco-plataformas` | Banco con Deel, Payoneer, PayPal, Airbnb, Upwork | Novedad "Cobrá de afuera" (lleva a Ingresar → Plataformas) |
+| `tarjeta-global` | Tarjeta con el mundo saliendo del celular | Novedad "Comprá afuera" |
+| `posnet-tarjeta` | Posnet con la tarjeta belo y un ✓ | Novedad "Black Friday" |
+| `qr-pago` | QR holográfico y celular con ✓ | Novedad "Pagá con Pix" |
+| `valijas` | Dos valijas (banner con fondo pintado) | Objetivos de viaje en la Alcancía |
+| `tienda-cripto`, `monedas-cripto`, `tarjeta-belo`, `belotag`, `libros` | Local "Virtual", monedas, tarjeta belo, chapitas $BELOTAG, libros con celular | Libres para Ingresar, Tarjetas, Enviar y guías |
+
+Acciones y Oro se dibujaron en SVG con las mismas reglas (caras violeta o doradas, canto negro, contorno menta). Las ilustraciones en render 3D realista (tarjeta con monedas, tarjeta con cashback) son de otro estilo: no mezclarlas con las isométricas en una misma sección.
+
+La novedad de la **Beli Card** muestra la misma tarjeta que la sección Tarjetas.
+
+

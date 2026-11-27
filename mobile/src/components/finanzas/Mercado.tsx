@@ -5,6 +5,7 @@ import Svg, { Polyline } from 'react-native-svg';
 
 import { Beli } from '@/components/brand/Beli';
 import { ChevronRightIcon } from '@/components/brand/Icons';
+import { Illustration, type IllustrationName } from '@/components/brand/Illustration';
 import { AssetLogo, BlobPattern, CategoryArt, type CategoryArtKind } from '@/components/finanzas/Art';
 import { AppText } from '@/components/ui/AppText';
 import { Carousel } from '@/components/ui/Carousel';
@@ -79,11 +80,18 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'gold', label: 'Oro' },
 ];
 
-const CATEGORIES: { kind: CategoryArtKind; label: string; colors: [string, string] }[] = [
-  { kind: 'stock', label: 'Acciones', colors: ['#8A5CFF', '#5A34F0'] },
-  { kind: 'stable', label: 'Dólar digital', colors: ['#2BF5B4', '#16B489'] },
-  { kind: 'crypto', label: 'Cripto', colors: ['#FF9A3D', '#F05A14'] },
-  { kind: 'gold', label: 'Oro digital', colors: ['#F2D48A', '#C9A043'] },
+/** Escenario de las ilustraciones de belo: azul noche que se va a violeta. */
+const BELO_STAGE: [string, string] = ['#0A0628', '#4B1FD8'];
+
+/**
+ * `size`: alto del dibujo. Acciones y Cripto llenan su caja (sin aire alrededor), así que van más chicos
+ * para que las cuatro pesen parecido.
+ */
+const CATEGORIES: { kind: CategoryArtKind; label: string; illustration?: IllustrationName; size: number }[] = [
+  { kind: 'stock', label: 'Acciones', size: 100 },
+  { kind: 'stable', label: 'Dólar digital', illustration: 'celular-dolar', size: 150 },
+  { kind: 'crypto', label: 'Cripto', illustration: 'cupula-cripto', size: 106 },
+  { kind: 'gold', label: 'Oro digital', size: 130 },
 ];
 
 type MercadoProps = {
@@ -325,14 +333,13 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
       <View style={styles.grid}>
         {CATEGORIES.map((c) => (
           <Pressable key={c.kind} onPress={() => goCategory(c.kind)} accessibilityRole="button" accessibilityLabel={`Ver ${c.label}`} style={styles.category}>
-            <LinearGradient colors={c.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <BlobPattern color="rgba(255,255,255,0.14)" />
-            <View>
-              <CategoryArt kind={c.kind} size={88} />
+            {/* El fondo se recorta a la tarjeta; la ilustración no: asoma por arriba. */}
+            <View style={styles.categoryBg}>
+              <LinearGradient colors={BELO_STAGE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <BlobPattern color="rgba(43,245,180,0.06)" />
             </View>
-            <AppText variant="bodyStrong" tone={c.kind === 'stock' ? 'default' : 'inverse'}>
-              {c.label}
-            </AppText>
+            <View style={styles.categoryArt}>{c.illustration ? <Illustration name={c.illustration} width={c.size * 1.12} height={c.size} /> : <CategoryArt kind={c.kind} size={c.size} />}</View>
+            <AppText variant="bodyStrong">{c.label}</AppText>
           </Pressable>
         ))}
       </View>
@@ -433,8 +440,11 @@ const styles = StyleSheet.create({
   crowdBar: { flexDirection: 'row', height: 6, gap: 2, marginTop: spacing.xxs, borderRadius: radius.pill, overflow: 'hidden' },
   crowdBuy: { backgroundColor: colors.mint },
   crowdSell: { backgroundColor: colors.surfacePressed },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  category: { flexBasis: '47%', flexGrow: 1, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md, borderRadius: radius.lg, overflow: 'hidden' },
+  // Más aire entre filas: las ilustraciones asoman por arriba de cada tarjeta.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.xl, paddingTop: spacing.lg },
+  category: { flexBasis: '47%', flexGrow: 1, height: 176, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: spacing.md },
+  categoryBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,245,180,0.35)' },
+  categoryArt: { position: 'absolute', top: -36, left: 0, right: 0, height: 160, alignItems: 'center', justifyContent: 'center' },
   list: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   rowFlat: { paddingHorizontal: 0, backgroundColor: colors.transparent },
