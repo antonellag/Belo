@@ -6,7 +6,7 @@ actualizado: 2026-11-27
 # Pendientes
 
 ## Ordenados por prioridad
-0. Clave de la API de Claude en `.env.local` y en Vercel, y probar el agente con IA. Ver [[Agente Beli]].
+0. ~~Clave de la API de Claude en `.env.local` y probar el agente con IA.~~ Hecho el 27/11: la prueba de punta a punta corre con Claude (diagnóstico, plan, cobro de USD 1.500, licuadora y suba de servicios). Falta ponerla en Vercel. Ver [[Agente Beli]].
 0. Viernes 17 h: enchufar el MCP de belo a las herramientas.
 0. Repositorio público (lo pide la consigna): decidir qué se publica.
 0. Publicar la app web en Vercel y sacar la protección (o link para compartir).

@@ -80,3 +80,7 @@ actualizado: 2026-11-26
 - Home: las tarjetas violetas de Beli ya no repiten lo mismo; una pregunta para conocerte (¿sos monotributista?) y un hallazgo. Descubrir: carruseles publicitarios con ilustraciones en Acciones y Beneficios, e íconos de servicios al estilo belo.
 - Beneficios: Hospedajes pasa a ser **belo travel** (app de viajes de belo) con el logo de belo, y suma una tarjeta destacada arriba de la lista. Los demás beneficios usan el logo real de cada marca.
 - belo travel en Acciones (reemplaza Hospedajes). La tarjeta del carrusel, el servicio y «Usar beneficio» abren la app de viajes de belo (`travel.belo.app/access`, el link del sitio oficial).
+
+## 2026-11-27 (tarde)
+- Beli funciona con IA real: clave de la API en `.env.local` (cuenta personal de Anto, vence el 4/12). La prueba de punta a punta corre con Claude; las aprobaciones y operaciones fijas siguen en guion a propósito.
+- La tarea de suba de servicios ahora tiene la cotización (`exchange.fx`) para calcular el impacto en tus ingresos.
