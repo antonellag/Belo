@@ -6,3 +6,7 @@ presentacion/capturas-originales/
 # Configuración local
 .claude/
 .obsidian/workspace*.json
+# Backend de Beli
+node_modules/
+.env.local
+.env*.local
