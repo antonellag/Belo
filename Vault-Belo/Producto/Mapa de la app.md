@@ -112,7 +112,7 @@ Ver [[Tarjetas]].
 
 ## 8. Descubrir (`/menu`)
 - **Acciones**: carrusel publicitario con ilustraciones de belo (Pix en Brasil, Cobrá de afuera, Tu $belotag), buscador y grilla de servicios con íconos al estilo belo (placa violeta, canto negro, contorno menta). Pagos y trámites (**Pagar servicios** y **ARCA** funcionan; recargas, SUBE y patentes son próximo paso), viajes y movilidad (Pix lleva al QR), gift cards.
-- **Beneficios**: carrusel publicitario (Pagá con tu tarjeta y ahorrá, Comprá afuera sin vueltas), filtros por categoría, método de pago y marca; una tarjeta destacada de **belo travel** (la app de viajes de belo: hoteles y alquileres con 15%, con las valijas) y 12 beneficios de ejemplo (YPF, Hard Rock, PedidosYa, belo travel, Cabify…) con el **logo real de cada marca** (el ícono de su sitio, vía el servicio de íconos de Google; si no carga, un emoji) y su detalle.
+- **Beneficios**: carrusel publicitario (Pagá con tu tarjeta y ahorrá, Comprá afuera sin vueltas), filtros por categoría, método de pago y marca; **belo travel** como primera tarjeta del carrusel (la app de viajes de belo: hoteles y alquileres con 15%, con las valijas) y 12 beneficios de ejemplo (YPF, Hard Rock, PedidosYa, belo travel, Cabify…) con el **logo real de cada marca** (el ícono de su sitio, vía el servicio de íconos de Google; si no carga, un emoji) y su detalle.
 
 | Pantalla | Ruta | Estado |
 |---|---|---|

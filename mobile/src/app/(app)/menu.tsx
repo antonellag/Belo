@@ -68,8 +68,15 @@ export default function Menu() {
 
           {tab === 'beneficios' ? (
             <>
-              {promos(BENEFIT_PROMOS, 'Promociones de beneficios')}
-              <BeloTravelCard onPress={() => benefits.open('b_hoteles')} />
+              {/* belo travel va primera en el carrusel: es la app de viajes de belo. */}
+              <Carousel
+                accessibilityLabel="Promociones de beneficios"
+                count={BENEFIT_PROMOS.length + 1}
+                itemRatio={0.9}
+                renderItem={(i, w, guard) =>
+                  i === 0 ? <BeloTravelCard width={w} onPress={guard(() => benefits.open('b_hoteles'))} /> : <PromoCard promo={BENEFIT_PROMOS[i - 1]} width={w} onPress={guard(() => router.push(BENEFIT_PROMOS[i - 1].to))} />
+                }
+              />
               {benefits.content}
             </>
           ) : (
