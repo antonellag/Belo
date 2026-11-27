@@ -69,4 +69,4 @@ actualizado: 2026-11-26
 - «Menú» pasa a llamarse **Descubrir** (título y barra de abajo): engloba Acciones y Beneficios.
 
 ## 2026-11-28
-- Finanzas: deja de ser Cuenta/Portfolio/Mercado y pasa a ser una pantalla para decidir: resumen chico de lo que tenés, «Lo que te conviene» (seguir comprando, sumar, mantener), «Lo que hacen otros», lo que se mueve hoy y el mercado con lo tuyo marcado. Lo de tu plata se mueve a Tu cuenta.
+- Finanzas: quedan Portfolio y Mercado (Cuenta pasa a Tu cuenta). Mercado se rehace con bandas de color, logos e ilustraciones: «Lo que te conviene» (seguir comprando, sumar, mantener), lo más elegido, tendencias, «Lo que hacen otros», categorías y todos los activos con lo tuyo marcado.
