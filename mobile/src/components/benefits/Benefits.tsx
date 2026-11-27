@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
@@ -63,9 +64,7 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
       <View style={styles.list}>
         {list.map((b) => (
           <Pressable key={b.id} onPress={() => setDetail(b)} accessibilityRole="button" accessibilityLabel={`${b.brand}: ${b.discount} ${b.title}. ${b.when}. Con ${PAY_METHOD_LABEL[b.method]}`} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-            <View style={[styles.brandBox, { backgroundColor: b.color }]}>
-              <AppText style={styles.emoji}>{b.emoji}</AppText>
-            </View>
+            <BrandLogo benefit={b} />
             <View style={styles.flex}>
               <AppText variant="caption" tone="muted">
                 {b.brand} · {b.category}
@@ -124,9 +123,7 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
         {detail ? (
           <>
             <View style={styles.detailHead}>
-              <View style={[styles.brandBox, { backgroundColor: detail.color }]}>
-                <AppText style={styles.emoji}>{detail.emoji}</AppText>
-              </View>
+              <BrandLogo benefit={detail} />
               <View style={styles.flex}>
                 <AppText variant="caption" tone="muted">
                   {detail.brand}
@@ -173,6 +170,23 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Logo real de la marca sobre fondo blanco; si no hay o no carga, el emoji sobre el color de la marca. */
+function BrandLogo({ benefit: b }: { benefit: Benefit }) {
+  const [failed, setFailed] = useState(false);
+  if (b.site && !failed) {
+    return (
+      <View style={[styles.brandBox, styles.logoBox]} aria-hidden>
+        <Image source={{ uri: `https://www.google.com/s2/favicons?domain=${b.site}&sz=256` }} style={styles.logo} contentFit="contain" onError={() => setFailed(true)} />
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.brandBox, { backgroundColor: b.color }]}>
+      <AppText style={styles.emoji}>{b.emoji}</AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   flex: { flex: 1, minWidth: 0 },
@@ -185,6 +199,8 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surfacePressed },
   brandBox: { width: 56, height: 56, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   emoji: { fontSize: 26, lineHeight: 32 },
+  logoBox: { backgroundColor: colors.white },
+  logo: { width: 38, height: 38, borderRadius: 8 },
   sheetList: { maxHeight: 360 },
   sheetItems: { gap: spacing.xs },
   option: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.transparent },
