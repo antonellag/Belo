@@ -129,15 +129,20 @@ export default function Inicio() {
 
             {/* Saldo: arriba, entrar a la cuenta (chevron); junto al monto, en qué moneda se muestra */}
             <View style={styles.balance}>
-              <Pressable onPress={() => router.push('/cuenta')} style={styles.rowBetween} accessibilityRole="button" accessibilityLabel="Entrar a tu cuenta">
+              {/* Botones hermanos (no anidados): en la web un botón no puede ir dentro de otro. */}
+              <View style={styles.rowBetween}>
                 <View style={styles.rowCenter}>
-                  <AppText>Cuenta disponible</AppText>
+                  <Pressable onPress={() => router.push('/cuenta')} accessibilityRole="button" accessibilityLabel="Entrar a tu cuenta">
+                    <AppText>Cuenta disponible</AppText>
+                  </Pressable>
                   <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar saldo' : 'Ocultar saldo'}>
                     {hidden ? <EyeOffIcon size={sizes.icon} /> : <EyeIcon size={sizes.icon} />}
                   </Pressable>
                 </View>
-                <ChevronRightIcon size={sizes.icon} />
-              </Pressable>
+                <Pressable onPress={() => router.push('/cuenta')} style={styles.chevronHit} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <ChevronRightIcon size={sizes.icon} />
+                </Pressable>
+              </View>
 
               <View style={styles.rowBetween}>
                 {summary.status === 'ready' ? (
@@ -250,6 +255,7 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: motion.pressScale }] },
   balance: { gap: spacing.sm },
   amountBox: { flex: 1, minWidth: 0 },
+  chevronHit: { flex: 1, alignItems: 'flex-end', paddingVertical: spacing.xxs },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   ccy: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
