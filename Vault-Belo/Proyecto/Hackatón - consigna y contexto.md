@@ -23,6 +23,7 @@ actualizado: 2026-11-26
 - **No entra:** agentes sin límites ni aprobación, ni soluciones que dependan de datos reales de usuarios.
 
 ## Entregable
+- **Presentación (pitch y demo): domingo 29/11.**
 **Pitch, demo y repositorio público.** La demo tiene que mostrar al agente ejecutando **al menos una operación de punta a punta**, con sus reglas y su explicación. En Beli: el cobro de USD 1.500 repartido según el plan.
 
 ## Cómo se evalúa (escala de 1 a 5, el top 10 pasa a la final)
