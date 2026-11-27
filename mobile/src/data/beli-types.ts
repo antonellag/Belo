@@ -77,6 +77,38 @@ export type Monotributo = {
   annualCapArs: number;
   /** Lo facturado en los últimos 12 meses. */
   billedLast12Ars: number;
+  /** Si la cuota del mes ya está paga (se reinicia el 1°). */
+  paidThisMonth?: boolean;
+};
+
+/** Cómo viene el monotributo: lo que calcula Beli para vigilar el tope y la cuota (tax.monotributo, propuesta). */
+export type MonotributoStatus = {
+  category: string;
+  monthlyFeeArs: number;
+  capArs: number;
+  /** Facturado en los últimos 12 meses. */
+  billedArs: number;
+  usedPct: number;
+  remainingArs: number;
+  /** Promedio mensual de lo que cobrás, en pesos. */
+  avgMonthlyArs: number;
+  /** Lo que vas a facturar en 12 meses si seguís igual. */
+  projectedArs: number;
+  /** Meses que faltan para llegar al tope a este ritmo (null si no llegás). */
+  monthsToCap: number | null;
+  /** ok: lejos del tope · watch: cerca o la proyección lo pasa · over: ya lo pasaste. */
+  level: 'ok' | 'watch' | 'over';
+  /** Categoría que corresponde según la proyección, si es otra. */
+  suggestedCategory: string | null;
+  suggestedFeeArs: number | null;
+  /** Próxima ventana de recategorización (enero o julio). */
+  recategorization: string;
+  nextDue: IsoDate;
+  paidThisMonth: boolean;
+  /** Lo que hay en tu apartado Impuestos y si alcanza para la cuota. */
+  taxesPocketUsd: number;
+  feeUsd: number;
+  covered: boolean;
 };
 
 /** Algo que Beli recuerda de la persona. Se puede ver y borrar desde "Tu control". */
@@ -205,6 +237,7 @@ export type OperationPayload =
   | { kind: 'move_to_pocket'; pocketId: string; amountUsd: number; fromPocketId?: string }
   | { kind: 'convert'; from: Currency; to: Currency; amount: number; fromPocketId?: string }
   | { kind: 'pay_bill'; billId: string }
+  | { kind: 'pay_monotributo' }
   | { kind: 'pay_subscription'; subscriptionId: string }
   | { kind: 'cancel_subscription'; subscriptionId: string }
   | { kind: 'card_purchase'; offerId: string; pocketId?: string }
@@ -289,7 +322,8 @@ export type Card =
   | { type: 'goal_done'; pocket: Pocket }
   | { type: 'finding'; finding: Finding }
   | { type: 'plan'; plan: Plan; health: PlanHealth }
-  | { type: 'bill_impact'; bill: Bill; deltaArs: number; deltaPctOfIncome: number };
+  | { type: 'bill_impact'; bill: Bill; deltaArs: number; deltaPctOfIncome: number }
+  | { type: 'monotributo'; status: MonotributoStatus };
 
 export type BeliReply = {
   text: string;
@@ -334,7 +368,8 @@ export type BeliEvent =
   | { type: 'bill_increase'; billId: string; newAmountArs: number }
   | { type: 'bill_due'; billId: string }
   | { type: 'month_start' }
-  | { type: 'subscriptions_due' };
+  | { type: 'subscriptions_due' }
+  | { type: 'monotributo_due' };
 
 export type Decision =
   | { type: 'approve'; operationId: string }

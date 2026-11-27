@@ -1,6 +1,8 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Beli } from '@/components/brand/Beli';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
@@ -9,7 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import { authenticate } from '@/lib/biometrics';
 import { formatNumber } from '@/lib/format';
 import { beli, ensureWorld, useBeli } from '@/state/beli';
-import { colors, radius, sizes, spacing } from '@/theme/tokens';
+import { colors, radius, sizes, spacing, type BeliColor } from '@/theme/tokens';
 
 /** Si Beli todavía no sabe la categoría, la demo muestra la D (valores simulados, no oficiales). */
 const DEFAULT = { category: 'D', monthlyFeeArs: 82000, annualCapArs: 30000000, billedLast12Ars: 25600000 };
@@ -20,6 +22,7 @@ export default function Arca() {
   const { world } = useBeli();
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     ensureWorld().catch(() => toast.show('No me pude conectar. Revisá que el backend esté prendido.'));
@@ -29,6 +32,13 @@ export default function Arca() {
   const m = mono ?? DEFAULT;
   const usedPct = Math.min(100, (m.billedLast12Ars / m.annualCapArs) * 100);
   const taxes = world?.pockets.find((p) => p.category === 'taxes');
+  const paidThisMonth = paid || !!mono?.paidThisMonth;
+
+  // Beli revisa el monotributo: paga la cuota desde Impuestos (dentro de tus reglas) y vigila el tope.
+  const askBeli = () => {
+    beli.event({ type: 'monotributo_due' }).catch(() => toast.show('Beli no está disponible ahora.'));
+    router.push('/beli');
+  };
 
   const pay = async () => {
     const auth = await authenticate(`Pagar la cuota del monotributo ($ ${formatNumber(m.monthlyFeeArs, 0)})`);
@@ -47,7 +57,7 @@ export default function Arca() {
 
   return (
     <View style={styles.root}>
-      <Screen footer={<Button variant="violet" label={paid ? 'Cuota pagada' : `Pagar $ ${formatNumber(m.monthlyFeeArs, 0)}`} onPress={pay} loading={paying} disabled={paid} />}>
+      <Screen footer={<Button variant="violet" label={paidThisMonth ? 'Cuota pagada' : `Pagar $ ${formatNumber(m.monthlyFeeArs, 0)}`} onPress={pay} loading={paying} disabled={paidThisMonth} />}>
         <BackButton fallback="/inicio" />
         <View style={styles.head}>
           <AppText variant="title">ARCA</AppText>
@@ -80,6 +90,19 @@ export default function Arca() {
           </AppText>
         </View>
 
+        <View style={[styles.card, styles.beliCard]}>
+          <View style={styles.beliHead}>
+            <Beli size={36} color={(world?.profile.beliColor ?? 'violeta') as BeliColor} />
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">Beli cuida tu monotributo</AppText>
+              <AppText variant="caption" tone="muted">
+                Paga la cuota desde tu apartado Impuestos, vigila el tope y te avisa antes de la recategorización.
+              </AppText>
+            </View>
+          </View>
+          <Button variant="secondary" label={mono ? 'Que Beli lo revise ahora' : 'Contale tu categoría a Beli'} onPress={mono ? askBeli : () => router.push('/beli')} />
+        </View>
+
         {taxes ? (
           <View style={styles.tip}>
             <AppText variant="caption" tone="muted">
@@ -110,4 +133,7 @@ const styles = StyleSheet.create({
   fill: { height: '100%', borderRadius: radius.pill },
   tip: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
   note: { marginTop: spacing.md },
+  flex: { flex: 1, minWidth: 0 },
+  beliCard: { borderWidth: 1, borderColor: colors.border },
+  beliHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

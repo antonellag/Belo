@@ -96,7 +96,45 @@ export function BeliCard({ card, world, onToast }: Props) {
           </AppText>
         </View>
       );
+    case 'monotributo':
+      return <MonotributoCard status={card.status} />;
   }
+}
+
+const ARS = (n: number) => money({ currency: 'ARS', amount: n });
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** Monotributo: lo facturado contra el tope de la categoría, la cuota y lo que conviene en la próxima recategorización. */
+function MonotributoCard({ status: s }: { status: Extract<Card, { type: 'monotributo' }>['status'] }) {
+  const tone = s.level === 'over' ? colors.danger : s.level === 'watch' ? colors.amber : colors.mint;
+  const due = `${Number(s.nextDue.slice(8, 10))} de ${MONTHS_ES[Number(s.nextDue.slice(5, 7)) - 1]}`;
+  return (
+    <View style={styles.card} accessible accessibilityLabel={`Monotributo categoría ${s.category}: facturaste ${ARS(s.billedArs)}, el ${s.usedPct}% del tope de ${ARS(s.capArs)}.`}>
+      <View style={[styles.row, styles.between]}>
+        <AppText variant="caption" tone="muted">
+          Monotributo · categoría {s.category}
+        </AppText>
+        <AppText variant="caption" style={{ color: tone }}>
+          {s.level === 'over' ? 'Pasaste el tope' : s.level === 'watch' ? 'Cerca del tope' : 'Vas bien'}
+        </AppText>
+      </View>
+      <AppText variant="title">{s.usedPct}%</AppText>
+      <AppText variant="caption" tone="muted">
+        del tope: {ARS(s.billedArs)} de {ARS(s.capArs)} en 12 meses
+      </AppText>
+      <View style={styles.meter}>
+        <View style={[styles.meterFill, { width: `${Math.min(100, s.usedPct)}%`, backgroundColor: tone }]} />
+      </View>
+      <AppText variant="caption" tone="muted">
+        Cuota {ARS(s.monthlyFeeArs)} · {s.paidThisMonth ? 'pagada este mes' : `vence el ${due}`} · en Impuestos tenés {usd(s.taxesPocketUsd)}
+      </AppText>
+      {s.suggestedCategory ? (
+        <AppText variant="caption" tone="mint">
+          En {s.recategorization} te conviene la categoría {s.suggestedCategory} (cuota {ARS(s.suggestedFeeArs ?? 0)}). La recategorización la hacés vos en ARCA.
+        </AppText>
+      ) : null}
+    </View>
+  );
 }
 
 function OperationCard({ op, onToast }: { op: Operation; onToast: (msg: string) => void }) {
@@ -265,6 +303,9 @@ function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
 }
 
 const styles = StyleSheet.create({
+  between: { justifyContent: 'space-between' },
+  meter: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfacePressed, overflow: 'hidden' },
+  meterFill: { height: '100%', borderRadius: radius.pill },
   card: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   pending: { borderColor: colors.amber },
   celebrate: { borderColor: colors.mint, backgroundColor: colors.mintSoft },
