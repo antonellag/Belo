@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BeloTravelCard } from '@/components/benefits/BeloTravelCard';
 import { useBenefits } from '@/components/benefits/Benefits';
 import { ServiceIcon } from '@/components/brand/ServiceIcon';
 import { BottomNav } from '@/components/home/BottomNav';
@@ -68,6 +69,7 @@ export default function Menu() {
           {tab === 'beneficios' ? (
             <>
               {promos(BENEFIT_PROMOS, 'Promociones de beneficios')}
+              <BeloTravelCard onPress={() => benefits.open('b_hoteles')} />
               {benefits.content}
             </>
           ) : (
