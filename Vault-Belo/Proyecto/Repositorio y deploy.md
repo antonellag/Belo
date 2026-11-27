@@ -19,3 +19,6 @@ actualizado: 2026-11-25
 | `/prototipos/v2-sueldo-propio.html`, `/prototipos/v1-copiloto.html` | Versiones anteriores |
 
 `.vercelignore` deja afuera el vault, la configuración local y las capturas originales. `.gitignore` deja afuera las capturas originales (tienen datos personales sin tapar) y las fuentes de los artifacts.
+
+## Historial
+El 28/11 se rehízo `main` en commits atómicos. El historial anterior está en la etiqueta `respaldo/historial-original`. Si tenés el repo clonado en otra compu de antes del 28/11, volvé a clonarlo. Ver [[Forma de trabajo]].

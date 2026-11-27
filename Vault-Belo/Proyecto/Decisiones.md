@@ -135,6 +135,10 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 - **Decisión:** cámara del QR, ubicación y conexión entre celulares de Belo Air están simuladas en la web, y la app lo dice cuando corresponde. Los datos (precios, cotizaciones, beneficios) son de ejemplo y están en archivos propios.
 - **Por qué:** la demo tiene que funcionar en un navegador; la consigna excluye soluciones con datos reales.
 
+## 2026-11-28 · Historial atómico y PRs chicos
+- **Decisión:** rehacer el historial de `main` en commits atómicos (Conventional Commits en español) y, de acá en adelante, trabajar con ramas y PRs chicos con chequeos automáticos. Ver [[Forma de trabajo]].
+- **Por qué:** el repo va a ser público (lo pide la consigna) y se revisa más fácil. Se hizo ahora porque el repo es privado y trabaja una sola persona; el historial viejo quedó respaldado.
+
 ## 2026-11-28 · Beli une agente, notificaciones y soporte
 - **Decisión:** la sección Beli tiene dos pestañas, la charla y las notificaciones del sistema, y un «?» que explica las tres partes. El soporte no es un canal aparte: es preguntarle a Beli en la charla.
 - **Por qué:** cuando Beli habla mucho, los avisos importantes (aprobaciones, aumentos) se perdían entre los mensajes. Separarlos asegura que se vean; lo que necesita tu OK queda fijo arriba. La línea «Nuevo» permite leer en orden desde donde quedaste.
