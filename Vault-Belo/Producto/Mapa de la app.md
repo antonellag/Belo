@@ -35,7 +35,7 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 - **Saludo con tu foto** (toca → **Tu perfil**) y **globito de Beli** con contador de avisos sin ver (toca → charla).
 - **Cuenta disponible** siempre arriba. La moneda se elige en una **hoja** ("Elegí la moneda de referencia": ARS o USDT, con "¿Cómo funciona?").
 - Acciones: **Ingresar, Cambiar, Enviar, Air**.
-- **Carrusel de avisos de Beli** (tarjeta violeta): lo que espera tu OK, el último mensaje, el plan o el diagnóstico y los avisos. La tarjeta siguiente asoma al costado.
+- **Carrusel de avisos de Beli** (tarjeta violeta): cada tarjeta dice algo distinto: lo que espera tu OK, el último mensaje, **una pregunta para conocerte** (por ejemplo, si sos monotributista), algo que encontró o tu plan, y los avisos. No se repiten. La tarjeta siguiente asoma al costado.
 - **Carrusel de novedades**: Beli Card, sueldo propio, Black Friday, comprar afuera, Pix, pesos que rinden.
 - **Movimientos**: los últimos (los apartados de Beli no se muestran acá, se ven en la charla).
 - Al entrar por primera vez después de la novedad, Beli analiza la cuenta sola y deja su mensaje.
@@ -111,8 +111,8 @@ Reglas de «Lo que te conviene» (simuladas, explicables): compra fija mensual d
 Ver [[Tarjetas]].
 
 ## 8. Descubrir (`/menu`)
-- **Acciones**: buscador y grilla de íconos. Pagos y trámites (**Pagar servicios** y **ARCA** funcionan; recargas, SUBE y patentes son próximo paso), viajes y movilidad (Pix lleva al QR), gift cards.
-- **Beneficios**: filtros por categoría, método de pago y marca; 12 beneficios de ejemplo (YPF, Hard Rock, PedidosYa, hospedajes, Cabify…) con su detalle.
+- **Acciones**: carrusel publicitario con ilustraciones de belo (Pix en Brasil, Cobrá de afuera, Tu $belotag), buscador y grilla de servicios con íconos al estilo belo (placa violeta, canto negro, contorno menta). Pagos y trámites (**Pagar servicios** y **ARCA** funcionan; recargas, SUBE y patentes son próximo paso), viajes y movilidad (Pix lleva al QR), gift cards.
+- **Beneficios**: carrusel publicitario (Pagá con tu tarjeta y ahorrá, Comprá afuera sin vueltas), filtros por categoría, método de pago y marca; 12 beneficios de ejemplo (YPF, Hard Rock, PedidosYa, hospedajes, Cabify…) con su detalle.
 
 | Pantalla | Ruta | Estado |
 |---|---|---|

@@ -81,4 +81,7 @@ Acciones y Oro se dibujaron en SVG con las mismas reglas (caras violeta o dorada
 
 La novedad de la **Beli Card** muestra la misma tarjeta que la sección Tarjetas.
 
+**Componentes con el estilo de belo**
+- `PromoCard`: tarjeta publicitaria con el escenario de belo y una ilustración grande a la derecha. En Descubrir (Acciones y Beneficios).
+- `ServiceIcon`: ícono de cada servicio de Descubrir. Placa violeta con canto negro y contorno menta; el dibujo en línea menta con sombra negra.
 
