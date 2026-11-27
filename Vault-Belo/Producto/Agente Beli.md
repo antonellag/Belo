@@ -1,0 +1,93 @@
+---
+tags: [belo, producto, tecnico, agente]
+actualizado: 2026-11-26
+---
+
+# Agente Beli
+
+El backend de Beli: un agente de IA que **paga, ahorra y cambia de moneda** por la persona, con **reglas claras**, **aprobación humana** y una **explicación simple** de cada movimiento. Son los tres requisitos de la [[Hackatón - consigna y contexto|consigna]].
+
+## En una línea
+Claude decide qué hacer y lo explica; un **motor de reglas** en código decide si se puede hacer. La IA no puede saltarse los límites aunque se equivoque.
+
+## Cómo está armado
+
+```
+App (Expo) ──► /api/beli/* (funciones de Vercel) ──► Agente (Claude + herramientas) ──► Motor de reglas ──► Cuenta simulada
+                                                     └─ si no hay IA: modo guion ─┘
+```
+
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Tipos | `agent/types.ts` | La cuenta (World), operaciones, reglas, respuestas. La app usa una copia: `npm run sync:types` |
+| Datos simulados | `agent/seed.ts` | Perfil de Anto: diseñadora freelance, cobra en dólares (mayo a octubre: 1.150, 1.900, 700, 1.450, 2.200, 1.650), alquiler, súper, servicios, suscripciones. Todo inventado |
+| Motor de reglas | `agent/engine.ts` | Cuentas de plata (en centavos), mandato, operaciones, aprobar, rechazar, deshacer, reparto de cobros, catálogo de precios |
+| Herramientas | `agent/tools.ts` | 18 herramientas con su par en el MCP de belo |
+| Instrucciones | `agent/prompts.ts` | La voz de Beli y las reglas que no se rompen |
+| Bucle del agente | `agent/runner.ts` | Claude (Messages API) con las herramientas. Corta a los 50 s |
+| Flujos | `agent/flows.ts` | Diagnóstico, plan, charla, eventos y decisiones. Cada uno con su modo guion |
+| Endpoints | `api/beli/*.ts` | world, diagnosis, plan, chat, event, decide |
+
+## La regla de oro: el motor decide
+Cada operación pasa por `checkMandate` antes de ejecutarse:
+
+| Resultado | Cuándo | Qué ve la persona |
+|---|---|---|
+| **Se hace sola** | Dentro del límite por operación (USD 500), del mes (USD 2.500) y del presupuesto de la tarjeta (USD 200) | Tarjeta "Hecho" con el porqué, la regla y "Deshacer" (24 h) |
+| **Espera tu OK** | Supera un límite, o es algo que siempre pregunta (mandar plata a otra persona, dar de baja una suscripción) | Tarjeta "Espera tu OK" con "Aprobar" (Face ID) y "Rechazar" |
+| **Bloqueada** | La persona apagó ese permiso | Beli lo dice y no insiste |
+
+Ordenar plata entre los apartados propios no tiene límite: no sale de la cuenta.
+
+## Herramientas y su par en el MCP
+
+| Herramienta | MCP de belo | Estado |
+|---|---|---|
+| `account_balances` | `account.balances` | Existe |
+| `account_yields` | `account.yields` | Existe |
+| `account_activity` | `account.activity` | Existe |
+| `exchange_fx` | `exchange.fx` | Existe |
+| `card_purchase`, `subscriptions_list`, `subscription_cancel` | `card.manage` | Existe |
+| Aprobar (desde la app) | `transaction.approve` | Existe |
+| `plan_get`, `plan_allocate_income` | `agent.mandate` | Propuesta |
+| `pocket_transfer` | `account.pockets` | Propuesta |
+| `memory_save` | `memory.save` | Propuesta |
+| `commerce_search`, `commerce_watch` | `commerce.search` | Propuesta |
+| `bills_list`, `bills_pay` | `bills.list`, `bills.pay` | Propuesta |
+
+La app muestra este rastro debajo de cada mensaje ("Cómo lo hice"), con la herramienta del MCP en verde cuando ya existe en belo.
+
+## El recorrido de la demo
+1. **Inicio de sesión.**
+2. **Novedad "¡Conocé a Beli!"**: elegís el color y ves sus reglas (`decide: set_color`).
+3. **Home**: Beli analiza la cuenta sola y deja su mensaje arriba, con contador en el globito (`diagnosis`).
+4. **Diagnóstico**: 4 hallazgos (ingresos que varían 3,1 veces, pesos quietos, USD 14 en suscripciones sin uso, cobros con Factura E).
+5. **Preguntas** en la charla: monotributo, alquiler, cuánto necesitás por mes, metas. Con las respuestas, **plan** (`plan`) → lo revisás y lo **activás con Face ID** (`decide: activate_plan`).
+6. **Cobro de USD 1.500** (panel de demo en el menú, `event: income`): Beli separa impuestos, base, metas y colchón sola. Pasar el sueldo a pesos (USD 690) y comprar la notebook (USD 1.389) **esperan tu OK** porque superan USD 500.
+7. **Aprobás** → se compra la notebook, la meta se cumple y Beli pregunta **cuál es tu próxima meta**.
+8. **Meta nueva** (licuadora) → Beli busca precios y avisa que **se viene Black Friday** (27/11).
+9. Extra: baja el precio de la licuadora, sube el internet 18% (impacto en tus ingresos), vencen las expensas (pago automático).
+
+## Modo guion
+Si no hay clave de la API de Claude, o la API falla, cada flujo responde con las **mismas operaciones y reglas** y textos armados. La demo nunca se cae. Se fuerza con `BELI_MODE=guion`. La app dice qué motor respondió ("Agente con IA" o "Modo demo").
+
+## Cómo se prueba
+- **Backend local:** `npm run dev:api` en la raíz (puerto 3001). Lee la clave de `.env.local` (ver `.env.example`).
+- **App:** `npx expo start --web` en `mobile/`. En el celular con Expo Go, la app busca el backend en la IP de la compu.
+- **Prueba de punta a punta sin app:** `npm run test:agent` (todo el recorrido en consola).
+- **Tipos:** `npm run typecheck` (raíz) y `npx tsc --noEmit` (mobile).
+
+## Modelo
+Claude Opus 5.5 (`claude-opus-5-5`), con esfuerzo bajo en la charla y los eventos (más rápido) y medio en el diagnóstico y el plan. Tiene activado el reintento automático con otro modelo si el primero declina por error. Se cambia con `BELI_MODEL`.
+
+## Cuando llegue el MCP (viernes 17 h)
+- Las herramientas de "Existe" pasan a llamar al MCP real en vez de `engine.ts`. Los nombres, el agente y la app no cambian.
+- Hoy la cuenta simulada viaja entre la app y el backend en cada pedido (el backend no guarda nada). Con el MCP, el estado vive en belo.
+- Revisar si el MCP trae límites por agente y alertas proactivas: reemplazarían el mandato propio y el panel de demo.
+
+## Riesgos y pendientes
+- **Probar con IA de verdad**: hasta hoy solo se probó en modo guion porque no hay clave cargada.
+- **Abuso de la clave**: el backend acepta pedidos de cualquiera. Para la demo pública, definir `BELI_DEMO_TOKEN` en Vercel y en la app.
+- **Latencia**: con IA, cada respuesta tarda varios segundos. La app muestra "Beli está pensando".
+
+Relacionado: [[Herramientas MCP]], [[Confianza y límites]], [[Arquitectura de la app]], [[Decisiones]].

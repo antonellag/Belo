@@ -13,6 +13,8 @@ Propuesta de *agentic banking* para belo: **Beli, la app que te conoce**. Un asi
 | `presentacion/antes/` | Capturas de la app actual para el antes y el después |
 | `prototipos/` | Prototipos clickeables v1, v2 y v3 |
 | `mobile/` | **App móvil** (Expo + React Native + TypeScript). Ver `Vault-Belo/Producto/Arquitectura de la app.md` |
+| `api/beli/`, `agent/` | **Agente Beli**: funciones de Vercel con Claude, herramientas con los nombres del MCP de belo y motor de reglas. Ver `Vault-Belo/Producto/Agente Beli.md` |
+| `server/` | Servidor local del backend y prueba de punta a punta |
 | `Vault-Belo/` | Documentación del proyecto en Obsidian: investigación, decisiones, diseño y guion |
 
 ## Publicación
@@ -31,3 +33,15 @@ npx expo start --web    # versión web en la compu
 ```
 
 En la demo, el código que llega "por mail" es `123456`. Face ID se simula en la web y en Expo Go.
+
+## Agente Beli (backend)
+
+```bash
+npm install
+cp .env.example .env.local   # poné tu ANTHROPIC_API_KEY (sin clave funciona en modo guion)
+npm run dev:api              # http://localhost:3001
+npm run test:agent           # recorre toda la demo en la consola
+```
+
+La app busca el backend en `localhost:3001` (web) o en la IP de la compu (Expo Go). Para usar otro, definí `EXPO_PUBLIC_BELI_API_URL`. En la app, el panel **Demo para el jurado** del menú simula cobros, bajas de precio y aumentos de servicios.
+

@@ -1,22 +1,25 @@
 ---
 tags: [belo, proyecto, pendientes]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Pendientes
 
 ## Ordenados por prioridad
+0. Clave de la API de Claude en `.env.local` y en Vercel, y probar el agente con IA. Ver [[Agente Beli]].
+0. Viernes 17 h: enchufar el MCP de belo a las herramientas.
+0. Repositorio público (lo pide la consigna): decidir qué se publica.
 1. Devolución sobre el prototipo v3.
 2. Identidad en Figma: tokens (color, tipografía, radios, vidrio) y componentes de la demo.
 3. Beli en Figma: forma final, paleta de colores y 6 emociones animadas. Ver [[Personaje Beli]].
 4. Confirmar el nombre del asistente ("Beli" es provisorio).
-5. Elegir la parte real de la demo: un modelo de IA llamando herramientas con los nombres del MCP sobre datos simulados.
+5. ~~Elegir la parte real de la demo.~~ Hecho: el cobro de USD 1.500 repartido por el agente. Ver [[Agente Beli]].
 6. Verificar las cifras que van a la presentación. Ver [[Fuentes]].
 7. Armar la presentación.
 
 ## Preguntas para el viernes
 - ¿Hay sandbox o credenciales de prueba del MCP? ¿Qué herramientas están activas hoy? ¿Pix ya funciona?
-- ¿Cuáles son los criterios de evaluación? ¿Cuánto pesa el diseño frente a lo técnico?
+- ~~¿Cuáles son los criterios de evaluación?~~ Respondido en la consigna: diseño y presentación pesan 10%. Ver [[Hackatón - consigna y contexto]].
 - ¿Se puede usar la marca y los assets de Belo en un rediseño?
 - ¿Esperan app móvil, web o da igual?
 - ¿Belo está inscripta como proveedor de servicios de activos virtuales (PSAV) y participa del sandbox de tokenización de la CNV?

@@ -1,19 +1,20 @@
 ---
 tags: [belo, proyecto]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Retomar acá
 
-## Dónde quedamos
-- Prototipo **v3** publicado. Ver [[Prototipos]].
-- **Presentación web** armada en `presentacion/index.html`. Ver [[Presentación web]].
-- Nueva mejora: ayuda y notificaciones viven dentro de Beli. Ver [[Decisiones]].
-- Anto está haciendo ajustes visuales en Figma.
+## Dónde quedamos (26/11)
+- Leímos la **consigna oficial** y el proyecto encaja: es el "agente para freelancers" que proponían. Ver [[Hackatón - consigna y contexto]].
+- **Agente Beli hecho**: backend en `/api` con Claude, 18 herramientas con su par en el MCP, motor de reglas y modo guion. Ver [[Agente Beli]].
+- **App conectada**: novedad "¡Conocé a Beli!", mensaje de Beli en la home, charla con preguntas, plan con Face ID, cobro de USD 1.500 con aprobaciones, meta cumplida y meta nueva con precios. Probado de punta a punta en modo guion.
+- Anto está diseñando en Figma las pantallas que faltan (novedad, charla y tarjetas de Beli). Las actuales son provisorias, con la lógica ya conectada.
 
 ## Qué sigue
-0. App móvil: el flujo de inicio de sesión está hecho (ver [[Arquitectura de la app]]). Próximo: la home de Figma.
-1. Recibir el Figma y llevar la identidad final al prototipo y a la presentación.
-3. Reemplazar el logo recortado por el SVG oficial.
-4. Viernes: preguntas de [[Pendientes]].
-5. Definir la parte real de la demo. Ver [[Herramientas MCP]].
+1. **Cargar la clave de la API de Claude** en `.env.local` y en Vercel, y probar el recorrido con IA (`npm run test:agent`).
+2. **Viernes 17 h**: llega el MCP de belo. Enchufar las herramientas que ya existen (ver [[Agente Beli#Cuando llegue el MCP (viernes 17 h)]]).
+3. Pasar a código los diseños de Figma de las pantallas de Beli.
+4. Publicar la versión web de la app en Vercel para el jurado (y sacar la protección de Vercel o usar un link para compartir).
+5. **Repositorio público**: revisar qué se publica (vault, fotos, logo de belo) antes de abrirlo.
+6. Registrar el belotag y publicar avances en Construye en Público (hasta el martes 1/12).
