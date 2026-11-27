@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
 import { Beli } from '@/components/brand/Beli';
-import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, LaptopIcon, SproutIcon, SwapIcon } from '@/components/brand/Icons';
+import { ArrowInIcon, ArrowOutIcon, CardIcon, ChevronRightIcon, SproutIcon, SwapIcon } from '@/components/brand/Icons';
+import { Illustration } from '@/components/brand/Illustration';
 import { AppText } from '@/components/ui/AppText';
 import type { Movement } from '@/data/types';
 import { formatMoney } from '@/lib/format';
@@ -99,18 +100,15 @@ function HighlightArt({ kind }: { kind: HighlightKind }) {
       return <MetalCards />;
     case 'salary':
       return <Ring />;
+    // Lo que es de belo lleva sus ilustraciones; lo que es de Beli, su propio arte.
     case 'laptop':
-      return <LaptopIcon size={40} color={colors.mint} />;
+      return <Illustration name="tarjeta-global" width={108} height={100} />;
     case 'sale':
-      return (
-        <AppText variant="title" tone="mint">
-          -20%
-        </AppText>
-      );
+      return <Illustration name="posnet-tarjeta" width={108} height={100} />;
     case 'pix':
-      return <SwapIcon size={40} color={colors.mint} />;
+      return <Illustration name="qr-pago" width={108} height={100} />;
     case 'invest':
-      return <SproutIcon size={40} color={colors.mint} />;
+      return <Illustration name="celular-dolar" width={108} height={100} />;
   }
 }
 
