@@ -14,17 +14,20 @@ import { storage } from '@/lib/storage';
 export const BELI_STATE_KEY = 'beli.state.v1';
 const KEY = BELI_STATE_KEY;
 
+/** `at`: cuándo se escribió (ISO). Los mensajes guardados antes de que existiera no lo tienen. */
 export type ChatMessage =
-  | { id: string; role: 'user'; text: string }
-  | { id: string; role: 'beli'; reply: BeliReply; trace: TraceStep[]; engine: 'claude' | 'guion'; /** Ya apareció en pantalla. */ seen?: boolean };
+  | { id: string; role: 'user'; text: string; at?: string }
+  | { id: string; role: 'beli'; reply: BeliReply; trace: TraceStep[]; engine: 'claude' | 'guion'; /** Ya apareció en pantalla. */ seen?: boolean; at?: string };
 
 export type BeliState = {
   ready: boolean;
   world: World | null;
   diagnosis: Diagnosis | null;
   messages: ChatMessage[];
-  /** Mensajes de Beli que la persona todavía no vio (contador del globito). Baja a medida que aparecen en la charla. */
+  /** Mensajes de Beli que la persona todavía no vio. Baja a medida que aparecen en la charla. */
   unread: number;
+  /** Notificaciones del sistema sin leer (avisos de la cuenta). */
+  unreadNotices: number;
   /** Último mensaje de Beli, para el globo de la home. */
   latest: (ChatMessage & { role: 'beli' }) | null;
   /** Beli está pensando. */
@@ -34,7 +37,7 @@ export type BeliState = {
   error: string | null;
 };
 
-let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], unread: 0, latest: null, busy: false, engine: null, error: null };
+let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, busy: false, engine: null, error: null };
 const listeners = new Set<() => void>();
 let msgSeq = 0;
 
@@ -43,6 +46,7 @@ const countUnread = (messages: ChatMessage[]) => messages.filter((m) => m.role =
 function set(patch: Partial<BeliState>) {
   state = { ...state, ...patch };
   if (patch.messages) state.unread = countUnread(state.messages);
+  if (patch.world !== undefined) state.unreadNotices = state.world?.notices.filter((n) => !n.read).length ?? 0;
   listeners.forEach((l) => l());
   if (patch.world || patch.messages || patch.diagnosis) {
     const { world, diagnosis, messages } = state;
@@ -98,13 +102,13 @@ export function ensureWorld(): Promise<World> {
 }
 
 function pushBeli(result: AgentResult<unknown>, opts: { silent?: boolean } = {}) {
-  const msg: ChatMessage & { role: 'beli' } = { id: `m${++msgSeq}`, role: 'beli', reply: result.reply, trace: result.trace, engine: result.engine, seen: !!opts.silent };
+  const msg: ChatMessage & { role: 'beli' } = { id: `m${++msgSeq}`, role: 'beli', reply: result.reply, trace: result.trace, engine: result.engine, seen: !!opts.silent, at: new Date().toISOString() };
   set({ world: result.world, messages: [...state.messages, msg], latest: msg, engine: result.engine });
   return msg;
 }
 
 function pushUser(text: string) {
-  set({ messages: [...state.messages, { id: `m${++msgSeq}`, role: 'user', text }] });
+  set({ messages: [...state.messages, { id: `m${++msgSeq}`, role: 'user', text, at: new Date().toISOString() }] });
 }
 
 /** Corre una acción con el indicador de "Beli piensa" y un error legible. */
@@ -186,6 +190,15 @@ export const beli = {
     set({ messages: state.messages.map((m) => (m.role === 'beli' && set_.has(m.id) && m.seen === false ? { ...m, seen: true } : m)) });
   },
 
+  /** Marca notificaciones del sistema como leídas (todas si no se pasan ids). Se guarda en la cuenta. */
+  markNoticesRead(ids?: string[]) {
+    const w = state.world;
+    if (!w) return;
+    const target = ids ? new Set(ids) : null;
+    if (!w.notices.some((n) => !n.read && (!target || target.has(n.id)))) return;
+    set({ world: { ...w, notices: w.notices.map((n) => (!n.read && (!target || target.has(n.id)) ? { ...n, read: true } : n)) } });
+  },
+
   /** Mensajes de Beli sin ver, en orden. */
   unseenIds: () => state.messages.filter((m) => m.role === 'beli' && m.seen === false).map((m) => m.id),
 
@@ -195,7 +208,7 @@ export const beli = {
   async reset() {
     await storage.remove(KEY);
     msgSeq = 0;
-    set({ world: null, diagnosis: null, messages: [], unread: 0, latest: null, error: null });
+    set({ world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, error: null });
     await ensureWorld();
   },
 };
