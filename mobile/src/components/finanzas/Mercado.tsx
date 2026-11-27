@@ -329,9 +329,12 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
       <View style={styles.grid}>
         {CATEGORIES.map((c) => (
           <Pressable key={c.kind} onPress={() => goCategory(c.kind)} accessibilityRole="button" accessibilityLabel={`Ver ${c.label}`} style={styles.category}>
-            <LinearGradient colors={BELO_STAGE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <BlobPattern color="rgba(43,245,180,0.06)" />
-            <View>{c.illustration ? <Illustration name={c.illustration} width={104} height={88} /> : <CategoryArt kind={c.kind} size={88} />}</View>
+            {/* El fondo se recorta a la tarjeta; la ilustración no: asoma por arriba. */}
+            <View style={styles.categoryBg}>
+              <LinearGradient colors={BELO_STAGE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <BlobPattern color="rgba(43,245,180,0.06)" />
+            </View>
+            <View style={styles.categoryArt}>{c.illustration ? <Illustration name={c.illustration} width={168} height={150} /> : <CategoryArt kind={c.kind} size={130} />}</View>
             <AppText variant="bodyStrong">{c.label}</AppText>
           </Pressable>
         ))}
@@ -433,8 +436,11 @@ const styles = StyleSheet.create({
   crowdBar: { flexDirection: 'row', height: 6, gap: 2, marginTop: spacing.xxs, borderRadius: radius.pill, overflow: 'hidden' },
   crowdBuy: { backgroundColor: colors.mint },
   crowdSell: { backgroundColor: colors.surfacePressed },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  category: { flexBasis: '47%', flexGrow: 1, alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,245,180,0.35)' },
+  // Más aire entre filas: las ilustraciones asoman por arriba de cada tarjeta.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.xl, paddingTop: spacing.lg },
+  category: { flexBasis: '47%', flexGrow: 1, height: 176, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: spacing.md },
+  categoryBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,245,180,0.35)' },
+  categoryArt: { position: 'absolute', top: -36, left: 0, right: 0, height: 160, alignItems: 'center', justifyContent: 'center' },
   list: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
   rowFlat: { paddingHorizontal: 0, backgroundColor: colors.transparent },
