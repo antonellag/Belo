@@ -50,6 +50,10 @@ export default function BeliScreen() {
   // Dónde empieza lo nuevo, tomado al entrar: la línea "Nuevo" no se mueve mientras se lee.
   const [newFrom] = useState(() => beli.unseenIds()[0] ?? null);
   const firstScroll = useRef(!!newFrom);
+  const tabsH = useRef(0);
+  const titleH = useRef(0);
+  const [collapsed, setCollapsed] = useState(false);
+  const collapsedRef = useRef(false);
   const toast = useToast(sizes.field + spacing.xl);
   const scroll = useRef<ScrollViewInstance>(null);
   const [text, setText] = useState('');
@@ -125,6 +129,12 @@ export default function BeliScreen() {
     }
   };
 
+  // Al cambiar de pestaña, se vuelve a ver el título; la charla después baja al último mensaje.
+  const switchTab = (t: Tab) => {
+    setTab(t);
+    if (t === 'avisos') scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+
   // Una consulta de soporte va siempre a Beli, aunque haya preguntas del diagnóstico pendientes.
   const ask = async (q: string) => {
     if (busy) return;
@@ -163,57 +173,135 @@ export default function BeliScreen() {
     }
   };
 
+  const tabsBar = (
+    <View key="tabs" style={styles.tabsWrap} onLayout={(e) => (tabsH.current = e.nativeEvent.layout.height)}>
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {(['chat', 'avisos'] as Tab[]).map((t) => {
+          const count = t === 'chat' ? unread : unreadNotices;
+          return (
+            <Pressable key={t} onPress={() => switchTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} accessibilityLabel={`${t === 'chat' ? 'Beli' : 'Notificaciones'}${count ? `, ${count} sin leer` : ''}`} style={[styles.tab, tab === t && styles.tabOn]}>
+              <AppText variant="bodyStrong" tone={tab === t ? 'default' : 'muted'}>
+                {t === 'chat' ? 'Beli' : 'Notificaciones'}
+              </AppText>
+              {count ? (
+                <View style={styles.badge}>
+                  <AppText variant="caption" tone="inverse" style={styles.badgeText}>
+                    {count}
+                  </AppText>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  // El título grande y la bajada se van con el scroll; las pestañas quedan fijas debajo de la barra.
+  const titleBlock = (
+    <View key="title" style={styles.titleBlock} onLayout={(e) => (titleH.current = e.nativeEvent.layout.height)}>
+      <View style={styles.titleRow}>
+        <Beli size={48} mood={beliFace(lastBeli?.reply.mood)} color={color} />
+        <AppText variant="display">Beli</AppText>
+      </View>
+      <AppText variant="caption" tone="dim">
+        {busy ? 'Pensando…' : engine === 'claude' ? 'Agente con IA · el agente propone, vos decidís' : 'Modo demo · el agente propone, vos decidís'}
+      </AppText>
+    </View>
+  );
+
+  const chatItems = [
+    messages.length === 0 ? (
+      <View key="empty" style={styles.empty}>
+        <Beli size={96} mood="happy" color={color} float alive />
+        <AppText variant="title" align="center">
+          Hola, {session?.name}
+        </AppText>
+        <AppText tone="muted" align="center">
+          Conozco tu plata y, con tu permiso, la ordeno por vos. Preguntame lo que quieras.
+        </AppText>
+      </View>
+    ) : null,
+    ...messages.map((m, i) => {
+      const day = dayKey(m.at);
+      const newDay = i === 0 || dayKey(messages[i - 1].at) !== day;
+      return (
+        <View
+          key={m.id}
+          style={styles.msgGroup}
+          onLayout={(e) => {
+            const { y, height } = e.nativeEvent.layout;
+            // Posición dentro de toda la charla: sirve para marcar el mensaje como visto al aparecer.
+            if (m.role === 'beli') layouts.current[m.id] = { y, h: height };
+            // Primera vez: arrancar la charla en la línea "Nuevo", justo debajo de las pestañas fijas.
+            if (m.id === newFrom && firstScroll.current) {
+              firstScroll.current = false;
+              setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, y - tabsH.current - spacing.sm), animated: false }), 60);
+            }
+          }}>
+          {newDay ? <Divider label={dayLabel(day)} /> : null}
+          {m.id === newFrom ? <Divider label="Nuevo" accent /> : null}
+          {m.role === 'user' ? (
+            <View style={[styles.bubble, styles.user]}>
+              <AppText>{m.text}</AppText>
+            </View>
+          ) : (
+            <BeliMessage reply={m.reply} trace={m.trace} unseen={m.seen === false} isLast={m.id === lastBeli?.id && !current} world={world} onToast={toast.show} onQuick={onQuick} onOption={onOption} />
+          )}
+        </View>
+      );
+    }),
+    current && !busy ? (
+      <View key="question" style={styles.question}>
+        <AppText variant="caption" tone="dim">
+          Pregunta {answers.length + 1} de {questions.length}
+        </AppText>
+        <AppText variant="bodyStrong">{current.text}</AppText>
+        <Chips options={current.options} onPick={(o) => answer(o)} />
+      </View>
+    ) : null,
+    goalForm ? (
+      <View key="goal" style={styles.question}>
+        <AppText variant="bodyStrong">Tu próxima meta</AppText>
+        <TextInput value={goalForm.name} onChangeText={(name) => setGoalForm({ ...goalForm, name })} placeholder="Qué querés lograr" placeholderTextColor={colors.textDim} style={styles.input} accessibilityLabel="Nombre de la meta" />
+        <TextInput value={goalForm.amount} onChangeText={(amount) => setGoalForm({ ...goalForm, amount })} placeholder="Cuánto, en dólares" keyboardType="number-pad" placeholderTextColor={colors.textDim} style={styles.input} accessibilityLabel="Monto en dólares" />
+        <Button label="Guardar meta" onPress={saveGoal} />
+      </View>
+    ) : null,
+    busy ? (
+      <View key="thinking" style={styles.thinking} accessibilityLabel="Beli está pensando">
+        <ActivityIndicator color={colors.mint} />
+        <AppText variant="caption" tone="muted">
+          Beli está pensando…
+        </AppText>
+      </View>
+    ) : null,
+    messages.length === 0 && !busy ? <Chips key="suggestions" options={SUGGESTIONS} onPick={send} /> : null,
+  ];
+
+  const avisosItems = [world ? <Notifications key="notifications" world={world} onToast={toast.show} /> : null];
+
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View style={styles.header}>
+          {/* Barra fija: volver y ayuda a la misma altura. Al subir el título, aparece "Beli" chico al medio. */}
+          <View style={styles.topBar}>
             <BackButton fallback="/inicio" />
-            <Beli size={40} mood={beliFace(lastBeli?.reply.mood)} color={color} />
-            <View style={styles.flex}>
-              <View style={styles.titleRow}>
-                <AppText variant="title">Beli</AppText>
-                <Pressable onPress={() => setHelp(true)} accessibilityRole="button" accessibilityLabel="¿Cómo funciona Beli? Agente, notificaciones y soporte" hitSlop={8} style={styles.helpBtn}>
-                  <AppText variant="bodyStrong">?</AppText>
-                </Pressable>
-              </View>
-              <AppText variant="caption" tone="dim">
-                {busy ? 'Pensando…' : engine === 'claude' ? 'Agente con IA · el agente propone, vos decidís' : 'Modo demo · el agente propone, vos decidís'}
-              </AppText>
+            <View style={[styles.compact, !collapsed && styles.hidden]} accessibilityElementsHidden={!collapsed}>
+              <Beli size={24} mood={beliFace(lastBeli?.reply.mood)} color={color} />
+              <AppText variant="bodyStrong">Beli</AppText>
             </View>
+            <Pressable onPress={() => setHelp(true)} accessibilityRole="button" accessibilityLabel="¿Cómo funciona Beli? Agente, notificaciones y soporte" hitSlop={8} style={styles.helpBtn}>
+              <AppText variant="bodyStrong">?</AppText>
+            </Pressable>
           </View>
-
-          <View style={styles.tabs} accessibilityRole="tablist">
-            {(['chat', 'avisos'] as Tab[]).map((t) => {
-              const count = t === 'chat' ? unread : unreadNotices;
-              return (
-                <Pressable key={t} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} accessibilityLabel={`${t === 'chat' ? 'Beli' : 'Notificaciones'}${count ? `, ${count} sin leer` : ''}`} style={[styles.tab, tab === t && styles.tabOn]}>
-                  <AppText variant="bodyStrong" tone={tab === t ? 'default' : 'muted'}>
-                    {t === 'chat' ? 'Beli' : 'Notificaciones'}
-                  </AppText>
-                  {count ? (
-                    <View style={styles.badge}>
-                      <AppText variant="caption" tone="inverse" style={styles.badgeText}>
-                        {count}
-                      </AppText>
-                    </View>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {tab === 'avisos' ? (
-            <ScrollView style={styles.flex} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-              {world ? <Notifications world={world} onToast={toast.show} /> : null}
-            </ScrollView>
-          ) : (
-          <>
 
           <ScrollView
             ref={scroll}
             style={styles.flex}
             contentContainerStyle={styles.list}
+            stickyHeaderIndices={[1]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={32}
@@ -221,115 +309,44 @@ export default function BeliScreen() {
               view.current.h = e.nativeEvent.layout.height;
             }}
             onScroll={(e) => {
-              view.current.y = e.nativeEvent.contentOffset.y;
+              const y = e.nativeEvent.contentOffset.y;
+              view.current.y = y;
+              const next = y > titleH.current - spacing.sm;
+              if (next !== collapsedRef.current) {
+                collapsedRef.current = next;
+                setCollapsed(next);
+              }
             }}>
-            {messages.length === 0 ? (
-              <View style={styles.empty}>
-                <Beli size={96} mood="happy" color={color} float alive />
-                <AppText variant="title" align="center">
-                  Hola, {session?.name}
-                </AppText>
-                <AppText tone="muted" align="center">
-                  Conozco tu plata y, con tu permiso, la ordeno por vos. Preguntame lo que quieras.
-                </AppText>
-              </View>
-            ) : null}
-
-            {messages.map((m, i) => {
-              const day = dayKey(m.at);
-              const newDay = i === 0 || dayKey(messages[i - 1].at) !== day;
-              return (
-                <View
-                  key={m.id}
-                  style={styles.msgGroup}
-                  onLayout={(e) => {
-                    // Posición dentro de toda la charla: sirve para marcar el mensaje como visto al aparecer.
-                    if (m.role === 'beli') layouts.current[m.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
-                  }}>
-                  {newDay ? <Divider label={dayLabel(day)} /> : null}
-                  {m.id === newFrom ? (
-                    <View
-                      onLayout={(e) => {
-                        // Primera vez: arrancar la charla acá, en lo que todavía no leíste.
-                        if (!firstScroll.current) return;
-                        firstScroll.current = false;
-                        const y = e.nativeEvent.layout.y;
-                        setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, y - spacing.sm), animated: false }), 60);
-                      }}>
-                      <Divider label="Nuevo" accent />
-                    </View>
-                  ) : null}
-                  {m.role === 'user' ? (
-                    <View style={[styles.bubble, styles.user]}>
-                      <AppText>{m.text}</AppText>
-                    </View>
-                  ) : (
-                    <View>
-                      <BeliMessage reply={m.reply} trace={m.trace} unseen={m.seen === false} isLast={m.id === lastBeli?.id && !current} world={world} onToast={toast.show} onQuick={onQuick} onOption={onOption} />
-                    </View>
-                  )}
-                </View>
-              );
-            })}
-
-            {current && !busy ? (
-              <View style={styles.question}>
-                <AppText variant="caption" tone="dim">
-                  Pregunta {answers.length + 1} de {questions.length}
-                </AppText>
-                <AppText variant="bodyStrong">{current.text}</AppText>
-                <Chips options={current.options} onPick={(o) => answer(o)} />
-              </View>
-            ) : null}
-
-            {goalForm ? (
-              <View style={styles.question}>
-                <AppText variant="bodyStrong">Tu próxima meta</AppText>
-                <TextInput value={goalForm.name} onChangeText={(name) => setGoalForm({ ...goalForm, name })} placeholder="Qué querés lograr" placeholderTextColor={colors.textDim} style={styles.input} accessibilityLabel="Nombre de la meta" />
-                <TextInput value={goalForm.amount} onChangeText={(amount) => setGoalForm({ ...goalForm, amount })} placeholder="Cuánto, en dólares" keyboardType="number-pad" placeholderTextColor={colors.textDim} style={styles.input} accessibilityLabel="Monto en dólares" />
-                <Button label="Guardar meta" onPress={saveGoal} />
-              </View>
-            ) : null}
-
-            {busy ? (
-              <View style={styles.thinking} accessibilityLabel="Beli está pensando">
-                <ActivityIndicator color={colors.mint} />
-                <AppText variant="caption" tone="muted">
-                  Beli está pensando…
-                </AppText>
-              </View>
-            ) : null}
-
-            {messages.length === 0 && !busy ? <Chips options={SUGGESTIONS} onPick={send} /> : null}
+            {[titleBlock, tabsBar, ...(tab === 'avisos' ? avisosItems : chatItems)]}
           </ScrollView>
 
-          <View style={styles.composer}>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              onSubmitEditing={() => send(text)}
-              placeholder={current ? 'O escribí tu respuesta' : 'Escribile a Beli'}
-              placeholderTextColor={colors.textDim}
-              style={[styles.input, styles.flex]}
-              returnKeyType="send"
-              editable={!busy}
-              accessibilityLabel="Mensaje para Beli"
-            />
-            <Pressable onPress={() => send(text)} disabled={busy || !text.trim()} accessibilityRole="button" accessibilityLabel="Enviar" style={[styles.send, (busy || !text.trim()) && styles.dim]}>
-              <AppText variant="bodyStrong" tone="inverse">
-                ↑
-              </AppText>
-            </Pressable>
-          </View>
-          </>
-          )}
+          {tab === 'chat' ? (
+            <View style={styles.composer}>
+              <TextInput
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={() => send(text)}
+                placeholder={current ? 'O escribí tu respuesta' : 'Escribile a Beli'}
+                placeholderTextColor={colors.textDim}
+                style={[styles.input, styles.flex]}
+                returnKeyType="send"
+                editable={!busy}
+                accessibilityLabel="Mensaje para Beli"
+              />
+              <Pressable onPress={() => send(text)} disabled={busy || !text.trim()} accessibilityRole="button" accessibilityLabel="Enviar" style={[styles.send, (busy || !text.trim()) && styles.dim]}>
+                <AppText variant="bodyStrong" tone="inverse">
+                  ↑
+                </AppText>
+              </Pressable>
+            </View>
+          ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
       <BeliHelpSheet
         open={help}
         onClose={() => setHelp(false)}
         onAsk={(q) => {
-          setTab('chat');
+          switchTab('chat');
           void ask(q);
         }}
       />
@@ -427,9 +444,14 @@ function Chips({ options, onPick }: { options: string[]; onPick: (o: string) => 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  helpBtn: { width: 26, height: 26, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.borderStrong },
-  tabs: { flexDirection: 'row', marginHorizontal: spacing.lg, marginBottom: spacing.sm, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, backgroundColor: colors.bg, zIndex: 2 },
+  compact: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  hidden: { opacity: 0 },
+  titleBlock: { gap: spacing.xxs, paddingTop: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  tabsWrap: { backgroundColor: colors.bg, paddingVertical: spacing.xs },
+  helpBtn: { width: sizes.iconButton, height: sizes.iconButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  tabs: { flexDirection: 'row', padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.xs, borderRadius: radius.pill },
   tabOn: { backgroundColor: colors.surfacePressed },
   badge: { minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
@@ -438,7 +460,6 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
   dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
   dividerAccent: { backgroundColor: colors.mint },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.md },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   beliMsg: { gap: spacing.xs },
