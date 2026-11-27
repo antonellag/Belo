@@ -15,8 +15,11 @@ import type { AccountSummary, BeliDiagnosis, BeliNotice, Movement, MovementKind 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function kindOf(m: WorldMovement): MovementKind {
+  if (m.category === 'cambio') return 'exchange';
   if (m.amount.amount > 0) return 'income';
   if (m.category === 'suscripciones') return 'subscription';
+  if (m.category === 'compras' || m.category === 'servicios') return 'purchase';
+  if (m.category === 'ahorro') return 'saving';
   if (m.category === 'alquiler' || m.category === 'otros') return 'transfer';
   return 'withdrawal';
 }
@@ -46,7 +49,8 @@ export function summaryOf(w: World): AccountSummary {
 
 export async function getMovements(): Promise<Movement[]> {
   const w = await ensureWorld();
-  return w.movements.slice(0, 12).map((m) => ({
+  // Lo que Beli separa en tus apartados no es un movimiento de plata hacia afuera: se ve en la charla de Beli.
+  return w.movements.filter((m) => m.category !== 'ahorro').slice(0, 12).map((m) => ({
     id: m.id,
     kind: kindOf(m),
     title: m.title,

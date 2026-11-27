@@ -10,14 +10,14 @@ import { colors, motion, radius, sizes, spacing } from '@/theme/tokens';
 
 export type NavTab = 'inicio' | 'dinero' | 'tarjeta' | 'menu';
 
-type Item = { key: NavTab; label: string; icon: (color: string) => ReactNode; href: '/inicio' | '/menu' | null };
+type Item = { key: NavTab; label: string; icon: (color: string) => ReactNode; href: '/inicio' | '/menu' | '/finanzas' | '/tarjetas' | null };
 
 const LEFT: Item[] = [
   { key: 'inicio', label: 'Inicio', icon: (c) => <HomeIcon color={c} />, href: '/inicio' },
-  { key: 'dinero', label: 'Mi dinero', icon: (c) => <DollarIcon color={c} />, href: null },
+  { key: 'dinero', label: 'Finanzas', icon: (c) => <DollarIcon color={c} />, href: '/finanzas' },
 ];
 const RIGHT: Item[] = [
-  { key: 'tarjeta', label: 'Tarjeta', icon: (c) => <CardIcon color={c} />, href: null },
+  { key: 'tarjeta', label: 'Tarjetas', icon: (c) => <CardIcon color={c} />, href: '/tarjetas' },
   { key: 'menu', label: 'Menú', icon: (c) => <MenuIcon color={c} />, href: '/menu' },
 ];
 
