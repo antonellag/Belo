@@ -67,13 +67,18 @@ belo tiene un estilo propio de ilustración. Lo usamos en lo más visual: noveda
 **Las que tenemos** (`mobile/assets/ilustraciones/`, componente `Illustration`)
 | Archivo | Qué muestra | Dónde va |
 |---|---|---|
-| `tienda-cripto` | Local "Virtual" con monedas cripto | Categoría Cripto en Mercado |
+| `cupula-cripto` | Cúpula con monedas cripto (trae su círculo de fondo) | Categoría Cripto en Mercado |
 | `celular-dolar` | Celular con un $ holográfico | Categoría Dólar digital, novedad "Tus pesos rinden" |
+| `alcancia-holograma` | Alcancía holográfica saliendo del celular | Encabezado de la Alcancía, novedad "Tu sueldo propio" |
+| `banco-plataformas` | Banco con Deel, Payoneer, PayPal, Airbnb, Upwork | Novedad "Cobrá de afuera" (lleva a Ingresar → Plataformas) |
 | `tarjeta-global` | Tarjeta con el mundo saliendo del celular | Novedad "Comprá afuera" |
 | `posnet-tarjeta` | Posnet con la tarjeta belo y un ✓ | Novedad "Black Friday" |
 | `qr-pago` | QR holográfico y celular con ✓ | Novedad "Pagá con Pix" |
-| `tarjeta-belo` | Tarjeta belo con la sonrisa | Libre (tarjetas, Belo Lux) |
-| `belotag` | Chapitas con $BELOTAG | Libre (Enviar, Belotag) |
+| `valijas` | Dos valijas (banner con fondo pintado) | Objetivos de viaje en la Alcancía |
+| `tienda-cripto`, `monedas-cripto`, `tarjeta-belo`, `belotag`, `libros` | Local "Virtual", monedas, tarjeta belo, chapitas $BELOTAG, libros con celular | Libres para Ingresar, Tarjetas, Enviar y guías |
 
-Lo que es de **Beli** (Beli Card, sueldo propio) mantiene el arte propio de Beli; lo que es de **belo** usa sus ilustraciones. Para lo que no tiene PNG (Acciones, Oro) se dibuja en SVG con el mismo escenario.
+Acciones y Oro se dibujaron en SVG con las mismas reglas (caras violeta o doradas, canto negro, contorno menta). Las ilustraciones en render 3D realista (tarjeta con monedas, tarjeta con cashback) son de otro estilo: no mezclarlas con las isométricas en una misma sección.
+
+La novedad de la **Beli Card** muestra la misma tarjeta que la sección Tarjetas.
+
 
