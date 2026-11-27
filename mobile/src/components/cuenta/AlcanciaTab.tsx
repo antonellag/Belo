@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CardIcon, ChevronRightIcon, LaptopIcon, PlusIcon, ShieldIcon, SproutIcon, SunIcon } from '@/components/brand/Icons';
+import { Illustration } from '@/components/brand/Illustration';
 import { AssetLogo, BlobPattern } from '@/components/finanzas/Art';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -55,16 +56,18 @@ export function AlcanciaTab({ world: w }: { world: World }) {
 
   return (
     <View style={styles.stack}>
+      {/* Escenario de belo con la alcancía holográfica, que asoma por arriba. */}
       <View style={styles.hero}>
-        <LinearGradient colors={['#2BF5B4', '#13B98A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <BlobPattern color="rgba(255,255,255,0.16)" />
-        <AppText variant="caption" tone="inverse">
+        <View style={styles.heroBg}>
+          <LinearGradient colors={['#0A0628', '#4B1FD8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <BlobPattern color="rgba(43,245,180,0.06)" />
+        </View>
+        <Illustration name="alcancia-holograma" width={210} height={210} style={styles.heroArt} />
+        <AppText variant="caption" tone="muted">
           Tenés guardado
         </AppText>
-        <AppText variant="display" tone="inverse">
-          {usd(total, 2)}
-        </AppText>
-        <AppText variant="caption" tone="inverse">
+        <AppText variant="display">{usd(total, 2)}</AppText>
+        <AppText variant="caption" tone="mint" style={styles.heroLine}>
           Rinde ≈ {usd(yieldMonth, 2)} por mes · este mes Beli separó {usd(thisMonth)}
         </AppText>
         <View style={styles.split} accessibilityLabel={`Objetivos ${usd(goals.reduce((s, p) => s + p.balanceUsd, 0))}, reservas ${usd(reserves.reduce((s, p) => s + p.balanceUsd, 0))}, inversiones ${usd(invested)}`}>
@@ -113,6 +116,11 @@ export function AlcanciaTab({ world: w }: { world: World }) {
           const pct = target ? Math.min(100, (p.balanceUsd / target) * 100) : 0;
           return (
             <View key={p.id} style={styles.goal}>
+              {p.category === 'trip' ? (
+                <View style={styles.goalBanner}>
+                  <Illustration name="valijas" width="100%" height="100%" fit="cover" />
+                </View>
+              ) : null}
               <View style={styles.row}>
                 <View style={[styles.icon, styles.iconGoal]}>{goalIcon(p)}</View>
                 <View style={styles.flex}>
@@ -211,7 +219,7 @@ function Part({ label, value }: { label: string; value: number }) {
       <AppText variant="caption" style={styles.partLabel}>
         {label}
       </AppText>
-      <AppText variant="bodyStrong" tone="inverse" numberOfLines={1} adjustsFontSizeToFit>
+      <AppText variant="bodyStrong" style={styles.partValue}>
         {usd(value)}
       </AppText>
     </View>
@@ -260,15 +268,20 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   stack: { gap: spacing.md },
   section: { marginTop: spacing.sm },
-  hero: { gap: spacing.xxs, padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden' },
+  hero: { gap: spacing.xxs, padding: spacing.lg, marginTop: spacing.xxl },
+  heroBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,245,180,0.35)' },
+  heroArt: { position: 'absolute', right: -34, top: -52 },
+  heroLine: { maxWidth: '62%' },
+  goalBanner: { height: 110, marginHorizontal: -spacing.md, marginTop: -spacing.md, marginBottom: spacing.xs, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, overflow: 'hidden' },
   split: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
-  part: { flex: 1, gap: 2, padding: spacing.sm, borderRadius: radius.md, backgroundColor: 'rgba(3,20,14,0.12)' },
-  partLabel: { color: 'rgba(3,20,14,0.7)' },
+  part: { flex: 1, gap: 2, padding: spacing.sm, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.08)' },
+  partLabel: { color: colors.textMuted },
+  partValue: { fontSize: 14, lineHeight: 18 },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   salary: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  goal: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface },
+  goal: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   icon: { width: sizes.movementIcon, height: sizes.movementIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRaised },
   iconGoal: { backgroundColor: 'rgba(123,77,255,0.22)' },
