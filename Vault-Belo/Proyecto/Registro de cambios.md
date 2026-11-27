@@ -67,3 +67,7 @@ actualizado: 2026-11-26
 - **Menú → Servicios**: un mercado de funcionalidades con buscador y categorías (pagos y trámites, viajes y movilidad, gift cards y entretenimiento, tu plata), en grilla de íconos. Funcionan **Pagar servicios** (lista de servicios del mes, se paga con Face ID y queda en movimientos) y **ARCA** (cuota del monotributo y avance contra el tope de la categoría; valores de ejemplo). Pix, Belo Air, Enviar y Beli Card llevan a sus pantallas; el resto queda listo para conectar (`mobile/src/data/services.ts`).
 - **Menú → pestañas Acciones | Beneficios.** Acciones es la grilla de servicios (sin el grupo «Tu plata», que ya está en la home). **Beneficios**: filtros por categoría, método de pago (Tarjeta Local, Global LUX, QR, Beli Card) y marca, cada uno en una hoja desde abajo, y la lista de 12 beneficios de ejemplo (YPF, Hard Rock Café, PedidosYa, hospedajes, Cabify, Coto, Starbucks, Cinemark, Steam, Farmacity, Aerolíneas, Spotify) con su detalle: cuándo vale, con qué se paga, tope y condiciones. Datos en `mobile/src/data/benefits.ts`.
 - «Menú» pasa a llamarse **Descubrir** (título y barra de abajo): engloba Acciones y Beneficios.
+
+## 2026-11-28
+- Historial de `main` rehecho en 59 commits atómicos por sección y funcionalidad (Conventional Commits en español); cada uno compila y el código final es idéntico. Respaldo en la etiqueta `respaldo/historial-original`.
+- Reglas de trabajo: `CONTRIBUTING.md`, plantilla de PR y chequeos automáticos en GitHub Actions (tipos, lint, prueba del agente y formato del título). Ver [[Forma de trabajo]].
