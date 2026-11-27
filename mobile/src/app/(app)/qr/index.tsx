@@ -1,26 +1,25 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { cancelAnimation, Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
-import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
-import { useToast } from '@/components/ui/Toast';
 import { ARS_PER_USDT, PAY_METHODS, QR_COUNTRIES, type QrCountry } from '@/data/qr';
-import { authenticate } from '@/lib/biometrics';
 import { formatNumber } from '@/lib/format';
-import { beli, ensureWorld, useBeli } from '@/state/beli';
-import { colors, motion, radius, sizes, spacing } from '@/theme/tokens';
+import { ensureWorld, useBeli } from '@/state/beli';
+import { colors, radius, sizes, spacing } from '@/theme/tokens';
 
 type Tab = 'scan' | 'show';
 
 /** Cuándo "lee" el visor el QR del comercio en la demo. */
 const DETECT_AFTER = 4500;
+/** Cuánto se ve "QR leído" antes de pasar a la pantalla de pago. */
+const READ_PAUSE = 700;
 /** Cada cuánto se renueva el QR para mostrar (seguridad). */
 const QR_TTL = 30;
 
@@ -62,49 +61,38 @@ export default function Qr() {
 
 function Scan() {
   const router = useRouter();
-  const toast = useToast(sizes.button * 2);
-  const { world } = useBeli();
   const [country, setCountry] = useState<QrCountry>(QR_COUNTRIES[0]);
   const [picker, setPicker] = useState(false);
   const [detected, setDetected] = useState(false);
-  const [paying, setPaying] = useState(false);
-  const [done, setDone] = useState(false);
+  const [focused, setFocused] = useState(true);
 
-  // Cada vez que cambia el país, el visor vuelve a buscar.
+  // Al volver a esta pantalla (por ejemplo, desde el pago) el visor vuelve a buscar.
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      setDetected(false);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  // El visor "lee" el QR del comercio y, un instante después, abre la pantalla para poner el monto.
   useEffect(() => {
-    const t = setTimeout(() => setDetected(true), DETECT_AFTER);
+    if (!focused) return;
+    if (!detected) {
+      const t = setTimeout(() => setDetected(true), DETECT_AFTER);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => router.push({ pathname: '/qr/pagar', params: { pais: country.id } }), READ_PAUSE);
     return () => clearTimeout(t);
-  }, [country]);
+  }, [country, detected, focused, router]);
 
   const choose = (c: QrCountry) => {
     setCountry(c);
     setDetected(false);
-    setDone(false);
     setPicker(false);
   };
 
   const isAr = country.id === 'ar';
-  const amount = country.demo.amount;
-  const usdt = amount / country.perUsdt;
-  const have = isAr ? (world?.balances.ARS ?? 0) : (world?.balances.USD ?? 0);
-  const enough = have >= (isAr ? amount : usdt);
-
-  const pay = async () => {
-    const auth = await authenticate(`Pagar ${local(country, amount)} en ${country.demo.merchant}`);
-    if (!auth.ok) {
-      if (auth.reason !== 'cancelled') toast.show('No pude confirmar con Face ID.');
-      return;
-    }
-    setPaying(true);
-    try {
-      await beli.send({ currency: isAr ? 'ARS' : 'USD', amount: isAr ? amount : Math.round(usdt * 100) / 100, to: country.demo.merchant, via: `QR ${country.network}`, destination: country.name });
-      setDone(true);
-    } catch {
-      toast.show('No pude hacer el pago. Probá de nuevo.');
-    } finally {
-      setPaying(false);
-    }
-  };
 
   return (
     <View style={styles.flex}>
@@ -124,47 +112,6 @@ function Scan() {
           {isAr ? `${country.network}: pagás en pesos` : `${country.network}: pagás en ${country.currency} con tus dólares, a ${local(country, country.perUsdt)} por USDT`}
         </AppText>
       </View>
-
-      {detected ? (
-        <Animated.View entering={FadeIn.duration(motion.base)} style={styles.payCard}>
-          {done ? (
-            <>
-              <AppText variant="title" align="center">
-                ¡Pagaste {local(country, amount)}!
-              </AppText>
-              <AppText tone="muted" align="center">
-                {country.demo.merchant} · quedó en tus movimientos
-              </AppText>
-              <Button variant="violet" label="Listo" onPress={() => router.dismissTo('/inicio')} />
-            </>
-          ) : (
-            <>
-              <AppText variant="caption" tone="muted">
-                {country.demo.merchant}
-              </AppText>
-              <AppText variant="display">{local(country, amount)}</AppText>
-              {!isAr ? (
-                <AppText variant="caption" tone="muted">
-                  Sale de tu cuenta ₮ {formatNumber(usdt, 2)} · ≈ $ {formatNumber(usdt * ARS_PER_USDT, 0)}
-                </AppText>
-              ) : null}
-              {!enough ? (
-                <AppText variant="caption" tone="danger">
-                  No te alcanza el saldo.
-                </AppText>
-              ) : null}
-              <View style={styles.payActions}>
-                <View style={styles.flex}>
-                  <Button variant="secondary" label="Cancelar" onPress={() => setDetected(false)} />
-                </View>
-                <View style={styles.flex}>
-                  <Button variant="violet" label="Pagar" onPress={pay} loading={paying} disabled={!enough} accessibilityHint="Se confirma con Face ID" />
-                </View>
-              </View>
-            </>
-          )}
-        </Animated.View>
-      ) : null}
 
       <Sheet open={picker} onClose={() => setPicker(false)}>
         <View style={styles.sheetHead}>
@@ -200,7 +147,6 @@ function Scan() {
           Cotizaciones estimadas: se confirman al pagar.
         </AppText>
       </Sheet>
-      {toast.node}
     </View>
   );
 }
@@ -341,8 +287,6 @@ const styles = StyleSheet.create({
   bl: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: radius.lg },
   br: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: radius.lg },
   scanLine: { position: 'absolute', left: '8%', right: '8%', top: 0, height: 3, borderRadius: 2, backgroundColor: colors.mint, opacity: 0.9 },
-  payCard: { position: 'absolute', left: spacing.md, right: spacing.md, bottom: spacing.md, gap: spacing.xs, padding: spacing.lg, borderRadius: radius.lg + 4, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  payActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   sheetHead: { gap: spacing.xs },
   list: { gap: spacing.xs },
   option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.transparent },
