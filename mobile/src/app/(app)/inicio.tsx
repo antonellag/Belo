@@ -129,15 +129,40 @@ export default function Inicio() {
               </Pressable>
             </View>
 
-            {/* Saldo */}
+            {/* Saldo: arriba, entrar a la cuenta (chevron); junto al monto, en qué moneda se muestra */}
             <View style={styles.balance}>
+              {/* Botones hermanos (no anidados): en la web un botón no puede ir dentro de otro. */}
               <View style={styles.rowBetween}>
                 <View style={styles.rowCenter}>
-                  <AppText>Cuenta disponible</AppText>
+                  <Pressable onPress={() => router.push('/cuenta')} accessibilityRole="button" accessibilityLabel="Entrar a tu cuenta">
+                    <AppText>Cuenta disponible</AppText>
+                  </Pressable>
                   <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityRole="button" accessibilityLabel={hidden ? 'Mostrar saldo' : 'Ocultar saldo'}>
                     {hidden ? <EyeOffIcon size={sizes.icon} /> : <EyeIcon size={sizes.icon} />}
                   </Pressable>
                 </View>
+                <Pressable onPress={() => router.push('/cuenta')} style={styles.chevronHit} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <ChevronRightIcon size={sizes.icon} />
+                </Pressable>
+              </View>
+
+              <View style={styles.rowBetween}>
+                {summary.status === 'ready' ? (
+                  <View style={styles.amountBox} accessible accessibilityLabel={hidden ? 'Saldo oculto' : `Saldo ${splitAmount(ccy, summary.data.available[ccy]).join('')}`}>
+                    {hidden ? (
+                      <AppText style={type.amount}>••••••</AppText>
+                    ) : (
+                      <AppText style={type.amount} numberOfLines={1} adjustsFontSizeToFit>
+                        {splitAmount(ccy, summary.data.available[ccy])[0]}
+                        <AppText style={type.amountDecimals}>{splitAmount(ccy, summary.data.available[ccy])[1]}</AppText>
+                      </AppText>
+                    )}
+                  </View>
+                ) : summary.status === 'loading' ? (
+                  <View style={styles.skeletonAmount} accessibilityLabel="Cargando saldo" />
+                ) : (
+                  <Button variant="link" label="No pudimos cargar tu saldo. Reintentar" onPress={load} />
+                )}
                 <Pressable onPress={() => setSheet(true)} style={styles.ccy} accessibilityRole="button" accessibilityLabel={`Moneda de referencia: ${ccy}. Cambiar`}>
                   <AppText variant="caption" tone="muted">
                     {ccy}
@@ -147,32 +172,12 @@ export default function Inicio() {
               </View>
 
               {summary.status === 'ready' ? (
-                <Pressable onPress={() => soon('El detalle de tu cuenta')} accessibilityRole="button" accessibilityLabel={hidden ? 'Saldo oculto' : `Saldo ${splitAmount(ccy, summary.data.available[ccy]).join('')}`}>
-                  {hidden ? (
-                    <AppText style={type.amount}>••••••</AppText>
-                  ) : (
-                    <AppText style={type.amount}>
-                      {splitAmount(ccy, summary.data.available[ccy])[0]}
-                      <AppText style={type.amountDecimals}>{splitAmount(ccy, summary.data.available[ccy])[1]}</AppText>
-                    </AppText>
-                  )}
-                </Pressable>
-              ) : summary.status === 'loading' ? (
-                <View style={styles.skeletonAmount} accessibilityLabel="Cargando saldo" />
-              ) : (
-                <Button variant="link" label="No pudimos cargar tu saldo. Reintentar" onPress={load} />
-              )}
-
-              {summary.status === 'ready' ? (
-                <Pressable onPress={() => router.push('/cuenta')} style={styles.rowBetween} accessibilityRole="button">
-                  <View style={styles.rowCenter}>
-                    <AppText variant="caption" tone="mint">
-                      + USD {formatNumber(summary.data.yieldTodayUsd)} hoy · Rindiendo
-                    </AppText>
-                    <TrendIcon size={16} color={colors.mint} />
-                  </View>
-                  <ChevronRightIcon size={sizes.icon} />
-                </Pressable>
+                <View style={styles.rowCenter}>
+                  <AppText variant="caption" tone="mint">
+                    + USD {formatNumber(summary.data.yieldTodayUsd)} hoy · Rindiendo
+                  </AppText>
+                  <TrendIcon size={16} color={colors.mint} />
+                </View>
               ) : null}
             </View>
 
@@ -251,6 +256,8 @@ const styles = StyleSheet.create({
   dotText: { fontSize: 11, lineHeight: 14 },
   pressed: { transform: [{ scale: motion.pressScale }] },
   balance: { gap: spacing.sm },
+  amountBox: { flex: 1, minWidth: 0 },
+  chevronHit: { flex: 1, alignItems: 'flex-end', paddingVertical: spacing.xxs },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowCenter: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   ccy: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
