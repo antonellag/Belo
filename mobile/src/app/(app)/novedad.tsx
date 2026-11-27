@@ -48,14 +48,9 @@ export default function Novedad() {
 
   return (
     <View style={styles.root}>
-      <Screen footer={<Button label="Continuar" onPress={go} loading={saving} />}>
+      <Screen footer={<Button variant="violet" label="Continuar" onPress={go} loading={saving} />}>
         <View style={styles.head}>
-          <View style={styles.pill}>
-            <AppText variant="caption" tone="mint">
-              Novedad
-            </AppText>
-          </View>
-          <Beli size={140} mood="happy" color={color} float />
+          <Beli size={140} mood="happy" color={color} float alive />
           <AppText variant="display" align="center">
             ¡Conocé a Beli!
           </AppText>
@@ -100,7 +95,6 @@ export default function Novedad() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
-  pill: { paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.mintSoft },
   colors: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   swatch: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.transparent },
   swatchOn: { borderColor: colors.white },

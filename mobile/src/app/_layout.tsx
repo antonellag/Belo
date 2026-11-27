@@ -1,5 +1,6 @@
-import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
-import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Outfit_300Light } from '@expo-google-fonts/outfit/300Light';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,7 +31,7 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({ Outfit_400Regular, Outfit_500Medium });
+  const [loaded, error] = useFonts({ Outfit_300Light, Figtree_400Regular, Figtree_600SemiBold });
   const [intro, setIntro] = useState(true);
   const endIntro = useCallback(() => setIntro(false), []);
 
