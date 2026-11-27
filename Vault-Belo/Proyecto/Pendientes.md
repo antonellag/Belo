@@ -6,6 +6,8 @@ actualizado: 2026-11-27
 # Pendientes
 
 ## Ordenados por prioridad
+> [!important] Presentación: **domingo 29/11.** La clave de la API (`beli-demo`) vence el 4/12.
+
 0. Clave de la API de Claude en `.env.local` y en Vercel, y probar el agente con IA. Ver [[Agente Beli]].
 0. Viernes 17 h: enchufar el MCP de belo a las herramientas.
 0. Repositorio público (lo pide la consigna): decidir qué se publica.
