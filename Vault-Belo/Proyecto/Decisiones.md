@@ -135,3 +135,6 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 - **Decisión:** cámara del QR, ubicación y conexión entre celulares de Belo Air están simuladas en la web, y la app lo dice cuando corresponde. Los datos (precios, cotizaciones, beneficios) son de ejemplo y están en archivos propios.
 - **Por qué:** la demo tiene que funcionar en un navegador; la consigna excluye soluciones con datos reales.
 
+## 2026-11-28 · Historial atómico y PRs chicos
+- **Decisión:** rehacer el historial de `main` en commits atómicos (Conventional Commits en español) y, de acá en adelante, trabajar con ramas y PRs chicos con chequeos automáticos. Ver [[Forma de trabajo]].
+- **Por qué:** el repo va a ser público (lo pide la consigna) y se revisa más fácil. Se hizo ahora porque el repo es privado y trabaja una sola persona; el historial viejo quedó respaldado.
