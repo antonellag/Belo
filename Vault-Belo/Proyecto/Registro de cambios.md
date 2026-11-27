@@ -85,3 +85,4 @@ actualizado: 2026-11-26
 ## 2026-11-27 (tarde)
 - Beli funciona con IA real: clave de la API en `.env.local` (cuenta personal de Anto, vence el 4/12). La prueba de punta a punta corre con Claude; las aprobaciones y operaciones fijas siguen en guion a propósito.
 - La tarea de suba de servicios ahora tiene la cotización (`exchange.fx`) para calcular el impacto en tus ingresos.
+- **Agente de monotributo**: Beli paga la cuota desde el apartado Impuestos, vigila el tope de la categoría y propone recategorizarse en la próxima ventana. Herramientas `monotributo_status` y `monotributo_pay`, evento «Vence el monotributo», tarjeta en la charla y ARCA conectado con Beli.
