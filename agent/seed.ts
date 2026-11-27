@@ -96,6 +96,8 @@ export const MONOTRIBUTO_TABLE: Record<string, Monotributo> = {
 };
 
 const POCKETS: Pocket[] = [
+  // La Beli Card: la plata que administra el agente. Arranca con lo justo para las suscripciones del mes.
+  { id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false },
   { id: 'notebook', kind: 'goal', category: 'laptop', name: 'Notebook nueva', balanceUsd: 1310, targetUsd: 1420, dueDate: '2026-12-31', monthlyUsd: 110, filledThisMonthUsd: 0, status: 'active', productQuery: 'notebook' },
 ];
 

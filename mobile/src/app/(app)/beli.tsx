@@ -13,7 +13,7 @@ import type { Answer } from '@/data/beli-api';
 import type { BeliReply, Mood, Question, TraceStep } from '@/data/beli-types';
 import { beli, ensureWorld, useBeli, type ChatMessage } from '@/state/beli';
 import { useSession } from '@/state/session';
-import { colors, fonts, radius, sizes, spacing, type BeliColor } from '@/theme/tokens';
+import { colors, fonts, radius, sizes, spacing, type BeliColor, noFocusRing } from '@/theme/tokens';
 
 const SUGGESTIONS = ['Quiero comprarme una licuadora', '¿Me alcanza para Floripa en enero?', '¿Cuánto separé este mes?'];
 
@@ -37,12 +37,23 @@ export default function BeliScreen() {
   }, [toast]);
 
   // Solo cuenta como leído si la charla está a la vista (puede quedar abierta debajo de otra pantalla).
-  const count = messages.length;
+  // Los mensajes nuevos se marcan como vistos de a uno, cuando aparecen en pantalla:
+  // así el número del globito va bajando mientras la persona lee.
+  const layouts = useRef<Record<string, { y: number; h: number }>>({});
+  const view = useRef({ y: 0, h: 0 });
   useFocusEffect(
     useCallback(() => {
-      // Se vuelve a correr con cada mensaje nuevo mientras la charla está a la vista.
-      if (count >= 0) beli.markRead();
-    }, [count]),
+      const t = setInterval(() => {
+        const { y, h } = view.current;
+        if (!h) return;
+        const next = beli.unseenIds().find((id) => {
+          const l = layouts.current[id];
+          return l && l.y + Math.min(l.h, 80) <= y + h && l.y + l.h >= y;
+        });
+        if (next) beli.markSeen([next]);
+      }, 600);
+      return () => clearInterval(t);
+    }, []),
   );
 
   useEffect(() => {
@@ -126,10 +137,22 @@ export default function BeliScreen() {
             </View>
           </View>
 
-          <ScrollView ref={scroll} style={styles.flex} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            ref={scroll}
+            style={styles.flex}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={32}
+            onLayout={(e) => {
+              view.current.h = e.nativeEvent.layout.height;
+            }}
+            onScroll={(e) => {
+              view.current.y = e.nativeEvent.contentOffset.y;
+            }}>
             {messages.length === 0 ? (
               <View style={styles.empty}>
-                <Beli size={96} mood="happy" color={color} float />
+                <Beli size={96} mood="happy" color={color} float alive />
                 <AppText variant="title" align="center">
                   Hola, {session?.name}
                 </AppText>
@@ -145,7 +168,13 @@ export default function BeliScreen() {
                   <AppText>{m.text}</AppText>
                 </View>
               ) : (
-                <BeliMessage key={m.id} reply={m.reply} trace={m.trace} isLast={m.id === lastBeli?.id && !current} world={world} onToast={toast.show} onQuick={onQuick} onOption={onOption} />
+                <View
+                  key={m.id}
+                  onLayout={(e) => {
+                    layouts.current[m.id] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
+                  }}>
+                  <BeliMessage reply={m.reply} trace={m.trace} unseen={m.seen === false} isLast={m.id === lastBeli?.id && !current} world={world} onToast={toast.show} onQuick={onQuick} onOption={onOption} />
+                </View>
               ),
             )}
 
@@ -208,6 +237,7 @@ export default function BeliScreen() {
 function BeliMessage({
   reply,
   trace,
+  unseen,
   isLast,
   world,
   onToast,
@@ -216,6 +246,7 @@ function BeliMessage({
 }: {
   reply: BeliReply;
   trace: TraceStep[];
+  unseen: boolean;
   isLast: boolean;
   world: ReturnType<typeof useBeli>['world'];
   onToast: (m: string) => void;
@@ -225,8 +256,11 @@ function BeliMessage({
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.beliMsg}>
-      <View style={[styles.bubble, styles.beli]}>
-        <AppText>{reply.text}</AppText>
+      <View style={styles.row}>
+        <View style={[styles.bubble, styles.beli]}>
+          <AppText>{reply.text}</AppText>
+        </View>
+        {unseen ? <View style={styles.newDot} accessibilityLabel="Nuevo" /> : null}
       </View>
       {trace.length ? (
         <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.traceToggle}>
@@ -280,6 +314,8 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.md },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   beliMsg: { gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  newDot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.mint },
   bubble: { maxWidth: '88%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
   beli: { alignSelf: 'flex-start', backgroundColor: colors.surfaceRaised, borderTopLeftRadius: 4 },
   user: { alignSelf: 'flex-end', backgroundColor: colors.violetDeep, borderTopRightRadius: 4 },
@@ -294,7 +330,7 @@ const styles = StyleSheet.create({
   chipPressed: { backgroundColor: colors.surfacePressed },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   composer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  input: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
+  input: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16, ...noFocusRing },
   send: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
   dim: { opacity: 0.4 },
 });

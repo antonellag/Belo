@@ -58,7 +58,39 @@ function addNotice(w: World, n: Omit<Notice, 'id' | 'date' | 'read'>) {
 }
 
 export const pocketById = (w: World, id: string) => w.pockets.find((p) => p.id === id);
+
+/** La Beli Card: la plata que administra el agente. Paga suscripciones y metas, y rinde mientras espera. */
+export const BELI_CARD_ID = 'beli_card';
+export const beliCard = (w: World) => pocketById(w, BELI_CARD_ID);
+
+/** Lo que suman por mes las suscripciones activas, en dólares: es lo que la Beli Card necesita. */
+export function subscriptionsMonthlyUsd(w: World) {
+  return round2(w.subscriptions.filter((s) => s.active).reduce((sum, s) => sum + toUsd(s.amount, w), 0));
+}
+
+function cardUsable(w: World) {
+  if (beliCard(w)?.frozen) throw new EngineError('card_frozen', 'La Beli Card está congelada. Descongelala para que Beli pueda usarla.');
+}
 const cushion = (w: World) => w.pockets.find((p) => p.kind === 'cushion');
+
+/** Plata libre total (pesos + dólares), expresada en dólares. */
+const freeUsd = (w: World) => round2(w.balances.USD + w.balances.ARS / w.fx.usdArsSell);
+
+/**
+ * Paga con la plata libre como una tarjeta real: primero con la moneda del precio y, si no alcanza,
+ * completa con la otra al tipo de cambio del momento.
+ */
+function payFromFree(w: World, price: Money) {
+  const same = price.currency;
+  const other: Currency = same === 'ARS' ? 'USD' : 'ARS';
+  const fromSame = Math.min(price.amount, w.balances[same]);
+  w.balances[same] = round2(w.balances[same] - fromSame);
+  const rest = round2(price.amount - fromSame);
+  if (rest > 0) {
+    const inOther = same === 'ARS' ? round2(rest / w.fx.usdArsSell) : round2(rest * w.fx.usdArsBuy);
+    w.balances[other] = round2(w.balances[other] - inOther);
+  }
+}
 
 // ── Lectura de la cuenta (account.activity) ──────────────────────────────────
 
@@ -234,11 +266,14 @@ export function planHealth(plan: Pick<Plan, 'avgIncomeUsd' | 'salaryUsd' | 'item
 export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanItem[]; selectedIds: string[]; rationale: string } {
   const a = activitySummary(w);
   const needArs = w.profile.monthlyNeedArs ?? 930000;
-  const salaryUsd = Math.round(needArs / w.fx.usdArsSell);
+  // Las suscripciones las paga la Beli Card: ya no salen del sueldo.
+  const cardUsd = Math.ceil(subscriptionsMonthlyUsd(w) / 10) * 10;
+  const salaryUsd = Math.round(needArs / w.fx.usdArsSell) - cardUsd;
   const mono = w.profile.monotributo;
   const taxesUsd = mono ? Math.ceil((mono.monthlyFeeArs / w.fx.usdArsSell) / 10) * 10 : 60;
   const nb = pocketById(w, 'notebook');
   const items: PlanItem[] = [
+    { id: 'beli_card', kind: 'base', category: 'card', name: 'Beli Card', detail: 'Tus suscripciones y pagos fijos: los paga Beli', monthlyUsd: cardUsd, recommended: true },
     { id: 'emergencia', kind: 'base', category: 'emergency', name: 'Fondo de emergencia', detail: `3 meses de gastos · ${usd(Math.round(a.spendUsd * 3))}`, monthlyUsd: 150, targetUsd: Math.round(a.spendUsd * 3), recommended: true },
     { id: 'jubilacion', kind: 'base', category: 'retirement', name: 'Jubilación', detail: 'Un 10% de lo que cobrás, para siempre', monthlyUsd: 150, recommended: true },
     { id: 'impuestos', kind: 'base', category: 'taxes', name: 'Impuestos', detail: mono ? `Cuota del monotributo (cat. ${mono.category}) y margen` : 'Cuota del monotributo y margen', monthlyUsd: taxesUsd, recommended: true },
@@ -250,8 +285,8 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
   return {
     salaryUsd,
     items,
-    selectedIds: ['emergencia', 'jubilacion', 'impuestos', 'notebook', 'floripa'],
-    rationale: `Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salaryUsd)} de sueldo en pesos, separo la base y dos metas, y lo que sobra va a tu colchón para los meses flojos.`,
+    selectedIds: ['beli_card', 'emergencia', 'jubilacion', 'impuestos', 'notebook', 'floripa'],
+    rationale: `Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salaryUsd)} de sueldo en pesos, recargo ${usd(cardUsd)} en la Beli Card para tus suscripciones, separo la base y dos metas, y lo que sobra va a tu colchón.`,
   };
 }
 
@@ -350,6 +385,11 @@ export function allocateIncome(w: World, amountUsd: number) {
   }
   const salary = take(w.plan.salaryUsd - w.plan.salaryFilledThisMonthUsd);
   if (salary > 0) steps.push({ action: 'convert', label: 'Sueldo propio (a pesos)', amountUsd: salary, why: `Tu sueldo de ${usd(w.plan.salaryUsd)} por mes, en pesos.` });
+  const card = active.find((p) => p.kind === 'card' && !p.frozen && p.monthlyUsd > 0);
+  if (card) {
+    const v = take(card.monthlyUsd - card.filledThisMonthUsd);
+    if (v > 0) steps.push({ action: 'move_to_pocket', pocketId: card.id, label: card.name, amountUsd: v, why: 'Recarga de la Beli Card para tus suscripciones y pagos fijos.' });
+  }
   const base = active.filter((p) => p.kind === 'base' && p.category !== 'taxes');
   const goals = active.filter((p) => p.kind === 'goal').sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
   for (const p of [...base, ...goals]) {
@@ -386,8 +426,11 @@ export function checkMandate(w: World, type: ActionType, amountUsd: number, opts
   if (type === 'move_to_pocket') return { decision: 'execute', rule: 'Ordenar tu plata entre tus apartados está permitido: no sale de tu cuenta.' };
   if (amountUsd > m.perOperationLimitUsd) return { decision: 'pending', rule: `Supera tu límite de ${usd(m.perOperationLimitUsd)} por operación.` };
   if (m.usedThisMonthUsd + amountUsd > m.monthlyLimitUsd) return { decision: 'pending', rule: `Me pasaría de los ${usd(m.monthlyLimitUsd)} que puedo mover sola este mes.` };
-  if (type === 'card_purchase' && !opts.fromGoalPocket && m.cardSpentThisMonthUsd + amountUsd > m.cardBudgetUsd) {
+  if ((type === 'pay_subscription' || (type === 'card_purchase' && !opts.fromGoalPocket)) && m.cardSpentThisMonthUsd + amountUsd > m.cardBudgetUsd) {
     return { decision: 'pending', rule: `Me pasaría del presupuesto de ${usd(m.cardBudgetUsd)} de mi tarjeta este mes.` };
+  }
+  if (type === 'pay_subscription' || (type === 'card_purchase' && !opts.fromGoalPocket)) {
+    return { decision: 'execute', rule: `Dentro del presupuesto de la Beli Card: ${usd(m.cardBudgetUsd)} por mes.` };
   }
   return { decision: 'execute', rule: `Dentro de tu límite de ${usd(m.perOperationLimitUsd)} por operación.` };
 }
@@ -473,9 +516,13 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
       if (!sub) throw new EngineError('unknown_subscription', 'No encontré esa suscripción.');
       if (p.kind === 'cancel_subscription') {
         if (!sub.active) throw new EngineError('already_cancelled', `${sub.name} ya está dada de baja.`);
-        return { type: 'cancel_subscription', title: `Di de baja ${sub.name}`, proposal: `Dar de baja ${sub.name}`, amount: sub.amount, amountUsd: toUsd(sub.amount, w), from: 'Tarjeta de Beli', to: sub.name };
+        return { type: 'cancel_subscription', title: `Di de baja ${sub.name}`, proposal: `Dar de baja ${sub.name}`, amount: sub.amount, amountUsd: toUsd(sub.amount, w), from: 'Beli Card', to: sub.name };
       }
-      return { type: 'pay_subscription', title: `Pagué ${sub.name}`, proposal: `Pagar ${sub.name}`, amount: sub.amount, amountUsd: toUsd(sub.amount, w), from: 'Tarjeta de Beli', to: sub.name };
+      cardUsable(w);
+      const subUsd = toUsd(sub.amount, w);
+      const cardBalance = beliCard(w)?.balanceUsd ?? 0;
+      if (subUsd > cardBalance + 0.001) throw new EngineError('insufficient_funds', `A la Beli Card le faltan ${usd(round2(subUsd - cardBalance))} para pagar ${sub.name}.`);
+      return { type: 'pay_subscription', title: `Pagué ${sub.name}`, proposal: `Pagar ${sub.name}`, amount: sub.amount, amountUsd: subUsd, from: 'Beli Card', to: sub.name };
     }
     case 'card_purchase': {
       const offer = w.catalog.flatMap((pr) => pr.offers).find((o) => o.id === p.offerId);
@@ -483,9 +530,13 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
       const product = w.catalog.find((pr) => pr.id === offer.productId)!;
       const pocket = p.pocketId ? pocketById(w, p.pocketId) : undefined;
       if (p.pocketId && !pocket) throw new EngineError('unknown_pocket', 'No existe ese apartado.');
-      const available = pocket ? pocket.balanceUsd + (cushion(w)?.balanceUsd ?? 0) : w.balances.USD;
+      cardUsable(w);
+      // Con una meta: la Beli Card paga con la plata de esa meta. Sin meta: con su saldo, o con tu cuenta si no le alcanza.
+      const cardPays = !pocket && (beliCard(w)?.balanceUsd ?? 0) >= offer.priceUsd;
+      const available = pocket ? pocket.balanceUsd + (cushion(w)?.balanceUsd ?? 0) : cardPays ? offer.priceUsd : freeUsd(w);
       if (offer.priceUsd > available + 0.001) throw new EngineError('insufficient_funds', `No alcanza: hay ${usd(available)}.`);
-      return { type: 'card_purchase', title: `Compré ${product.name} en ${offer.store}`, proposal: `Comprar ${product.name} en ${offer.store}`, amount: offer.price, amountUsd: offer.priceUsd, from: pocket ? `Apartado ${pocket.name}` : 'Tarjeta de Beli', to: offer.store };
+      const from = pocket ? `Beli Card · plata de tu meta ${pocket.name}` : cardPays ? 'Beli Card' : 'Tu cuenta';
+      return { type: 'card_purchase', title: `Compré ${product.name} en ${offer.store}`, proposal: `Comprar ${product.name} en ${offer.store}`, amount: offer.price, amountUsd: offer.priceUsd, from, to: offer.store };
     }
     case 'transfer_to_person': {
       const amountUsd = toUsd(p.amount, w);
@@ -539,7 +590,8 @@ function execute(w: World, op: Operation): Card[] {
     }
     case 'pay_subscription': {
       const sub = w.subscriptions.find((s) => s.id === p.subscriptionId)!;
-      w.balances[sub.amount.currency] = round2(w.balances[sub.amount.currency] - sub.amount.amount);
+      const card = beliCard(w)!;
+      card.balanceUsd = round2(card.balanceUsd - op.amountUsd);
       w.mandate.cardSpentThisMonthUsd = round2(w.mandate.cardSpentThisMonthUsd + op.amountUsd);
       addMovement(w, { title: sub.name, category: 'suscripciones', amount: { ...sub.amount, amount: -sub.amount.amount }, operationId: op.id });
       break;
@@ -569,7 +621,9 @@ function execute(w: World, op: Operation): Card[] {
         cards.push({ type: 'goal_done', pocket: { ...pocket } });
         addNotice(w, { tone: 'success', title: `¡Cumpliste tu meta ${pocket.name}!`, body: `Compré ${product.name} en ${offer.store} a ${money(offer.price)}. ¿Qué querés lograr ahora?` });
       } else {
-        w.balances.USD = round2(w.balances.USD - offer.priceUsd);
+        const card = beliCard(w);
+        if (op.from === 'Beli Card' && card) card.balanceUsd = round2(card.balanceUsd - offer.priceUsd);
+        else payFromFree(w, offer.price);
         w.mandate.cardSpentThisMonthUsd = round2(w.mandate.cardSpentThisMonthUsd + offer.priceUsd);
       }
       w.watchlist = w.watchlist.filter((x) => x.productId !== product.id);
@@ -578,12 +632,84 @@ function execute(w: World, op: Operation): Card[] {
     }
     case 'transfer_to_person': {
       w.balances[p.amount.currency] = round2(w.balances[p.amount.currency] - p.amount.amount);
-      addMovement(w, { title: p.to, category: 'otros', amount: { ...p.amount, amount: -p.amount.amount }, operationId: op.id });
+      addMovement(w, { title: p.to, category: 'otros', amount: { ...p.amount, amount: -p.amount.amount }, operationId: op.id, note: p.via ? (p.via.startsWith('QR') || p.via === 'ARCA' ? `Pago con ${p.via}` : `Envío por ${p.via}`) : undefined });
       break;
     }
   }
   cards.unshift({ type: 'operation', operation: { ...op } });
   return cards;
+}
+
+/** La persona paga un servicio desde «Pagar servicios». No pasa por el mandato de Beli: lo decide ella. */
+export function userPayBill(w: World, billId: string) {
+  const payload: OperationPayload = { kind: 'pay_bill', billId };
+  const { proposal: _proposal, ...base } = describe(w, payload);
+  const op: Operation = { id: newId(w, 'op'), status: 'executed', reason: 'Lo pagaste vos desde Pagar servicios.', rule: 'Lo confirmaste con Face ID.', createdAt: nowIso(), payload, ...base, title: base.title.replace('Pagué', 'Pagaste') };
+  w.operations.unshift(op);
+  const cards = execute(w, op);
+  w.mandate.usedThisMonthUsd = round2(Math.max(0, w.mandate.usedThisMonthUsd - op.amountUsd));
+  return { operation: op, cards };
+}
+
+/** La persona congela o descongela la Beli Card. Congelada, Beli no puede pagar nada con ella. */
+export function setCardFrozen(w: World, frozen: boolean) {
+  const card = beliCard(w);
+  if (!card) throw new EngineError('no_card', 'No encontré la Beli Card.');
+  card.frozen = frozen;
+  return card;
+}
+
+/** La persona le carga plata a la Beli Card desde su cuenta en dólares. */
+export function topUpCard(w: World, amountUsd: number) {
+  const card = beliCard(w);
+  const amt = round2(amountUsd);
+  if (!card) throw new EngineError('no_card', 'No encontré la Beli Card.');
+  if (!(amt > 0)) throw new EngineError('invalid_amount', 'El monto tiene que ser mayor a cero.');
+  if (amt > w.balances.USD + 0.001) throw new EngineError('insufficient_funds', `No alcanza: tenés ${usd(w.balances.USD)} libres.`);
+  w.balances.USD = round2(w.balances.USD - amt);
+  card.balanceUsd = round2(card.balanceUsd + amt);
+  addMovement(w, { title: 'Carga a la Beli Card', category: 'ahorro', amount: { currency: 'USD', amount: -amt } });
+  return card;
+}
+
+/** Plata que llega por Belo Air (otra persona de belo pagó una solicitud acercando el celular). */
+export function airReceive(w: World, currency: Currency, amount: number, from: string) {
+  const amt = round2(amount);
+  if (!(amt > 0) || amt > (currency === 'ARS' ? 50_000_000 : 50_000)) throw new EngineError('invalid_amount', 'Monto inválido.');
+  w.balances[currency] = round2(w.balances[currency] + amt);
+  addMovement(w, { title: from.slice(0, 40) || 'Usuario de belo', category: 'otros', amount: { currency, amount: amt }, note: 'Recibido por Belo Air' });
+  return { currency, amount: amt };
+}
+
+/**
+ * Envío que hace la persona desde Enviar (ya confirmado con Face ID). No pasa por el mandato de Beli:
+ * lo decide ella. Queda registrado y se ve en los movimientos.
+ */
+export function userSend(w: World, s: { currency: Currency; amount: number; to: string; via: string; destination: string }) {
+  const to = s.to.trim().slice(0, 60);
+  if (!to || !(s.amount > 0)) throw new EngineError('invalid_send', 'Falta el destinatario o el monto.');
+  const payload: OperationPayload = { kind: 'transfer_to_person', to, amount: { currency: s.currency, amount: round2(s.amount) }, via: s.via.slice(0, 40), destination: s.destination.slice(0, 120) };
+  const { proposal: _proposal, ...base } = describe(w, payload);
+  const op: Operation = { id: newId(w, 'op'), status: 'executed', reason: `Lo enviaste vos por ${payload.via}.`, rule: 'Lo confirmaste con Face ID.', createdAt: nowIso(), payload, ...base, title: `Enviaste ${money(payload.amount)} a ${to}` };
+  w.operations.unshift(op);
+  const cards = execute(w, op);
+  w.mandate.usedThisMonthUsd = round2(Math.max(0, w.mandate.usedThisMonthUsd - op.amountUsd));
+  return { operation: op, cards };
+}
+
+/**
+ * Conversión que hace la persona desde la pantalla Cambiar. No pasa por el mandato de Beli:
+ * la decide ella. Queda registrada como cualquier operación y se ve en los movimientos.
+ */
+export function userConvert(w: World, from: Currency, to: Currency, amount: number) {
+  const payload: OperationPayload = { kind: 'convert', from, to, amount: round2(amount) };
+  const { proposal: _proposal, ...base } = describe(w, payload);
+  const op: Operation = { id: newId(w, 'op'), status: 'executed', reason: 'La hiciste vos desde Cambiar.', rule: 'La hiciste vos.', createdAt: nowIso(), payload, ...base };
+  w.operations.unshift(op);
+  // No cuenta para el límite mensual de Beli: no la hizo Beli.
+  const cards = execute(w, op);
+  w.mandate.usedThisMonthUsd = round2(Math.max(0, w.mandate.usedThisMonthUsd - op.amountUsd));
+  return { operation: op, cards };
 }
 
 export function approve(w: World, operationId: string) {

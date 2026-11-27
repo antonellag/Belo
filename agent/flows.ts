@@ -26,6 +26,14 @@ import {
   setProposedPlan,
   undo,
   usd,
+  airReceive,
+  beliCard,
+  round2,
+  setCardFrozen,
+  topUpCard,
+  userPayBill,
+  userConvert,
+  userSend,
   watchProduct,
 } from './engine';
 import { TASKS } from './prompts';
@@ -257,6 +265,8 @@ export async function handleEvent(input: World, event: BeliEvent): Promise<Agent
       return onBillDue(input, event.billId);
     case 'month_start':
       return onMonthStart(input);
+    case 'subscriptions_due':
+      return onSubscriptionsDue(input);
   }
 }
 
@@ -266,7 +276,7 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
   if (prepared.plan.status !== 'active') {
     const ctx = newCtx(prepared);
     trace(ctx, { tool: 'account_activity', mcp: 'account.activity', mcpStatus: 'belo', label: `Vi que cobraste ${usd(amountUsd)} de ${payer}` });
-    return finish(ctx, 'guion', reply(`Te entraron ${usd(amountUsd)} de ${payer}. Todavía no tenés un plan, así que no los toqué. ¿Armamos uno para que los reparta sola?`, 'piensa', { quickReplies: ['Armemos el plan'] }));
+    return finish(ctx, 'guion', reply(`Te entraron ${usd(amountUsd)} de ${payer.replace(/\.$/, '')}. Todavía no tenés un plan, así que no los toqué. ¿Armamos uno para que los reparta sola?`, 'piensa', { quickReplies: ['Armemos el plan'] }));
   }
   return withFallback(
     prepared,
@@ -387,6 +397,44 @@ function onBillDue(input: World, billId: string): AgentResult {
   return finish(ctx, 'guion', reply(r.operation.status === 'executed' ? `Pagué ${bill.name} (${ars(bill.amount.amount)}). ${r.operation.rule}` : `${bill.name} vence hoy (${ars(bill.amount.amount)}). ${r.operation.rule} ¿Lo pago?`, 'contento'));
 }
 
+/**
+ * Llegan las suscripciones del mes: Beli las paga con la Beli Card (dentro de su presupuesto)
+ * y propone dar de baja las que no se usan (eso siempre lo pregunta).
+ */
+function onSubscriptionsDue(input: World): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  const card = beliCard(w);
+  let paidUsd = 0;
+  let paid = 0;
+  const failed: string[] = [];
+  for (const sub of w.subscriptions.filter((s) => s.active)) {
+    const unused = sub.lastUsedDays > 60;
+    try {
+      if (unused) {
+        const r = proposeOperation(w, { payload: { kind: 'cancel_subscription', subscriptionId: sub.id }, reason: `No la abrís hace ${sub.lastUsedDays} días: son ${money(sub.amount)} por mes.` });
+        ctx.cards.push(...r.cards);
+        continue;
+      }
+      const r = proposeOperation(w, { payload: { kind: 'pay_subscription', subscriptionId: sub.id }, reason: 'Vence este mes y la pagás con la Beli Card.' });
+      ctx.cards.push(...r.cards);
+      if (r.operation.status === 'executed') {
+        paid += 1;
+        paidUsd += r.operation.amountUsd;
+      }
+    } catch (e) {
+      failed.push(e instanceof EngineError ? e.message : sub.name);
+    }
+  }
+  trace(ctx, { tool: 'subscriptions_list', mcp: 'card.manage', mcpStatus: 'belo', label: 'Revisé tus suscripciones y cuánto las usás' });
+  trace(ctx, { tool: 'card_manage', mcp: 'card.manage', mcpStatus: 'belo', label: `Pagué ${paid} con la Beli Card` });
+  const pending = ctx.cards.filter((c) => c.type === 'approval').length;
+  const parts = [paid ? `Pagué ${paid} suscripciones con la Beli Card (${usd(round2(paidUsd))}). Le quedan ${usd(card?.balanceUsd ?? 0)}.` : 'No pude pagar las suscripciones con la Beli Card.'];
+  if (pending) parts.push(`Hay ${pending} que no usás hace más de 3 meses: ¿las doy de baja?`);
+  if (failed.length) parts.push(failed[0]);
+  return finish(ctx, 'guion', reply(parts.join(' '), failed.length ? 'preocupado' : 'contento'));
+}
+
 function onMonthStart(input: World): AgentResult {
   const w = clone(input);
   const ctx = newCtx(w);
@@ -477,6 +525,41 @@ export function decide(input: World, d: Decision): AgentResult {
       if (r.operation.status === 'executed') return finish(ctx, 'guion', reply(`Listo: ${r.operation.title.charAt(0).toLowerCase() + r.operation.title.slice(1)}. ${r.operation.rule}`, 'contento'));
       if (r.operation.status === 'blocked') return finish(ctx, 'guion', reply(r.operation.rule, 'tranqui'));
       return finish(ctx, 'guion', reply(`${r.operation.rule} Confirmala con Face ID y la hago.`, 'piensa'));
+    }
+    case 'pay_bill': {
+      const { operation } = userPayBill(w, d.billId);
+      trace(ctx, { tool: 'bills_pay', mcp: 'bills.pay', mcpStatus: 'propuesta', label: operation.title });
+      return finish(ctx, 'guion', reply(`Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)} (${money(operation.amount)}).`, 'contento'));
+    }
+    case 'card_freeze': {
+      const card = setCardFrozen(w, d.frozen);
+      trace(ctx, { tool: 'card_manage', mcp: 'card.manage', mcpStatus: 'belo', label: d.frozen ? 'Congelaste la Beli Card' : 'Descongelaste la Beli Card' });
+      return finish(ctx, 'guion', reply(d.frozen ? `Listo, congelé la Beli Card. Mientras esté así no pago nada con ella (tiene ${usd(card.balanceUsd)}).` : 'Listo, la Beli Card vuelve a funcionar.', 'tranqui'));
+    }
+    case 'card_top_up': {
+      const card = topUpCard(w, d.amountUsd);
+      trace(ctx, { tool: 'pocket_transfer', mcp: 'account.pockets', mcpStatus: 'propuesta', label: `Le cargaste ${usd(d.amountUsd)} a la Beli Card` });
+      return finish(ctx, 'guion', reply(`Listo: la Beli Card tiene ${usd(card.balanceUsd)}. Mientras no la uso, rinde.`, 'contento'));
+    }
+    case 'air_receive': {
+      if (!['ARS', 'USD'].includes(d.currency)) throw new EngineError('invalid_amount', 'Moneda inválida.');
+      const r = airReceive(w, d.currency, d.amount, d.from);
+      trace(ctx, { tool: 'air_receive', mcp: 'belo.air', mcpStatus: 'propuesta', label: `Recibiste ${money(r)} de ${d.from} por Belo Air` });
+      return finish(ctx, 'guion', reply(`Te llegaron ${money(r)} de ${d.from} por Belo Air.`, 'contento'));
+    }
+    case 'send': {
+      if (!['ARS', 'USD'].includes(d.currency)) throw new EngineError('invalid_send', 'Moneda inválida.');
+      const { operation, cards } = userSend(w, d);
+      ctx.cards.push(...cards);
+      trace(ctx, { tool: 'transaction_approve', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Confirmaste el envío con Face ID' });
+      return finish(ctx, 'guion', reply(`Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}.`, 'contento'));
+    }
+    case 'convert': {
+      if (!(d.amount > 0) || d.from === d.to || !['ARS', 'USD'].includes(d.from) || !['ARS', 'USD'].includes(d.to)) throw new EngineError('invalid_amount', 'Conversión inválida.');
+      const { operation, cards } = userConvert(w, d.from, d.to, d.amount);
+      ctx.cards.push(...cards);
+      trace(ctx, { tool: 'exchange_fx', mcp: 'exchange.fx', mcpStatus: 'belo', label: operation.title });
+      return finish(ctx, 'guion', reply(`Listo: cambiaste ${money(operation.amount)} y recibiste ${money(operation.received!)}.`, 'contento'));
     }
     case 'watch_product': {
       const item = watchProduct(w, d.productId, d.targetUsd, d.pocketId);
