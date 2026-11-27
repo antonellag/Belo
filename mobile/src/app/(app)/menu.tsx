@@ -1,14 +1,28 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useBenefits } from '@/components/benefits/Benefits';
+import { ServiceIcon } from '@/components/brand/ServiceIcon';
 import { BottomNav } from '@/components/home/BottomNav';
 import { AppText } from '@/components/ui/AppText';
+import { Carousel } from '@/components/ui/Carousel';
+import { PromoCard, type Promo } from '@/components/ui/PromoCard';
 import { useToast } from '@/components/ui/Toast';
 import { SERVICE_GROUPS, type Service } from '@/data/services';
 import { colors, fonts, noFocusRing, radius, sizes, spacing } from '@/theme/tokens';
+
+/** Publicidades de cada pestaña, con ilustraciones de belo. */
+const ACTION_PROMOS: (Promo & { to: Href })[] = [
+  { id: 'pix', title: 'Pagá en Brasil con Pix', text: 'Escaneá el QR y pagá con tus pesos, al instante.', cta: 'Probalo', illustration: 'qr-pago', to: '/qr' },
+  { id: 'abroad', title: 'Cobrá de afuera', text: 'Deel, Payoneer, PayPal y tus clientes, directo a tu cuenta.', cta: 'Ver cómo', illustration: 'banco-plataformas', to: '/ingresar/platforms' },
+  { id: 'belotag', title: 'Tu $belotag', text: 'Pedí y mandá plata solo con tu nombre de usuario.', cta: 'Usarlo', illustration: 'belotag', to: '/enviar' },
+];
+const BENEFIT_PROMOS: (Promo & { to: Href })[] = [
+  { id: 'card', title: 'Pagá con tu tarjeta y ahorrá', text: 'Descuentos en comercios pagando con tu tarjeta belo.', cta: 'Ver tarjetas', illustration: 'posnet-tarjeta', to: '/tarjetas' },
+  { id: 'global', title: 'Comprá afuera sin vueltas', text: 'Tu tarjeta en dólares para viajes y compras online.', cta: 'Conocé la Global', illustration: 'tarjeta-global', to: '/tarjetas' },
+];
 
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
@@ -28,6 +42,9 @@ export default function Menu() {
   const match = (s: Service) => !q || norm(`${s.title} ${s.detail} ${s.keywords ?? ''}`).includes(q);
   const groups = SERVICE_GROUPS.map((g) => ({ ...g, items: g.items.filter(match) })).filter((g) => g.items.length);
   const open = (s: Service) => (s.route ? router.push(s.route) : soon(s.title));
+  const promos = (list: (Promo & { to: Href })[], label: string) => (
+    <Carousel accessibilityLabel={label} count={list.length} itemRatio={0.9} renderItem={(i, w, guard) => <PromoCard promo={list[i]} width={w} onPress={guard(() => router.push(list[i].to))} />} />
+  );
 
   return (
     <View style={styles.root}>
@@ -49,9 +66,13 @@ export default function Menu() {
           </View>
 
           {tab === 'beneficios' ? (
-            benefits.content
+            <>
+              {promos(BENEFIT_PROMOS, 'Promociones de beneficios')}
+              {benefits.content}
+            </>
           ) : (
           <>
+          {!q ? promos(ACTION_PROMOS, 'Promociones de belo') : null}
 
           <TextInput value={query} onChangeText={setQuery} placeholder="Buscar: luz, Steam, hotel, SUBE…" placeholderTextColor={colors.textDim} style={styles.search} accessibilityLabel="Buscar un servicio" autoCorrect={false} />
 
@@ -64,8 +85,8 @@ export default function Menu() {
                     <Pressable key={s.id} onPress={() => open(s)} accessibilityRole="button" accessibilityLabel={`${s.title}. ${s.detail}`} style={styles.tile}>
                       {({ pressed }) => (
                         <>
-                          <View style={[styles.icon, pressed && styles.pressed]}>
-                            <AppText style={styles.emoji}>{s.emoji}</AppText>
+                          <View style={pressed && styles.pressed}>
+                            <ServiceIcon id={s.id} />
                           </View>
                           <AppText variant="caption" align="center" numberOfLines={2} style={styles.label}>
                             {s.title}
@@ -105,9 +126,7 @@ const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
   tile: { width: '25%', alignItems: 'center', gap: spacing.xs, paddingHorizontal: 2 },
-  icon: { width: 60, height: 60, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   label: { color: colors.text },
-  pressed: { backgroundColor: colors.surfacePressed },
-  emoji: { fontSize: 26, lineHeight: 32 },
+  pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
   nav: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });
