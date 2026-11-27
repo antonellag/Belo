@@ -45,3 +45,7 @@ npm run test:agent           # recorre toda la demo en la consola
 
 La app busca el backend en `localhost:3001` (web) o en la IP de la compu (Expo Go). Para usar otro, definí `EXPO_PUBLIC_BELI_API_URL`. En la app, el panel **Demo para el jurado** del menú simula cobros, bajas de precio y aumentos de servicios.
 
+## Cómo contribuir
+
+Trabajamos con ramas y PRs chicos (uno por sección o funcionalidad), commits en formato *Conventional Commits* en español y chequeos automáticos en cada PR. Todo está en [CONTRIBUTING.md](CONTRIBUTING.md).
+

@@ -1,0 +1,68 @@
+# Chequeos de cada PR y de main. Tienen que pasar antes de integrar (ver CONTRIBUTING.md).
+name: Chequeos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (tipos y prueba del agente)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Recorrido completo del agente (modo guion, sin IA)
+        run: npm run test:agent
+        env:
+          BELI_MODE: guion
+
+  app:
+    name: App (tipos y lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+
+  titulo:
+    name: Título del PR (Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar el formato
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$TITLE" =~ ^(feat|fix|style|refactor|docs|test|ci|chore)(\([a-z0-9-]+\))?!?:\ .+ ]]; then
+            echo "Título correcto: $TITLE"
+          else
+            echo "::error::El título del PR tiene que ser '<tipo>(<alcance>): <qué cambia>'. Ej.: feat(enviar): envíos a wallets por red"
+            exit 1
+          fi
