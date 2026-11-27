@@ -2,7 +2,10 @@
  * Mercado de servicios (pestaña Menú): todo lo que se puede hacer con belo además de lo principal de la home.
  * `route` = funciona en la demo; sin route, queda listo para conectar.
  */
-export type Service = { id: string; emoji: string; title: string; detail: string; route?: '/servicios/pagar' | '/servicios/arca' | '/qr'; keywords?: string };
+export type Service = { id: string; emoji: string; title: string; detail: string; route?: '/servicios/pagar' | '/servicios/arca' | '/qr'; url?: string; keywords?: string };
+
+/** belo travel, la app de viajes de belo (hoteles y alquileres). Es el link que usa el sitio oficial de belo. */
+export const BELO_TRAVEL_URL = 'https://travel.belo.app/access';
 export type ServiceGroup = { id: string; title: string; items: Service[] };
 
 export const SERVICE_GROUPS: ServiceGroup[] = [
@@ -21,7 +24,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     id: 'viajes',
     title: 'Viajes y movilidad',
     items: [
-      { id: 'hospedajes', emoji: '🏨', title: 'Hospedajes', detail: 'Hoteles y alquileres temporarios', keywords: 'hotel airbnb alojamiento viaje' },
+      { id: 'hospedajes', emoji: '🏨', title: 'belo travel', detail: 'Hoteles y alquileres con beneficio', url: BELO_TRAVEL_URL, keywords: 'hotel airbnb alojamiento viaje hospedajes belo travel' },
       { id: 'vuelos', emoji: '✈️', title: 'Vuelos', detail: 'Pagá en pesos o dólares', keywords: 'vuelo pasaje avion' },
       { id: 'uber', emoji: '🚗', title: 'Uber y Cabify', detail: 'Cargá saldo y viajá', keywords: 'uber cabify taxi viaje' },
       { id: 'pix', emoji: '🇧🇷', title: 'Pix en Brasil', detail: 'Pagá con QR en tus vacaciones', route: '/qr', keywords: 'pix brasil qr' },

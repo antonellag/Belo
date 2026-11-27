@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
+import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { BeloLogo } from '@/components/brand/BeloLogo';
 import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -18,7 +20,7 @@ const FILTER_TITLE: Record<FilterKey, string> = { category: 'Categoría', method
  * Devuelve dos partes: `content` va dentro de la lista que se desplaza y `sheets` al nivel de la pantalla
  * (si no, la barra de abajo tapa las hojas).
  */
-export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; sheets: ReactNode } {
+export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; sheets: ReactNode; open: (id: string) => void } {
   const [filters, setFilters] = useState<Filters>({ category: null, method: null, brand: null });
   const [picker, setPicker] = useState<FilterKey | null>(null);
   const [detail, setDetail] = useState<Benefit | null>(null);
@@ -63,9 +65,7 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
       <View style={styles.list}>
         {list.map((b) => (
           <Pressable key={b.id} onPress={() => setDetail(b)} accessibilityRole="button" accessibilityLabel={`${b.brand}: ${b.discount} ${b.title}. ${b.when}. Con ${PAY_METHOD_LABEL[b.method]}`} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-            <View style={[styles.brandBox, { backgroundColor: b.color }]}>
-              <AppText style={styles.emoji}>{b.emoji}</AppText>
-            </View>
+            <BrandLogo benefit={b} />
             <View style={styles.flex}>
               <AppText variant="caption" tone="muted">
                 {b.brand} · {b.category}
@@ -124,9 +124,7 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
         {detail ? (
           <>
             <View style={styles.detailHead}>
-              <View style={[styles.brandBox, { backgroundColor: detail.color }]}>
-                <AppText style={styles.emoji}>{detail.emoji}</AppText>
-              </View>
+              <BrandLogo benefit={detail} />
               <View style={styles.flex}>
                 <AppText variant="caption" tone="muted">
                   {detail.brand}
@@ -159,7 +157,8 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
     </>
   );
 
-  return { content, sheets };
+  const open = (id: string) => setDetail(BENEFITS.find((b) => b.id === id) ?? null);
+  return { content, sheets, open };
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -169,6 +168,30 @@ function Fact({ label, value }: { label: string; value: string }) {
         {label}
       </AppText>
       <AppText variant="caption">{value}</AppText>
+    </View>
+  );
+}
+
+/** Logo real de la marca sobre fondo blanco; si no hay o no carga, el emoji sobre el color de la marca. */
+function BrandLogo({ benefit: b }: { benefit: Benefit }) {
+  const [failed, setFailed] = useState(false);
+  if (b.own) {
+    return (
+      <View style={[styles.brandBox, { backgroundColor: b.color }]} aria-hidden>
+        <BeloLogo width={42} />
+      </View>
+    );
+  }
+  if (b.site && !failed) {
+    return (
+      <View style={[styles.brandBox, styles.logoBox]} aria-hidden>
+        <Image source={{ uri: `https://www.google.com/s2/favicons?domain=${b.site}&sz=256` }} style={styles.logo} contentFit="contain" onError={() => setFailed(true)} />
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.brandBox, { backgroundColor: b.color }]}>
+      <AppText style={styles.emoji}>{b.emoji}</AppText>
     </View>
   );
 }
@@ -185,6 +208,8 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surfacePressed },
   brandBox: { width: 56, height: 56, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   emoji: { fontSize: 26, lineHeight: 32 },
+  logoBox: { backgroundColor: colors.white },
+  logo: { width: 38, height: 38, borderRadius: 8 },
   sheetList: { maxHeight: 360 },
   sheetItems: { gap: spacing.xs },
   option: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.transparent },

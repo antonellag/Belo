@@ -23,7 +23,7 @@ import { useSession } from '@/state/session';
 import { colors, gradients, motion, radius, sizes, spacing, type, type BeliColor } from '@/theme/tokens';
 
 /** Avisos de Beli en el carrusel violeta: los más importantes primero. */
-type BeliNote = { key: string; title: string; text: string; happy: boolean; to: '/beli' | '/cuenta' };
+type BeliNote = { key: string; title: string; text: string; happy: boolean; to: '/beli' | '/cuenta' | '/cuenta?tab=alcancia' };
 
 /** Novedades y publicidades del segundo carrusel. */
 const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string; to?: '/plan' | '/beli' | '/beli-card' | '/ingresar/platforms' }[] = [
@@ -83,13 +83,33 @@ export default function Inicio() {
   const planActive = world?.plan.status === 'active';
   const pendingCount = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
   const separatedUsd = world?.pockets.reduce((sum, p) => sum + p.filledThisMonthUsd, 0) ?? 0;
+  // Tarjetas de Beli: cada una dice algo distinto (lo que espera tu OK, lo último que dijo, una pregunta
+  // para conocerte, algo que encontró, tu plan y tus avisos). Nada se repite entre tarjetas.
   const notes: BeliNote[] = [];
-  if (busy) notes.push({ key: 'busy', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
-  if (pendingCount) notes.push({ key: 'pending', title: `${pendingCount} ${pendingCount === 1 ? 'operación espera' : 'operaciones esperan'} tu OK`, text: 'Lo que supera tus límites te lo pregunto antes. Tocá para revisarlo.', happy: false, to: '/beli' });
-  if (latest && !busy) notes.push({ key: 'latest', title: unreadChat > 0 ? 'Beli · nuevo' : 'Beli', text: latest.reply.text, happy: latest.reply.mood === 'contento' || latest.reply.mood === 'festeja', to: '/beli' });
-  if (planActive) notes.push({ key: 'plan', title: 'Tu plan está activo', text: `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`, happy: true, to: '/beli' });
-  else if (diagnosis) notes.push({ key: 'diag', title: 'Ya te conozco un poco', text: `Encontré ${diagnosis.findings.length} cosas de tu plata que te van a servir.`, happy: true, to: '/cuenta' });
-  for (const n of world?.notices.slice(0, 2) ?? []) notes.push({ key: n.id, title: n.title, text: n.body, happy: n.tone === 'success', to: '/beli' });
+  const titles: string[] = [];
+  const texts: string[] = [];
+  const add = (n: BeliNote) => {
+    const title = n.title.toLowerCase();
+    const text = n.text.toLowerCase();
+    // Se saltea si el título ya apareció (salvo "Beli") o si el texto ya está dicho, o contenido, en otra tarjeta.
+    if ((title !== 'beli' && titles.includes(title)) || texts.some((t) => t.includes(text) || text.includes(t))) return;
+    titles.push(title);
+    texts.push(text);
+    notes.push(n);
+  };
+  const question = diagnosis?.questions[0];
+  const finding = diagnosis?.findings[0];
+  if (busy) add({ key: 'busy', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
+  if (pendingCount) add({ key: 'pending', title: `${pendingCount} ${pendingCount === 1 ? 'operación espera' : 'operaciones esperan'} tu OK`, text: 'Lo que supera tus límites te lo pregunto antes. Tocá para revisarlo.', happy: false, to: '/beli' });
+  if (latest && !busy) add({ key: 'latest', title: unreadChat > 0 ? 'Beli · nuevo' : 'Beli', text: latest.reply.text, happy: latest.reply.mood === 'contento' || latest.reply.mood === 'festeja', to: '/beli' });
+  if (question) add({ key: 'question', title: 'Una pregunta para conocerte', text: question.text, happy: false, to: '/beli' });
+  if (planActive) add({ key: 'plan', title: 'Tu plan está activo', text: `Este mes separé USD ${formatNumber(separatedUsd, 0)} para tu base y tus metas.`, happy: true, to: '/cuenta?tab=alcancia' });
+  else if (finding) add({ key: 'finding', title: `Encontré esto · ${finding.figure}`, text: finding.text, happy: true, to: '/cuenta' });
+  for (const n of world?.notices.slice(0, 3) ?? []) {
+    // Los avisos de aprobación y de plan ya tienen su tarjeta.
+    if (pendingCount && n.title === 'Necesito tu aprobación') continue;
+    add({ key: n.id, title: n.title, text: n.body, happy: n.tone === 'success', to: '/beli' });
+  }
   if (!notes.length) notes.push({ key: 'hello', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
 
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
