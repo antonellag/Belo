@@ -69,6 +69,7 @@ actualizado: 2026-11-26
 - «Menú» pasa a llamarse **Descubrir** (título y barra de abajo): engloba Acciones y Beneficios.
 
 ## 2026-11-28
+- Home: en la fila «Cuenta disponible», el chevron para entrar a tu cuenta; el selector de moneda pasa a la fila del monto. Cada control queda junto a lo que afecta.
 - Finanzas: quedan Portfolio y Mercado (Cuenta pasa a Tu cuenta). Mercado se rehace con bandas de color, logos e ilustraciones: «Lo que te conviene» (seguir comprando, sumar, mantener), lo más elegido, tendencias, «Lo que hacen otros», categorías y todos los activos con lo tuyo marcado.
 - Tu cuenta: pestañas Cuenta (pesos o dólares: saldo, atajos, cotización, movimientos tuyos y de Beli, análisis) y Alcancía (objetivos, reservas, Beli Card e inversiones, con el plan de Beli). Reemplaza la pantalla de diagnóstico, que ahora vive dentro del análisis.
 - Ilustraciones oficiales de belo en las novedades de la home (Comprá afuera, Black Friday, Pix, Tus pesos rinden) y en las categorías de Mercado, que pasan al escenario azul noche y violeta. Estilo documentado en Dirección visual.
