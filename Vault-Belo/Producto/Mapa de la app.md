@@ -80,7 +80,7 @@ Se puede abrir directo: `/cuenta?tab=alcancia` o `/cuenta?moneda=USD`.
 | Air · Enviar | `/air/enviar` | Permiso de ubicación, búsqueda con radar y brillo arriba, "Todavía nada…", solicitud encontrada, Face ID | Funciona (ubicación y conexión simuladas) |
 
 ## 5. Pagar con QR (`/qr`)
-- **Escanear**: visor con línea que barre. La pill abre **"Tipo de cambio"** con Argentina (QR interoperable), Brasil (Pix), Colombia (Bre-B), Perú (Yape y Plin) y Bolivia (QR Simple). El visor "lee" un comercio de ejemplo y se paga con Face ID. **Funciona** (cámara simulada).
+- **Escanear**: visor con línea que barre. La pill abre **"Tipo de cambio"** con Argentina (QR interoperable), Brasil (Pix), Colombia (Bre-B), Perú (Yape y Plin) y Bolivia (QR Simple). El visor "lee" un comercio de ejemplo y abre una **pantalla aparte** (`/qr/pagar`): «¿Cuánto vas a pagar?», con el comercio, el monto en la moneda del país, tipo de cambio fuera de Argentina, costo y cuánto sale de tu cuenta. Se paga con Face ID y termina en «¡Pagaste…!». **Funciona** (cámara simulada).
 - **Mostrar QR**: código QR real que se renueva cada 30 s, "Pagás con" (Belo Lux, pesos o dólar digital), comercios, subte y colectivos. **Funciona como pantalla**.
 
 ## 6. Finanzas (`/finanzas`)
