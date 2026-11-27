@@ -14,10 +14,10 @@ actualizado: 2026-11-26
 ## Hecho el 27/11
 Correcciones de Anto pantalla por pantalla: novedad, home (avisos de Beli en carrusel, novedades, hoja de moneda), Ingresar, Cambiar, Enviar, Belo Air, QR, Beli Card (la plata del agente), Finanzas, Tarjetas (vitrina 3D, Local, Global LUX y Beli Card), Tu perfil y Servicios. Detalle en [[Registro de cambios]].
 
-## Qué sigue
-1. **Cargar la clave de la API de Claude** en `.env.local` y en Vercel, y probar el recorrido con IA (`npm run test:agent`).
-2. **Viernes 17 h**: llega el MCP de belo. Enchufar las herramientas que ya existen (ver [[Agente Beli#Cuando llegue el MCP (viernes 17 h)]]).
-3. Pasar a código los diseños de Figma de las pantallas de Beli.
-4. Publicar la versión web de la app en Vercel para el jurado (y sacar la protección de Vercel o usar un link para compartir).
-5. **Repositorio público**: revisar qué se publica (vault, fotos, logo de belo) antes de abrirlo.
-6. Registrar el belotag y publicar avances en Construye en Público (hasta el martes 1/12).
+## Qué sigue (para retomar)
+1. **Clave de la API de Claude**: cargarla en `.env.local` y en Vercel (variable `ANTHROPIC_API_KEY`) y probar el recorrido con IA (`npm run test:agent`). Sin clave, Beli responde en modo guion.
+2. **MCP de belo** (se publicaba el viernes 27/11 a las 17 h): enchufar las herramientas que ya existen. Ver [[Agente Beli#Cuando llegue el MCP (viernes 17 h)]].
+3. **Publicar la app web** en Vercel para el jurado (hoy Vercel publica la portada, la presentación, los prototipos y el backend en `/api`; la carpeta `mobile/` no se sube) y sacar la protección de Vercel o usar un link para compartir.
+4. **Repositorio público** (lo pide la consigna): revisar qué se publica (vault, foto de Anto, logo y fotos de belo) antes de abrirlo.
+5. Pantallas que quedan con «llega en el próximo paso»: tus datos, seguridad, pedir tarjeta física, billeteras, gift cards, recargas, hospedajes, ver un activo en Finanzas.
+6. Registrar el belotag y publicar en Construye en Público (hasta el martes 1/12).
