@@ -1,6 +1,6 @@
 ---
 tags: [belo, producto, app]
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 ---
 
 # Mapa de la app
@@ -43,7 +43,7 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 ## 3. Beli
 | Pantalla | Ruta | Qué hace | Estado |
 |---|---|---|---|
-| **Charla** | `/beli` | Mensajes de Beli con tarjetas (operaciones, aprobaciones, ofertas, metas, plan), "Cómo lo hice" con cada herramienta del MCP, preguntas del diagnóstico de a una, respuestas rápidas, meta nueva. Los avisos se marcan vistos de a uno al aparecer | Funciona |
+| **Beli** | `/beli` | Une al agente, las notificaciones y el soporte. Arriba, una barra fija con volver y **"?"** a la misma altura (hoja "¿Cómo funciona?": agente, notificaciones, soporte y dudas frecuentes que se le preguntan a Beli). Debajo, el título grande con la bajada, que sube al hacer scroll (queda "Beli" chico en la barra) mientras las pestañas quedan fijas. Pestañas: **Beli** (la charla, con separadores por día y la línea **"Nuevo"** donde arranca lo no leído; al entrar se abre ahí) y **Notificaciones** (arriba "Necesitan tu OK" con aprobar o rechazar, debajo los avisos de la cuenta con un puntito en los no leídos y "Marcar todas como leídas"). Cada pestaña muestra su contador | Funciona |
 | Tu cuenta | `/cuenta` | Qué tan bien te conoce, pendientes, ingresos de mayo a octubre, hallazgos, "Armar plan" | Funciona |
 | Tu plan | `/plan` | Salud del plan, base y metas que se prenden y apagan, activar con Face ID | Funciona |
 | **Beli Card** | `/beli-card` | Saldo que administra Beli, rendimiento estimado, cargar, congelar, presupuesto del mes, qué paga, metas, lo último que hizo | Funciona |

@@ -69,4 +69,8 @@ actualizado: 2026-11-26
 - «Menú» pasa a llamarse **Descubrir** (título y barra de abajo): engloba Acciones y Beneficios.
 
 ## 2026-11-28
+- Historial de `main` rehecho en 59 commits atómicos por sección y funcionalidad (Conventional Commits en español); cada uno compila y el código final es idéntico. Respaldo en la etiqueta `respaldo/historial-original`.
+- Reglas de trabajo: `CONTRIBUTING.md`, plantilla de PR y chequeos automáticos en GitHub Actions (tipos, lint, prueba del agente y formato del título). Ver [[Forma de trabajo]].
+- **Beli = agente + notificaciones + soporte.** Título con «?» y hoja «¿Cómo funciona?». Pestañas **Beli** (charla con separadores por día y «Nuevo»; al entrar arranca en lo no leído) y **Notificaciones** («Necesitan tu OK» arriba y los avisos de la cuenta con puntito de no leído). El globito de la home suma mensajes y avisos sin leer. El soporte es preguntarle a Beli: en modo guion responde dónde está tu plata, cuánto cuesta cambiar, qué puede hacer sola y cómo deshacer, y ya no guarda las preguntas como datos tuyos.
+- Home: en la fila «Cuenta disponible», el chevron para entrar a tu cuenta; el selector de moneda pasa a la fila del monto. Cada control queda junto a lo que afecta.
 - Finanzas: quedan Portfolio y Mercado (Cuenta pasa a Tu cuenta). Mercado se rehace con bandas de color, logos e ilustraciones: «Lo que te conviene» (seguir comprando, sumar, mantener), lo más elegido, tendencias, «Lo que hacen otros», categorías y todos los activos con lo tuyo marcado.
