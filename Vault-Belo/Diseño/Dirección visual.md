@@ -52,3 +52,28 @@ Tablero: [Propuesta Belo](https://ar.pinterest.com/antogisegon/propuesta-belo/) 
 - [Fitness app concept](https://ar.pinterest.com/pin/1125337025668233935/)
 
 Ver [[Personaje Beli]].
+
+## Ilustraciones de belo
+belo tiene un estilo propio de ilustración. Lo usamos en lo más visual: novedades de la home, recomendaciones, categorías y tarjetas promocionales.
+
+**Cómo es el estilo**
+- Isométrico, en 3D plano: el volumen sale de un canto negro, no de sombras realistas.
+- Objetos violeta saturado (`#5A34F0` a `#6E1CFF`) con un **contorno menta grueso**, como un neón.
+- **Hologramas**: a veces el objeto se dibuja solo con líneas menta y sale del celular con un haz de luz menta.
+- La **sonrisa de belo** o un ✓ en la pantalla del celular.
+- Escenario: fondo azul noche que se va a violeta (`#0A0628` a `#4B1FD8`). Sobre fondos claros o menta el contorno se pierde: no usarlas ahí.
+- Un objeto por ilustración y mucho aire. Detalles de línea fina (monedas, anillos) flotando.
+
+**Las que tenemos** (`mobile/assets/ilustraciones/`, componente `Illustration`)
+| Archivo | Qué muestra | Dónde va |
+|---|---|---|
+| `tienda-cripto` | Local "Virtual" con monedas cripto | Categoría Cripto en Mercado |
+| `celular-dolar` | Celular con un $ holográfico | Categoría Dólar digital, novedad "Tus pesos rinden" |
+| `tarjeta-global` | Tarjeta con el mundo saliendo del celular | Novedad "Comprá afuera" |
+| `posnet-tarjeta` | Posnet con la tarjeta belo y un ✓ | Novedad "Black Friday" |
+| `qr-pago` | QR holográfico y celular con ✓ | Novedad "Pagá con Pix" |
+| `tarjeta-belo` | Tarjeta belo con la sonrisa | Libre (tarjetas, Belo Lux) |
+| `belotag` | Chapitas con $BELOTAG | Libre (Enviar, Belotag) |
+
+Lo que es de **Beli** (Beli Card, sueldo propio) mantiene el arte propio de Beli; lo que es de **belo** usa sus ilustraciones. Para lo que no tiene PNG (Acciones, Oro) se dibuja en SVG con el mismo escenario.
+
