@@ -1,6 +1,6 @@
 ---
 tags: [belo, proyecto, decisiones]
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 ---
 
 # Decisiones
@@ -90,4 +90,48 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-27 · Beli Card: la plata del agente, para todo lo que hace sola
 - **Decisión:** la Beli Card es un saldo propio del agente que rinde, paga suscripciones y metas dentro de un presupuesto mensual y se puede congelar. Belo Lux es la tarjeta de la persona.
 - **Por qué:** deja una regla simple de confianza (lo de la Beli Card lo maneja Beli, lo demás no sin tu OK), limita el daño si algo sale mal y genera uso diario. Se habla de "rendimiento" y no de "inversiones" para no necesitar un socio CNV en la demo.
+
+## 2026-11-27 · La cuenta siempre a la vista
+- **Decisión:** nada por encima del saldo en la home. Los avisos de Beli van en un carrusel en la tarjeta violeta, debajo de las acciones.
+- **Por qué:** es lo más importante de la plataforma: la plata del usuario (Anto).
+
+## 2026-11-27 · Carruseles sin puntos
+- **Decisión:** la tarjeta siguiente asoma cortada al costado.
+- **Por qué:** se entiende que se desliza sin agregar elementos.
+
+## 2026-11-27 · Avisos que bajan al leerlos
+- **Decisión:** el número del globito baja de a uno a medida que cada mensaje aparece en la charla.
+- **Por qué:** pedido de Anto; se siente como leer notificaciones, no como borrarlas de golpe.
+
+## 2026-11-27 · Tipografía de la web
+- **Decisión:** Outfit fina para títulos y montos, Figtree para el resto, igual que la web de Beli.
+- **Por qué:** misma identidad en la presentación y en la app.
+
+## 2026-11-27 · Voseo en todos los textos
+- **Decisión:** los textos que pasa Anto se adaptan al voseo ("Elegí", "Acercá", "Solicitá").
+- **Por qué:** el resto de la app ya habla así.
+
+## 2026-11-27 · "Más" pasa a ser Belo Air
+- **Decisión:** la cuarta acción de la home es **Air**: pedir y mandar plata acercando los celulares.
+- **Por qué:** "Más" repetía acciones; Air es nuevo y muestra producto.
+
+## 2026-11-27 · Belo Lux vs Beli Card
+- **Decisión:** Belo Lux (Global LUX) es la tarjeta de la persona; la Beli Card es la plata del agente. En QR se paga con Belo Lux, pesos o dólares.
+- **Por qué:** aclaración de Anto. Ver [[Tarjetas]].
+
+## 2026-11-27 · Rendimiento, no inversiones
+- **Decisión:** la Beli Card y Finanzas hablan de "rendimiento estimado" del dólar digital. Invertir en acciones o fondos se muestra "con socio CNV" y las ideas son "información, no recomendación".
+- **Por qué:** que un agente invierta sin preguntar es administración de carteras y requiere un agente registrado en la CNV (el antecedente de ARGt). Ver [[Regulación CNV e inversiones]].
+
+## 2026-11-27 · Finanzas en lugar de "Mi dinero"
+- **Decisión:** la pestaña se llama Finanzas, con Cuenta, Portfolio y Mercado.
+- **Por qué:** "Mi dinero" no abarca Mercado (lo que todavía no tenés).
+
+## 2026-11-27 · Descubrir en lugar de "Menú"
+- **Decisión:** Menú pasa a ser un mercado de funcionalidades llamado **Descubrir**, con Acciones (servicios, ARCA, recargas, gift cards…) y Beneficios (descuentos con filtros). Lo que estaba en el menú (perfil, seguridad, lo que Beli sabe, permisos, demo) va a **Tu perfil**, tocando la foto.
+- **Por qué:** esas acciones no quedan bien entre las principales de la home; "Servicios" no englobaba los beneficios.
+
+## 2026-11-27 · Simular lo de afuera, con honestidad
+- **Decisión:** cámara del QR, ubicación y conexión entre celulares de Belo Air están simuladas en la web, y la app lo dice cuando corresponde. Los datos (precios, cotizaciones, beneficios) son de ejemplo y están en archivos propios.
+- **Por qué:** la demo tiene que funcionar en un navegador; la consigna excluye soluciones con datos reales.
 

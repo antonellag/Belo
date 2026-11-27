@@ -1,6 +1,6 @@
 ---
 tags: [belo, diseno]
-actualizado: 2026-11-25
+actualizado: 2026-11-27
 ---
 
 # Dirección visual
@@ -30,6 +30,18 @@ Igual en la web y en la app (desde el 26/11):
 - Tarjeta metálica o con brillo (tarjeta de Beli).
 - Hojas que suben desde abajo con vidrio.
 - Pantalla bloqueada con avisos apilados.
+
+## Movimiento
+Regla: **una animación protagonista por pantalla**; el resto, respuesta sutil al toque.
+- **Orbe viva de Beli**: los colores de adentro giran despacio y, cada 2 a 5 s, parpadea, mira a un costado o sonríe más. Solo donde Beli es protagonista (novedad y charla vacía).
+- **Carruseles**: sin puntos; la tarjeta siguiente asoma al costado para que se entienda que se desliza. Se arrastran con el dedo o el mouse.
+- **Hojas desde abajo**: para elegir (moneda, filtros, tipo de cambio, "¿Cómo funciona?"). No tapan toda la pantalla.
+- **Vitrina 3D de tarjetas**, **radar y brillo de Belo Air**, **visor del QR** con línea que barre.
+- Todo se apaga si el teléfono tiene "reducir movimiento".
+
+## Textos
+- Voseo rioplatense en toda la app ("Elegí", "Acercá", "¿Cuánto querés recibir?").
+- Montos siempre concretos; rendimientos y descuentos siempre "estimados".
 
 ## Referencias (Pinterest)
 Tablero: [Propuesta Belo](https://ar.pinterest.com/antogisegon/propuesta-belo/) (71 pines, pide iniciar sesión).
