@@ -1,0 +1,108 @@
+---
+tags: [belo, producto, app]
+actualizado: 2026-11-27
+---
+
+# Mapa de la app
+
+Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué funciona de verdad en la demo. Para el código, ver [[Arquitectura de la app]]; para el agente, [[Agente Beli]].
+
+> [!info] Qué significa "funciona"
+> **Funciona**: hace la operación sobre la cuenta simulada, pasa por el backend y queda en los movimientos.
+> **Simulado**: se ve y responde, pero la parte técnica de afuera (cámara, ubicación, conexión entre celulares) está fingida.
+> **Próximo paso**: muestra un aviso "llega en el próximo paso del prototipo".
+
+## Barra de abajo
+| Botón | Pantalla |
+|---|---|
+| Inicio | Home |
+| Finanzas | Cuenta, Portfolio y Mercado |
+| QR (centro) | Pagar con QR |
+| Tarjetas | Vitrina de tarjetas |
+| Descubrir | Acciones y Beneficios |
+
+## 1. Entrar
+| Pantalla | Ruta | Qué hace | Estado |
+|---|---|---|---|
+| Carga | — | Fondo violeta con el logo de belo | Funciona |
+| Bienvenida | `/bienvenida` | Carrusel con las 3 fotos oficiales | Funciona |
+| Iniciar sesión | `/iniciar-sesion` | Google, Apple o email | Simulado (entra como Anto) |
+| Código | `/codigo` | Código de 6 dígitos (`123456`) | Funciona |
+| Face ID | `/face-id` | Ofrece activarlo | Simulado en la web |
+| **Novedad "¡Conocé a Beli!"** | `/novedad` | Elegir el color de Beli y ver sus reglas. Orbe viva | Funciona |
+
+## 2. Home (`/inicio`)
+- **Saludo con tu foto** (toca → **Tu perfil**) y **globito de Beli** con contador de avisos sin ver (toca → charla).
+- **Cuenta disponible** siempre arriba. La moneda se elige en una **hoja** ("Elegí la moneda de referencia": ARS o USDT, con "¿Cómo funciona?").
+- Acciones: **Ingresar, Cambiar, Enviar, Air**.
+- **Carrusel de avisos de Beli** (tarjeta violeta): lo que espera tu OK, el último mensaje, el plan o el diagnóstico y los avisos. La tarjeta siguiente asoma al costado.
+- **Carrusel de novedades**: Beli Card, sueldo propio, Black Friday, comprar afuera, Pix, pesos que rinden.
+- **Movimientos**: los últimos (los apartados de Beli no se muestran acá, se ven en la charla).
+- Al entrar por primera vez después de la novedad, Beli analiza la cuenta sola y deja su mensaje.
+
+## 3. Beli
+| Pantalla | Ruta | Qué hace | Estado |
+|---|---|---|---|
+| **Charla** | `/beli` | Mensajes de Beli con tarjetas (operaciones, aprobaciones, ofertas, metas, plan), "Cómo lo hice" con cada herramienta del MCP, preguntas del diagnóstico de a una, respuestas rápidas, meta nueva. Los avisos se marcan vistos de a uno al aparecer | Funciona |
+| Tu cuenta | `/cuenta` | Qué tan bien te conoce, pendientes, ingresos de mayo a octubre, hallazgos, "Armar plan" | Funciona |
+| Tu plan | `/plan` | Salud del plan, base y metas que se prenden y apagan, activar con Face ID | Funciona |
+| **Beli Card** | `/beli-card` | Saldo que administra Beli, rendimiento estimado, cargar, congelar, presupuesto del mes, qué paga, metas, lo último que hizo | Funciona |
+
+## 4. Acciones de la home
+| Pantalla | Ruta | Qué hace | Estado |
+|---|---|---|---|
+| **Ingresar** | `/ingresar` | Las dos más usadas (pesos y USDT) y 5 categorías como botones | Pantalla lista; ingresar en sí es próximo paso |
+| Categoría de Ingresar | `/ingresar/[seccion]` | Monedas fiat (ARS, USD, Reales PIX, EUR, MEXt, CHLt, COLt, BOLt, PERt), plataformas (Airtm, Payoneer), dólares digitales (USDT, USDC), cripto (BTC, ETH, SOL), oro (XAUT), con rendimiento estimado | Igual que arriba |
+| **Cambiar** | `/cambiar` | Pagás / Recibís, MÁX, invertir monedas, cotización y costo del cambio | Funciona (ARS ⇄ USDT) |
+| **Enviar** | `/enviar` → `/enviar/[moneda]` → `/enviar/wallet` → `/enviar/destino` → `/enviar/monto` | Moneda, a dónde (belotag, CBU/CVU/alias, wallet, banco en Argentina, Airtm, Payoneer), red de la wallet, destinatario (pegar, QR o guardados), monto y Face ID | Funciona (el QR es simulado) |
+| **Belo Air** | `/air` | "Solicitá y enviá dinero acercando los celulares", con "¿Cómo funciona?" | Funciona |
+| Air · Solicitar | `/air/solicitar` | Monto cerrado o abierto, moneda, dividir entre 2 a 10 personas, espera con radar y brillo | Funciona (la otra persona es simulada) |
+| Air · Enviar | `/air/enviar` | Permiso de ubicación, búsqueda con radar y brillo arriba, "Todavía nada…", solicitud encontrada, Face ID | Funciona (ubicación y conexión simuladas) |
+
+## 5. Pagar con QR (`/qr`)
+- **Escanear**: visor con línea que barre. La pill abre **"Tipo de cambio"** con Argentina (QR interoperable), Brasil (Pix), Colombia (Bre-B), Perú (Yape y Plin) y Bolivia (QR Simple). El visor "lee" un comercio de ejemplo y se paga con Face ID. **Funciona** (cámara simulada).
+- **Mostrar QR**: código QR real que se renueva cada 30 s, "Pagás con" (Belo Lux, pesos o dólar digital), comercios, subte y colectivos. **Funciona como pantalla**.
+
+## 6. Finanzas (`/finanzas`)
+| Pestaña | Qué tiene |
+|---|---|
+| **Cuenta** | Tu plata en belo y rendimiento del mes, métricas, gráfico de ingresos y gastos, el plan de Beli con cada apartado y lo que logró Beli |
+| **Portfolio** | Valor total, variación del día, distribución (pesos, dólar digital, cripto, acciones, oro) y cada activo |
+| **Mercado** | Filtros, las más elegidas, tendencias con gráfico chico e ideas para invertir. Aclaración: información, no recomendación; acciones con socio CNV |
+
+Precios y tenencias de ejemplo. Ver un activo es próximo paso.
+
+## 7. Tarjetas
+| Pantalla | Ruta | Qué hace |
+|---|---|---|
+| **Vitrina** | `/tarjetas` | La tarjeta flota y gira en 3D pasando por las tres (como Revolut). Debajo, "Tus tarjetas" |
+| **Una tarjeta** | `/tarjetas/[id]` | La Local tiene pestañas **Virtual / Física**; la Global LUX y la Beli Card dicen "Solo virtual". Estado, saldo, ver datos o PIN (Face ID), pausar o congelar, billetera o detalle, beneficios |
+
+Ver [[Tarjetas]].
+
+## 8. Descubrir (`/menu`)
+- **Acciones**: buscador y grilla de íconos. Pagos y trámites (**Pagar servicios** y **ARCA** funcionan; recargas, SUBE y patentes son próximo paso), viajes y movilidad (Pix lleva al QR), gift cards.
+- **Beneficios**: filtros por categoría, método de pago y marca; 12 beneficios de ejemplo (YPF, Hard Rock, PedidosYa, hospedajes, Cabify…) con su detalle.
+
+| Pantalla | Ruta | Estado |
+|---|---|---|
+| Pagar servicios | `/servicios/pagar` | Funciona |
+| ARCA | `/servicios/arca` | Funciona (cuota y tope de la categoría, valores de ejemplo) |
+
+## 9. Tu perfil (`/perfil`, tocando tu foto)
+- **Lo que Beli sabe de vos**: cada dato con "Borrar". **Funciona**.
+- **Permisos de agentes**: reglas firmadas y qué hace Beli sola o pregunta. **Funciona** (solo lectura).
+- **Demo para el jurado**: cobro de USD 1.500, baja de la licuadora, sube el internet, vencen las expensas, llegan las suscripciones, reiniciar demo.
+- Tus datos y Seguridad: próximo paso.
+
+## Dónde están los datos de ejemplo
+| Archivo | Qué tiene |
+|---|---|
+| `agent/seed.ts` | La cuenta de Anto: movimientos, suscripciones, servicios, catálogo de precios, fechas de ofertas |
+| `mobile/src/data/deposit.ts` | Opciones de Ingresar y sus rendimientos |
+| `mobile/src/data/send.ts` | Formas de enviar, redes, destinatarios guardados, validaciones |
+| `mobile/src/data/qr.ts` | Países, cotizaciones, comercios, medios de pago |
+| `mobile/src/data/market.ts` | Activos, precios, tenencias, ideas |
+| `mobile/src/data/cards.ts` | Las tres tarjetas y sus datos |
+| `mobile/src/data/services.ts` | Acciones de Descubrir |
+| `mobile/src/data/benefits.ts` | Beneficios |

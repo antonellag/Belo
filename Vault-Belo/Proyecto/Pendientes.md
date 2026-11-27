@@ -1,6 +1,6 @@
 ---
 tags: [belo, proyecto, pendientes]
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 ---
 
 # Pendientes
@@ -9,6 +9,9 @@ actualizado: 2026-11-26
 0. Clave de la API de Claude en `.env.local` y en Vercel, y probar el agente con IA. Ver [[Agente Beli]].
 0. Viernes 17 h: enchufar el MCP de belo a las herramientas.
 0. Repositorio público (lo pide la consigna): decidir qué se publica.
+0. Publicar la app web en Vercel y sacar la protección (o link para compartir).
+0. Cámara para el QR y ubicación para Belo Air en el teléfono (hoy simuladas).
+0. Pantallas en «próximo paso»: tus datos, seguridad, pedir física, billeteras, gift cards, recargas, ver un activo.
 1. Devolución sobre el prototipo v3.
 2. Identidad en Figma: tokens (color, tipografía, radios, vidrio) y componentes de la demo.
 3. Beli en Figma: forma final, paleta de colores y 6 emociones animadas. Ver [[Personaje Beli]].

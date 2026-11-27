@@ -1,6 +1,6 @@
 ---
 tags: [belo, indice]
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 ---
 
 # Hackatón Belo — Inicio
@@ -10,13 +10,12 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 > [!tip] ¿Retomando el trabajo?
 > Empezá por [[Retomar acá]].
 
-## Estado actual (2026-11-26)
+## Estado actual (2026-11-27)
 
-- **Concepto definido:** «la app que te conoce». Asistente Beli + rediseño premium en negro con los colores de Belo como acento. Ver [[Concepto - Beli]].
-- **Prototipo vigente:** versión 3, clickeable y con datos de ejemplo. Ver [[Prototipos]].
-- **Identidad visual:** dirección definida, todavía sin diseño en Figma. Ver [[Dirección visual]] y [[Personaje Beli]].
-- **Agente funcionando:** backend con Claude, reglas y aprobación humana, conectado a la app. Ver [[Agente Beli]].
-- **Viernes 17 h:** belo publica su MCP y su API. Llevar las preguntas de [[Pendientes]].
+- **Consigna oficial** leída: el proyecto encaja con el reto (agente para freelancers). Ver [[Hackatón - consigna y contexto]].
+- **Agente Beli funcionando**: backend con Claude, motor de reglas y aprobación humana, con modo guion sin IA. Ver [[Agente Beli]].
+- **App completa para la demo**: novedad, home, charla con Beli, plan, Beli Card, Ingresar, Cambiar, Enviar, Belo Air, QR, Finanzas, Tarjetas, Descubrir y Tu perfil. Ver [[Mapa de la app]].
+- **Subido a GitHub** (`main`). Falta la clave de Claude en Vercel, enchufar el MCP de belo y publicar la app web. Ver [[Retomar acá]].
 
 ## Notas
 
@@ -35,11 +34,13 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 - [[China y Asia]]
 - [[Regulación CNV e inversiones]]
 - [[Fuentes]]
+- [[Referencias de diseño]]: lo que trajo Anto y dónde se usó
 
 ### Producto
 - [[Concepto - Beli]]
 - [[Funcionalidades]]
 - [[Agente Beli]]: el backend, las reglas y el recorrido de la demo
+- [[Mapa de la app]]: cada pantalla, cómo se llega y qué funciona
 - [[Herramientas MCP]]
 - [[Arquitectura de la app]]: tecnologías, estructura y flujo de inicio de sesión
 - [[Confianza y límites]]
@@ -47,6 +48,7 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 ### Diseño
 - [[Dirección visual]]
 - [[Personaje Beli]]
+- [[Tarjetas]]: Local, Global LUX y Beli Card
 
 ### Prototipos y presentación
 - [[Prototipos]]

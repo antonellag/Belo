@@ -1,6 +1,6 @@
 ---
 tags: [belo, producto, tecnico, arquitectura]
-actualizado: 2026-11-26
+actualizado: 2026-11-27
 ---
 
 # Arquitectura de la app
@@ -25,27 +25,57 @@ Una app **Expo (React Native) con TypeScript** que corre en iPhone, Android y we
 | Face ID | **expo-local-authentication** | Biometría nativa. En la web y en Expo Go se simula. |
 | Guardar la sesión | **expo-secure-store** | Guarda datos sensibles cifrados en el teléfono. En la web, memoria del navegador. |
 | Vibración sutil | **expo-haptics** | Respuesta táctil en las acciones importantes. |
-| Backend (próximo) | **Funciones de Vercel** en `/api` (TypeScript) | Mismo proyecto de Vercel que ya existe. Las claves quedan en variables de entorno, nunca en la app. |
-| Agente Beli (próximo) | **Claude con herramientas** que se llaman igual que las del MCP de belo, sobre datos simulados | Si el viernes dan el sandbox del MCP, se cambia la fuente de datos y nada más. Modelo a confirmar al implementarlo. |
+| Backend | **Funciones de Vercel** en `/api` (TypeScript) | Mismo proyecto de Vercel que ya existe. Las claves quedan en variables de entorno, nunca en la app. |
+| Agente Beli | **Claude Opus 5.5** con herramientas que se llaman igual que las del MCP de belo, sobre datos simulados, y un **motor de reglas** que decide cada operación | Cuando llegue el MCP se cambia la fuente de datos y nada más. Sin clave, responde en modo guion. Ver [[Agente Beli]]. |
+| Códigos QR | **react-native-qrcode-svg** | Genera el QR real de "Mostrar QR". |
+| Portapapeles | **expo-clipboard** | Botón "Pegar" en Enviar. |
 
 ## Cómo está organizado
 
 ```
-mobile/
-  app.json            configuración de la app (nombre, íconos, permisos de Face ID)
-  src/
-    app/              pantallas (cada archivo es una ruta)
-      _layout.tsx     raíz: tipografías, sesión y rutas protegidas
-      (auth)/         pantallas sin sesión: bienvenida, iniciar sesión, email, código, Face ID
-      (app)/          pantallas con sesión: novedad, inicio, beli (charla), cuenta, plan, menú
-    theme/tokens.ts   colores, espacios, radios, tipografía y tiempos de animación
-    components/ui/    componentes reutilizables: botón, texto, campo, código, pantalla
-    components/brand/ Beli, logo de belo e íconos de Google, Apple y mail
-    data/             acceso a datos: beli-api.ts llama al backend; beli-types.ts es la copia de los tipos
-    state/            sesión del usuario y estado de Beli (cuenta simulada y charla)
-    components/beli/  tarjetas de Beli: operaciones, aprobaciones, ofertas, metas, plan
-    lib/              ayudas, como la biometría con su versión simulada
+agent/                 núcleo del agente (lo usa el backend)
+  types.ts             la cuenta (World), operaciones, reglas, respuestas
+  seed.ts              cuenta simulada de Anto
+  engine.ts            motor de reglas, cuentas de plata, operaciones
+  tools.ts             herramientas con su par en el MCP de belo
+  prompts.ts           instrucciones de Beli
+  runner.ts            bucle con Claude
+  flows.ts             diagnóstico, plan, charla, eventos y decisiones (con modo guion)
+  http.ts              utilidades de las funciones (CORS, errores, migración)
+api/beli/              funciones de Vercel: world, diagnosis, plan, chat, event, decide
+server/                servidor local (npm run dev:api) y prueba de punta a punta (npm run test:agent)
+
+mobile/src/
+  app/                 pantallas (cada archivo es una ruta; ver [[Mapa de la app]])
+    (auth)/            sin sesión: bienvenida, iniciar sesión, email, código, Face ID
+    (app)/             con sesión: novedad, inicio, beli, cuenta, plan, beli-card, ingresar/, cambiar,
+                       enviar/, air/, qr, finanzas, tarjetas/, menu (Descubrir), servicios/, perfil
+  components/
+    ui/                botón, texto, campo, pantalla, Carousel (arrastre, la siguiente asoma), Sheet (hoja desde abajo), ListRow, Toast
+    brand/             Beli (orbe viva), logo, íconos
+    home/              barra de abajo, partes de la home, hoja de moneda
+    beli/              tarjetas de la charla de Beli
+    cards/             dibujo de las 3 tarjetas, vitrina 3D, pausa de tarjetas
+    air/               radar, brillo y "¿Cómo funciona?" de Belo Air
+    benefits/          beneficios con filtros
+    deposit/           filas de Ingresar
+  data/                acceso a datos y datos de ejemplo (beli-api.ts llama al backend; beli-types.ts es copia de agent/types.ts)
+  state/               sesión y estado de Beli (cuenta simulada, charla, avisos sin ver)
+  theme/tokens.ts      colores, espacios, radios, tipografía (Outfit + Figtree) y tiempos de animación
+  lib/                 biometría (simulada en la web), formato de números, guardado
 ```
+
+## Backend: endpoints
+| Endpoint | Qué hace |
+|---|---|
+| `GET /api/beli/world` | Cuenta inicial y si hay IA |
+| `POST /api/beli/diagnosis` | Diagnóstico, preguntas y mensaje para la home |
+| `POST /api/beli/plan` | Plan con las respuestas |
+| `POST /api/beli/chat` | Charla libre |
+| `POST /api/beli/event` | Algo que pasa en la cuenta: `income`, `price_drop`, `bill_increase`, `bill_due`, `month_start`, `subscriptions_due` |
+| `POST /api/beli/decide` | Decisiones de la persona (sin IA): `approve`, `reject`, `undo`, `activate_plan`, `set_mandate`, `add_goal`, `forget_fact`, `set_color`, `buy_offer`, `watch_product`, `convert`, `send`, `air_receive`, `card_freeze`, `card_top_up`, `pay_bill` |
+
+La cuenta simulada viaja en cada pedido (el backend no guarda nada) y se guarda en el teléfono. Si cambia `agent/types.ts`, correr `npm run sync:types`.
 
 ## Reglas del código
 1. **Ningún valor visual fuera de los tokens.** Colores, espacios, radios y tipografías salen de `theme/tokens.ts`. Cuando llegue la identidad final de Figma, se cambia ese archivo y se actualiza toda la app.
@@ -81,15 +111,18 @@ Carga violeta ──► Bienvenida (3 fotos) ──► Iniciar sesión ──►
 `Session` = `{ userId, name, handle, email, method }`.
 
 ## Cómo se prueba
-- **En el celular:** instalar Expo Go y correr `npx expo start` en la carpeta `mobile`; se escanea el QR.
-- **En la compu:** `npx expo start --web`.
-- **Verificación automática:** `npx tsc --noEmit` (tipos) y `npx expo lint` antes de cada subida.
-- Face ID real necesita una compilación propia (no funciona en Expo Go); mientras tanto se simula.
+- **Backend local:** `npm run dev:api` en la raíz (puerto 3001). La clave de Claude va en `.env.local` (ver `.env.example`).
+- **App en la compu:** `npx expo start --web` en `mobile/`. Busca el backend en `localhost:3001`.
+- **App en el celular:** Expo Go escaneando el QR de `npx expo start`. Busca el backend en la IP de la compu.
+- **Prueba de punta a punta del agente:** `npm run test:agent`.
+- **Antes de subir:** `npm run typecheck` (raíz), `npx tsc --noEmit` y `npx expo lint` (mobile).
+- Face ID, cámara y ubicación reales necesitan una compilación propia; en la web se simulan.
 
 ## Próximos pasos
-1. ~~Home nueva (diseño de Figma) con su barra de navegación.~~ Hecha: saldo, acciones, diagnóstico, carrusel, movimientos, barra con QR; Beli con avisos y ayuda; menú con cerrar sesión.
-2. ~~Beli como asistente: charla y avisos.~~ Hecho. Falta la voz.
-3. ~~Backend en `/api` con el agente y las herramientas del MCP.~~ Hecho: ver [[Agente Beli]].
-4. Publicar la versión web en Vercel para el jurado.
+1. Clave de Claude en Vercel y prueba con IA.
+2. Enchufar el MCP de belo.
+3. Publicar la versión web de la app en Vercel para el jurado.
+4. Cámara (`expo-camera`) para el QR y ubicación (`expo-location`) para Belo Air en el teléfono.
+5. Voz de Beli.
 
 Relacionado: [[Herramientas MCP]], [[Confianza y límites]], [[Dirección visual]], [[Personaje Beli]], [[Repositorio y deploy]].
