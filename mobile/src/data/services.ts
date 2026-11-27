@@ -2,7 +2,7 @@
  * Mercado de servicios (pestaña Menú): todo lo que se puede hacer con belo además de lo principal de la home.
  * `route` = funciona en la demo; sin route, queda listo para conectar.
  */
-export type Service = { id: string; emoji: string; title: string; detail: string; route?: '/servicios/pagar' | '/servicios/arca' | '/qr' | '/air' | '/enviar' | '/beli-card'; keywords?: string };
+export type Service = { id: string; emoji: string; title: string; detail: string; route?: '/servicios/pagar' | '/servicios/arca' | '/qr'; keywords?: string };
 export type ServiceGroup = { id: string; title: string; items: Service[] };
 
 export const SERVICE_GROUPS: ServiceGroup[] = [
@@ -35,15 +35,6 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
       { id: 'streaming', emoji: '🎬', title: 'Streaming', detail: 'Netflix, Spotify y más', keywords: 'netflix spotify disney streaming' },
       { id: 'compras', emoji: '🛍️', title: 'Gift cards de compras', detail: 'Amazon, Google Play y App Store', keywords: 'amazon google play apple gift' },
       { id: 'entradas', emoji: '🎟️', title: 'Entradas', detail: 'Recitales, cine y teatro', keywords: 'entradas recital cine teatro' },
-    ],
-  },
-  {
-    id: 'plata',
-    title: 'Tu plata',
-    items: [
-      { id: 'air', emoji: '📲', title: 'Belo Air', detail: 'Pedí y mandá plata acercando celulares', route: '/air', keywords: 'air cobrar' },
-      { id: 'enviar', emoji: '↗️', title: 'Enviar a otro país', detail: 'A wallets, Airtm y Payoneer', route: '/enviar', keywords: 'enviar exterior wallet airtm payoneer' },
-      { id: 'belicard', emoji: '✨', title: 'Beli Card', detail: 'La plata que administra Beli', route: '/beli-card', keywords: 'beli tarjeta agente' },
     ],
   },
 ];

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useBenefits } from '@/components/benefits/Benefits';
 import { BottomNav } from '@/components/home/BottomNav';
 import { AppText } from '@/components/ui/AppText';
 import { useToast } from '@/components/ui/Toast';
@@ -19,7 +20,9 @@ export default function Menu() {
   const router = useRouter();
   const toast = useToast(sizes.nav + spacing.lg);
   const [query, setQuery] = useState('');
+  const [tab, setTab] = useState<'acciones' | 'beneficios'>('acciones');
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
+  const benefits = useBenefits((b) => (b.method === 'qr' ? router.push('/qr') : router.push('/tarjetas')));
 
   const q = norm(query.trim());
   const match = (s: Service) => !q || norm(`${s.title} ${s.detail} ${s.keywords ?? ''}`).includes(q);
@@ -31,9 +34,24 @@ export default function Menu() {
       <SafeAreaView edges={['top']} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.head}>
-            <AppText variant="title">Servicios</AppText>
+            <AppText variant="title">Descubrir</AppText>
             <AppText tone="muted">Todo lo que podés hacer con belo</AppText>
           </View>
+
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {(['acciones', 'beneficios'] as const).map((t) => (
+              <Pressable key={t} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} style={[styles.tab, tab === t && styles.tabOn]}>
+                <AppText variant="bodyStrong" tone={tab === t ? 'default' : 'muted'}>
+                  {t === 'acciones' ? 'Acciones' : 'Beneficios'}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+
+          {tab === 'beneficios' ? (
+            benefits.content
+          ) : (
+          <>
 
           <TextInput value={query} onChangeText={setQuery} placeholder="Buscar: luz, Steam, hotel, SUBE…" placeholderTextColor={colors.textDim} style={styles.search} accessibilityLabel="Buscar un servicio" autoCorrect={false} />
 
@@ -62,11 +80,14 @@ export default function Menu() {
           ) : (
             <AppText tone="muted">No encontré «{query}». Probá con otra palabra.</AppText>
           )}
+          </>
+          )}
         </ScrollView>
       </SafeAreaView>
       <View style={styles.nav}>
         <BottomNav active="menu" onUnavailable={soon} onQr={() => router.push('/qr')} />
       </View>
+      {benefits.sheets}
       {toast.node}
     </View>
   );
@@ -77,6 +98,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: sizes.nav + sizes.qr, gap: spacing.lg },
   head: { gap: spacing.xxs, marginTop: spacing.sm },
+  tabs: { flexDirection: 'row', padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.xs, borderRadius: radius.pill },
+  tabOn: { backgroundColor: colors.surfacePressed },
   search: { height: 48, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16, ...noFocusRing },
   group: { gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
