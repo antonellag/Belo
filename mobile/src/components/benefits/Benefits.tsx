@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { BeloLogo } from '@/components/brand/BeloLogo';
 import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +20,7 @@ const FILTER_TITLE: Record<FilterKey, string> = { category: 'Categoría', method
  * Devuelve dos partes: `content` va dentro de la lista que se desplaza y `sheets` al nivel de la pantalla
  * (si no, la barra de abajo tapa las hojas).
  */
-export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; sheets: ReactNode } {
+export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; sheets: ReactNode; open: (id: string) => void } {
   const [filters, setFilters] = useState<Filters>({ category: null, method: null, brand: null });
   const [picker, setPicker] = useState<FilterKey | null>(null);
   const [detail, setDetail] = useState<Benefit | null>(null);
@@ -156,7 +157,8 @@ export function useBenefits(onUse: (b: Benefit) => void): { content: ReactNode; 
     </>
   );
 
-  return { content, sheets };
+  const open = (id: string) => setDetail(BENEFITS.find((b) => b.id === id) ?? null);
+  return { content, sheets, open };
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -173,6 +175,13 @@ function Fact({ label, value }: { label: string; value: string }) {
 /** Logo real de la marca sobre fondo blanco; si no hay o no carga, el emoji sobre el color de la marca. */
 function BrandLogo({ benefit: b }: { benefit: Benefit }) {
   const [failed, setFailed] = useState(false);
+  if (b.own) {
+    return (
+      <View style={[styles.brandBox, { backgroundColor: b.color }]} aria-hidden>
+        <BeloLogo width={42} />
+      </View>
+    );
+  }
   if (b.site && !failed) {
     return (
       <View style={[styles.brandBox, styles.logoBox]} aria-hidden>
