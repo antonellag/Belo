@@ -1,6 +1,6 @@
 ---
 tags: [belo, proyecto]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Registro de cambios
@@ -25,3 +25,10 @@ actualizado: 2026-11-25
 - App móvil: botón de pago con el anillo centrado y completo; Beli ya no se dibuja como un cuadrado en la web (nombre único por Beli).
 - App móvil: pantalla "Tu cuenta", enfocada en el plan para que Beli empiece a administrar: qué tan bien te conozco, pendientes (solo lo que falta saber), ingresos de mayo a octubre con tu gasto y lo que encontró Beli. Sin movimientos. Llevan ahí la tarjeta "Ya te conozco un poco" y la flecha de "Rindiendo".
 - App móvil: "Tu cuenta" termina con el botón "Armar plan", que lleva a "Tu plan" (como en el v3): salud del plan (Sano, Exigente, No alcanza), base y metas que se prenden y apagan, nueva meta y botón "Activar plan" (se desactiva si el plan no alcanza). Al activarlo, Beli confirma cuánto separa por mes y vuelve al inicio.
+
+## 2026-11-26
+- Consigna oficial incorporada al vault. El proyecto encaja con el reto (agente para freelancers). Ver [[Hackatón - consigna y contexto]].
+- **Agente Beli**: backend en `/api/beli` (world, diagnosis, plan, chat, event, decide) con Claude y 18 herramientas con su par en el MCP. Motor de reglas que decide si cada operación se hace sola, espera aprobación o se bloquea. Modo guion sin IA. Perfil simulado de Anto (freelance, monotributista, ingresos que varían 3,1 veces). Ver [[Agente Beli]].
+- App: pantalla de novedad "¡Conocé a Beli!" con color, mensaje de Beli en la home con contador, charla con preguntas del diagnóstico, tarjetas de operaciones (aprobar con Face ID, rechazar, deshacer), ofertas con historial de precio y Black Friday, meta cumplida y meta nueva. Activar el plan pide Face ID. Panel de demo en el menú para simular cobros, precios y servicios. La home, Tu cuenta y Tu plan leen la cuenta simulada real.
+- Prueba de punta a punta (`npm run test:agent`) y en la app web: todo el recorrido funciona en modo guion.
+

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { useToast } from '@/components/ui/Toast';
 import { activatePlan, getPlanProposal } from '@/data/plan';
+import { authenticate } from '@/lib/biometrics';
 import type { PlanCategory, PlanItem, PlanProposal } from '@/data/types';
 import { formatNumber } from '@/lib/format';
 import { planHealth, planMonthlyUsd, type PlanHealth } from '@/lib/plan';
@@ -24,6 +25,8 @@ const ICON: Record<PlanCategory, (color: string) => ReactNode> = {
   trip: (c) => <SunIcon color={c} />,
   course: (c) => <SparkIcon color={c} />,
   car: (c) => <CarIcon color={c} />,
+  home: (c) => <SparkIcon color={c} />,
+  other: (c) => <SparkIcon color={c} />,
 };
 
 const HEALTH_COLOR: Record<PlanHealth['level'], string> = { ok: colors.mint, warn: colors.amber, risk: colors.danger };
@@ -68,9 +71,16 @@ export default function Plan() {
 
   const activate = async () => {
     setActivating(true);
+    // Activar el plan es firmar las reglas de Beli: se confirma con Face ID.
+    const auth = await authenticate('Firmá las reglas de Beli');
+    if (!auth.ok) {
+      setActivating(false);
+      if (auth.reason !== 'cancelled') toast.show('No pude confirmar con Face ID. Probá de nuevo.');
+      return;
+    }
     try {
-      const { activeFrom } = await activatePlan([...selected]);
-      toast.show(`Listo. Desde el ${activeFrom} separo USD ${formatNumber(monthly, 0)} por mes para tu base y tus metas.`);
+      await activatePlan([...selected]);
+      toast.show(`Listo. Cada vez que cobres separo USD ${formatNumber(monthly, 0)} por mes para tu base y tus metas.`);
       setTimeout(() => router.replace('/inicio'), 2200);
     } catch {
       toast.show('No pude activar el plan. Probá de nuevo.');

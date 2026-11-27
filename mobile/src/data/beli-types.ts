@@ -1,0 +1,345 @@
+/**
+ * Tipos del dominio de Beli. Son el contrato entre el backend (/api) y la app.
+ * La app usa una copia (mobile/src/data/beli-types.ts): después de cambiar este archivo, corré `npm run sync:types`.
+ *
+ * Todos los datos son simulados e imitan los productos de belo. Ningún dato es de una persona real.
+ */
+
+/** ARS = pesos. USD = dólares digitales (USDT/USDC) en la cuenta de belo. */
+export type Currency = 'ARS' | 'USD';
+
+export type Money = { currency: Currency; amount: number };
+
+/** Fecha en formato AAAA-MM-DD. La demo tiene su propio reloj (World.today). */
+export type IsoDate = string;
+
+export type MovementCategory =
+  | 'clientes'
+  | 'alquiler'
+  | 'supermercado'
+  | 'delivery'
+  | 'transporte'
+  | 'servicios'
+  | 'suscripciones'
+  | 'monotributo'
+  | 'salidas'
+  | 'salud'
+  | 'compras'
+  | 'ahorro'
+  | 'cambio'
+  | 'otros';
+
+export type Movement = {
+  id: string;
+  date: IsoDate;
+  title: string;
+  category: MovementCategory;
+  /** Positivo = entra plata. Negativo = sale. */
+  amount: Money;
+  /** Cobro del exterior facturado con Factura E (pista de que es monotributista). */
+  invoice?: 'E';
+  /** Lo que Beli aprendió de este movimiento (ej.: "es el alquiler"). */
+  note?: string;
+  /** Operación de Beli que generó este movimiento, si la hubo. */
+  operationId?: string;
+};
+
+export type Subscription = {
+  id: string;
+  name: string;
+  amount: Money;
+  /** Día del mes en que se cobra. */
+  day: number;
+  /** Días desde la última vez que se usó (dato simulado de uso). */
+  lastUsedDays: number;
+  active: boolean;
+};
+
+export type Bill = {
+  id: string;
+  name: string;
+  provider: string;
+  amount: Money;
+  /** Día del mes en que vence. */
+  dueDay: number;
+  /** Si Beli lo paga solo (con el mandato activo). */
+  autopay: boolean;
+  /** Monto anterior, si subió. */
+  previousAmount?: number;
+  paidThisMonth: boolean;
+};
+
+export type Monotributo = {
+  category: string;
+  /** Cuota mensual (incluye jubilación y obra social). */
+  monthlyFeeArs: number;
+  /** Tope anual de facturación de la categoría. */
+  annualCapArs: number;
+  /** Lo facturado en los últimos 12 meses. */
+  billedLast12Ars: number;
+};
+
+/** Algo que Beli recuerda de la persona. Se puede ver y borrar desde "Tu control". */
+export type Fact = { id: string; text: string; source: 'conversacion' | 'movimientos' | 'pregunta'; date: IsoDate };
+
+export type Profile = {
+  name: string;
+  handle: string;
+  occupation: string;
+  city: string;
+  /** null = todavía no sabemos. false = no es monotributista. */
+  monotributo: Monotributo | false | null;
+  /** Cuánto necesita por mes para vivir, en pesos (si lo contó). */
+  monthlyNeedArs?: number;
+  facts: Fact[];
+  /** Color de Beli elegido en la bienvenida. */
+  beliColor: string;
+};
+
+export type PlanCategory = 'emergency' | 'retirement' | 'taxes' | 'laptop' | 'trip' | 'course' | 'car' | 'home' | 'other';
+
+/** Apartado (evolución de las Alcancías): plata separada para algo. */
+export type Pocket = {
+  id: string;
+  kind: 'base' | 'goal' | 'salary' | 'cushion';
+  category: PlanCategory;
+  name: string;
+  /** Saldo del apartado, en dólares. */
+  balanceUsd: number;
+  /** Meta: cuánto hace falta juntar. */
+  targetUsd?: number;
+  /** Meta: para cuándo. */
+  dueDate?: IsoDate;
+  /** Cuánto separa el plan por mes. */
+  monthlyUsd: number;
+  /** Lo que ya separó este mes (se reinicia el 1°). */
+  filledThisMonthUsd: number;
+  status: 'active' | 'reached' | 'done' | 'paused';
+  /** Producto asociado a la meta, si Beli lo puede comprar. */
+  productQuery?: string;
+};
+
+export type PlanItem = {
+  id: string;
+  kind: 'base' | 'goal';
+  category: PlanCategory;
+  name: string;
+  detail: string;
+  monthlyUsd: number;
+  targetUsd?: number;
+  dueDate?: IsoDate;
+  recommended?: boolean;
+  productQuery?: string;
+};
+
+export type PlanHealth = { level: 'ok' | 'warn' | 'risk'; label: string; message: string; cushionUsd: number; meterPct: number };
+
+export type Plan = {
+  status: 'none' | 'proposed' | 'active';
+  avgIncomeUsd: number;
+  /** Sueldo propio por mes, en dólares (se paga en pesos). */
+  salaryUsd: number;
+  /** Cuánto del sueldo de este mes ya se separó y pasó a pesos. */
+  salaryFilledThisMonthUsd: number;
+  /** Lo que Beli propone (solo en status 'proposed'). */
+  items: PlanItem[];
+  selectedIds: string[];
+  /** Por qué Beli propone este plan, en simple. */
+  rationale?: string;
+  activeFrom?: IsoDate;
+};
+
+/** Lo que Beli puede hacer: 'auto' lo hace solo dentro de los límites, 'ask' siempre pregunta, 'off' no lo hace. */
+export type Permission = 'auto' | 'ask' | 'off';
+
+export type ActionType = 'move_to_pocket' | 'convert' | 'pay_bill' | 'pay_subscription' | 'card_purchase' | 'transfer_to_person' | 'cancel_subscription';
+
+/** Las reglas de Beli (el mandato que firma la persona). */
+export type Mandate = {
+  signed: boolean;
+  signedAt?: IsoDate;
+  /** Máximo por operación que Beli hace sola, en dólares. */
+  perOperationLimitUsd: number;
+  /** Máximo que Beli mueve sola por mes, en dólares. */
+  monthlyLimitUsd: number;
+  /** Presupuesto mensual de la tarjeta de Beli, en dólares. */
+  cardBudgetUsd: number;
+  usedThisMonthUsd: number;
+  cardSpentThisMonthUsd: number;
+  /** Horas para deshacer una operación automática. */
+  undoHours: number;
+  permissions: Record<ActionType, Permission>;
+};
+
+export type OperationStatus = 'executed' | 'pending' | 'rejected' | 'undone' | 'blocked';
+
+/** Cada cosa que Beli hace o propone queda registrada acá. */
+export type Operation = {
+  id: string;
+  type: ActionType;
+  status: OperationStatus;
+  /** Título corto: "Separé USD 60 para impuestos". */
+  title: string;
+  /** Monto principal. */
+  amount: Money;
+  /** Equivalente en dólares, para comparar contra los límites. */
+  amountUsd: number;
+  /** Lo que recibe (en conversiones). */
+  received?: Money;
+  from: string;
+  to: string;
+  /** Por qué lo hizo, en simple (lo escribe Beli). */
+  reason: string;
+  /** Qué regla aplicó: "Dentro de tu límite de USD 500 por operación". */
+  rule: string;
+  createdAt: string;
+  undoUntil?: string;
+  /** Datos para ejecutarla cuando se apruebe. */
+  payload: OperationPayload;
+};
+
+export type OperationPayload =
+  | { kind: 'move_to_pocket'; pocketId: string; amountUsd: number; fromPocketId?: string }
+  | { kind: 'convert'; from: Currency; to: Currency; amount: number; fromPocketId?: string }
+  | { kind: 'pay_bill'; billId: string }
+  | { kind: 'pay_subscription'; subscriptionId: string }
+  | { kind: 'cancel_subscription'; subscriptionId: string }
+  | { kind: 'card_purchase'; offerId: string; pocketId?: string }
+  | { kind: 'transfer_to_person'; to: string; amount: Money };
+
+export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
+
+export type Offer = {
+  id: string;
+  productId: string;
+  store: string;
+  /** Precio en la moneda de la tienda. */
+  price: Money;
+  /** Precio en dólares, para comparar. */
+  priceUsd: number;
+  shipping: string;
+  abroad: boolean;
+  note?: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  keywords: string[];
+  offers: Offer[];
+  /** Precio más bajo de los últimos 90 días, en dólares. */
+  low90Usd: number;
+  /** Historial semanal del mejor precio, en dólares (más viejo primero). */
+  historyUsd: number[];
+};
+
+export type SaleEvent = { id: string; name: string; start: IsoDate; end: IsoDate; expectedDiscountPct: number; categories: string[] };
+
+export type WatchItem = { id: string; productId: string; name: string; targetUsd: number; pocketId?: string; createdAt: IsoDate };
+
+export type FxRates = {
+  /** Pesos que recibís por cada dólar que vendés. */
+  usdArsSell: number;
+  /** Pesos que pagás por cada dólar que comprás. */
+  usdArsBuy: number;
+  /** Rendimiento anual estimado de cada moneda (nunca garantizado). */
+  apyEstimated: Record<Currency, number>;
+};
+
+/** Todo el estado simulado de la cuenta. Viaja entre la app y el backend en cada pedido. */
+export type World = {
+  version: 1;
+  today: IsoDate;
+  profile: Profile;
+  balances: Record<Currency, number>;
+  movements: Movement[];
+  subscriptions: Subscription[];
+  bills: Bill[];
+  pockets: Pocket[];
+  plan: Plan;
+  mandate: Mandate;
+  operations: Operation[];
+  notices: Notice[];
+  watchlist: WatchItem[];
+  catalog: Product[];
+  saleEvents: SaleEvent[];
+  fx: FxRates;
+  /** Contador para ids nuevos (determinístico). */
+  seq: number;
+  /** Etapa de la demo, para que la app sepa qué mostrar. */
+  stage: 'new' | 'onboarded' | 'diagnosed' | 'planning' | 'plan_active';
+};
+
+// ── Respuestas de Beli ────────────────────────────────────────────────────────
+
+export type Mood = 'tranqui' | 'escucha' | 'piensa' | 'contento' | 'preocupado' | 'festeja';
+
+export type Question = { id: string; text: string; options: string[]; allowFreeText: boolean };
+
+export type Finding = { id: string; figure: string; title: string; text: string; proposal?: string; severity: 'info' | 'attention' | 'opportunity' };
+
+export type Card =
+  | { type: 'operation'; operation: Operation }
+  | { type: 'approval'; operation: Operation }
+  | { type: 'offers'; product: { id: string; name: string; low90Usd: number; historyUsd: number[] }; offers: Offer[]; bestOfferId: string; saleEvent?: SaleEvent }
+  | { type: 'goal_reached'; pocket: Pocket }
+  | { type: 'goal_done'; pocket: Pocket }
+  | { type: 'finding'; finding: Finding }
+  | { type: 'plan'; plan: Plan; health: PlanHealth }
+  | { type: 'bill_impact'; bill: Bill; deltaArs: number; deltaPctOfIncome: number };
+
+export type BeliReply = {
+  text: string;
+  mood: Mood;
+  cards: Card[];
+  question?: Question;
+  quickReplies: string[];
+};
+
+/** Rastro de lo que hizo Beli, para mostrarlo en la app (transparencia). */
+export type TraceStep = {
+  tool: string;
+  /** Herramienta del MCP de belo que corresponde (o la que proponemos sumar). */
+  mcp: string;
+  mcpStatus: 'belo' | 'propuesta' | 'interna';
+  label: string;
+  ok: boolean;
+};
+
+export type Diagnosis = {
+  knownPct: number;
+  period: string;
+  incomeUsd: { month: string; usd: number }[];
+  spendUsd: number;
+  findings: Finding[];
+  questions: Question[];
+};
+
+/** Lo que devuelve cada endpoint de Beli. */
+export type AgentResult<T = undefined> = {
+  world: World;
+  reply: BeliReply;
+  trace: TraceStep[];
+  /** 'claude' si pensó el modelo, 'guion' si respondió el modo sin IA. */
+  engine: 'claude' | 'guion';
+  data?: T;
+};
+
+export type BeliEvent =
+  | { type: 'income'; amountUsd: number; payer: string }
+  | { type: 'price_drop'; productId: string; newPriceUsd: number }
+  | { type: 'bill_increase'; billId: string; newAmountArs: number }
+  | { type: 'bill_due'; billId: string }
+  | { type: 'month_start' };
+
+export type Decision =
+  | { type: 'approve'; operationId: string }
+  | { type: 'reject'; operationId: string }
+  | { type: 'undo'; operationId: string }
+  | { type: 'activate_plan'; selectedIds: string[] }
+  | { type: 'set_mandate'; mandate: Partial<Pick<Mandate, 'perOperationLimitUsd' | 'monthlyLimitUsd' | 'cardBudgetUsd' | 'permissions'>> }
+  | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; productQuery?: string }
+  | { type: 'forget_fact'; factId: string }
+  | { type: 'buy_offer'; offerId: string; pocketId?: string }
+  | { type: 'watch_product'; productId: string; targetUsd: number; pocketId?: string }
+  | { type: 'set_color'; color: string };

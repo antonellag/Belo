@@ -1,6 +1,6 @@
 ---
 tags: [belo, producto, tecnico, arquitectura]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Arquitectura de la app
@@ -37,12 +37,13 @@ mobile/
     app/              pantallas (cada archivo es una ruta)
       _layout.tsx     raíz: tipografías, sesión y rutas protegidas
       (auth)/         pantallas sin sesión: bienvenida, iniciar sesión, email, código, Face ID
-      (app)/          pantallas con sesión: inicio (por ahora un marcador)
+      (app)/          pantallas con sesión: novedad, inicio, beli (charla), cuenta, plan, menú
     theme/tokens.ts   colores, espacios, radios, tipografía y tiempos de animación
     components/ui/    componentes reutilizables: botón, texto, campo, código, pantalla
     components/brand/ Beli, logo de belo e íconos de Google, Apple y mail
-    data/             acceso a datos simulado, con la firma de la API real
-    state/            sesión del usuario
+    data/             acceso a datos: beli-api.ts llama al backend; beli-types.ts es la copia de los tipos
+    state/            sesión del usuario y estado de Beli (cuenta simulada y charla)
+    components/beli/  tarjetas de Beli: operaciones, aprobaciones, ofertas, metas, plan
     lib/              ayudas, como la biometría con su versión simulada
 ```
 
@@ -87,8 +88,8 @@ Carga violeta ──► Bienvenida (3 fotos) ──► Iniciar sesión ──►
 
 ## Próximos pasos
 1. ~~Home nueva (diseño de Figma) con su barra de navegación.~~ Hecha: saldo, acciones, diagnóstico, carrusel, movimientos, barra con QR; Beli con avisos y ayuda; menú con cerrar sesión.
-2. Beli como asistente: charla, voz y avisos.
-3. Backend en `/api` con el agente y las herramientas del MCP.
+2. ~~Beli como asistente: charla y avisos.~~ Hecho. Falta la voz.
+3. ~~Backend en `/api` con el agente y las herramientas del MCP.~~ Hecho: ver [[Agente Beli]].
 4. Publicar la versión web en Vercel para el jurado.
 
 Relacionado: [[Herramientas MCP]], [[Confianza y límites]], [[Dirección visual]], [[Personaje Beli]], [[Repositorio y deploy]].

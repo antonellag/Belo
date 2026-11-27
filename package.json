@@ -1,0 +1,22 @@
+{
+  "name": "beli-backend",
+  "private": true,
+  "description": "Backend de Beli: agente con las herramientas del MCP de belo sobre datos simulados. Funciones de Vercel en /api.",
+  "scripts": {
+    "dev:api": "tsx watch server/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test:agent": "tsx server/smoke.ts",
+    "sync:types": "cp agent/types.ts mobile/src/data/beli-types.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

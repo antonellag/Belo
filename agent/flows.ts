@@ -1,0 +1,487 @@
+/**
+ * Flujos de Beli. Cada uno intenta con Claude y, si no hay IA disponible o falla, responde en "modo guion":
+ * mismas operaciones y mismas reglas, con textos armados. Así la demo nunca se cae.
+ */
+import {
+  activatePlan,
+  addGoal,
+  applyBillIncrease,
+  applyIncome,
+  applyPriceDrop,
+  approve,
+  ars,
+  buildDiagnosis,
+  EngineError,
+  knownPct,
+  money,
+  offersCard,
+  planHealth,
+  pocketById,
+  proposeOperation,
+  allocateIncome,
+  reject,
+  saveFact,
+  scriptedPlanItems,
+  searchCatalog,
+  setProposedPlan,
+  undo,
+  usd,
+  watchProduct,
+} from './engine';
+import { TASKS } from './prompts';
+import { AgentUnavailable, agentAvailable, runAgent } from './runner';
+import type { RunContext, ToolName } from './tools';
+import type { AgentResult, BeliEvent, BeliReply, Card, Decision, Diagnosis, Mood, Plan, PlanHealth, TraceStep, World } from './types';
+
+const clone = <T>(v: T): T => structuredClone(v);
+
+function newCtx(world: World): RunContext {
+  return { world, cards: [], trace: [] };
+}
+
+function finish<T>(ctx: RunContext, engine: 'claude' | 'guion', fallback: BeliReply, data?: T): AgentResult<T> {
+  const reply: BeliReply = ctx.reply ? { ...ctx.reply, cards: ctx.cards } : { ...fallback, cards: ctx.cards.length ? ctx.cards : fallback.cards };
+  return { world: ctx.world, reply, trace: ctx.trace, engine, data };
+}
+
+const reply = (text: string, mood: Mood = 'tranqui', extra: Partial<BeliReply> = {}): BeliReply => ({ text, mood, cards: [], quickReplies: [], ...extra });
+
+/** Corre con Claude; si no se puede, con el guion sobre una copia limpia del mundo. */
+async function withFallback<T>(input: World, withClaude: (w: World) => Promise<AgentResult<T>>, withScript: (w: World) => AgentResult<T>): Promise<AgentResult<T>> {
+  if (agentAvailable()) {
+    try {
+      return await withClaude(clone(input));
+    } catch (e) {
+      if (!(e instanceof AgentUnavailable)) throw e;
+      console.warn(`[beli] modo guion: ${e.message}`);
+    }
+  }
+  return withScript(clone(input));
+}
+
+const trace = (ctx: RunContext, step: Omit<TraceStep, 'ok'>, ok = true) => ctx.trace.push({ ...step, ok });
+
+// ── 1. Bienvenida: color de Beli ─────────────────────────────────────────────
+
+export function onboard(input: World, color: string): AgentResult {
+  const w = clone(input);
+  w.profile.beliColor = color.slice(0, 20) || 'violeta';
+  if (w.stage === 'new') w.stage = 'onboarded';
+  const ctx = newCtx(w);
+  return finish(ctx, 'guion', reply('¡Hola! Ya tengo color. Dame un segundo que miro tu cuenta y te cuento lo que encuentro.', 'contento'));
+}
+
+// ── 2. Diagnóstico: lo primero que ve en la home ─────────────────────────────
+
+export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
+  return withFallback(
+    input,
+    async (w) => {
+      const ctx = newCtx(w);
+      await runAgent({
+        ctx,
+        effort: 'medium',
+        tools: ['account_activity', 'account_balances', 'account_yields', 'subscriptions_list', 'beli_diagnosis', 'beli_reply'],
+        prompt: `${TASKS.diagnosis}\n\nHOY: ${w.today}. PERSONA: ${w.profile.name}, ${w.profile.occupation}.`,
+      });
+      w.stage = 'diagnosed';
+      const diagnosis = buildDiagnosis(w, ctx.diagnosis?.findings, ctx.diagnosis?.questions);
+      ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
+      return finish(ctx, 'claude', diagnosisReply(diagnosis), diagnosis);
+    },
+    (w) => {
+      const ctx = newCtx(w);
+      trace(ctx, { tool: 'account_activity', mcp: 'account.activity', mcpStatus: 'belo', label: 'Analicé tus movimientos de mayo a octubre' });
+      trace(ctx, { tool: 'account_balances', mcp: 'account.balances', mcpStatus: 'belo', label: 'Miré tus saldos' });
+      trace(ctx, { tool: 'account_yields', mcp: 'account.yields', mcpStatus: 'belo', label: 'Revisé cuánto rinde tu plata' });
+      trace(ctx, { tool: 'subscriptions_list', mcp: 'card.manage', mcpStatus: 'belo', label: 'Revisé tus suscripciones' });
+      w.stage = 'diagnosed';
+      const diagnosis = buildDiagnosis(w);
+      ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
+      return finish(ctx, 'guion', diagnosisReply(diagnosis), diagnosis);
+    },
+  );
+}
+
+function diagnosisReply(d: Diagnosis): BeliReply {
+  return reply(`${d.findings.length > 0 ? `Analicé tu cuenta de ${d.period} y encontré ${d.findings.length} cosas` : 'Analicé tu cuenta'} que podemos mejorar. Te hago ${d.questions.length} preguntas y te armo un plan.`, 'contento');
+}
+
+// ── 3. Preguntas y plan ──────────────────────────────────────────────────────
+
+export type Answer = { questionId: string; answer: string };
+
+/** Guarda las respuestas de las preguntas del diagnóstico de forma determinística. */
+function applyAnswers(w: World, answers: Answer[]) {
+  for (const { questionId, answer } of answers.slice(0, 10)) {
+    const a = answer.trim().slice(0, 200);
+    if (!a) continue;
+    if (questionId === 'q_mono') {
+      if (/^no\b/i.test(a)) {
+        w.profile.monotributo = false;
+        saveFact(w, 'No es monotributista', 'pregunta');
+      } else {
+        const cat = a.match(/\b([A-K])\b/)?.[1] ?? 'D';
+        saveFact(w, `Es monotributista, categoría ${cat}`, 'pregunta');
+      }
+    } else if (questionId === 'q_rent') {
+      saveFact(w, /^s[ií]/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
+    } else if (questionId === 'q_need') {
+      const n = Number(a.replace(/[^\d]/g, ''));
+      if (n >= 100000 && n <= 20000000) {
+        w.profile.monthlyNeedArs = n;
+        saveFact(w, `Necesita ${ars(n)} por mes para vivir`, 'pregunta');
+      }
+    } else if (questionId === 'q_goals') {
+      saveFact(w, `Quiere: ${a}`, 'pregunta');
+    } else {
+      saveFact(w, a, 'pregunta');
+    }
+  }
+}
+
+export async function proposePlan(input: World, answers: Answer[]): Promise<AgentResult<{ plan: Plan; health: PlanHealth; knownPct: number }>> {
+  const prepared = clone(input);
+  applyAnswers(prepared, answers);
+  const data = (w: World) => ({ plan: w.plan, health: planHealth(w.plan, w.plan.selectedIds), knownPct: knownPct(w) });
+  const planCard = (w: World): Card => ({ type: 'plan', plan: clone(w.plan), health: planHealth(w.plan, w.plan.selectedIds) });
+  return withFallback(
+    prepared,
+    async (w) => {
+      const ctx = newCtx(w);
+      const base = scriptedPlanItems(w);
+      await runAgent({
+        ctx,
+        effort: 'medium',
+        tools: ['plan_get', 'account_activity', 'memory_save', 'beli_propose_plan', 'beli_reply'],
+        prompt: `${TASKS.plan}\n\nHOY: ${w.today}\nRESPUESTAS:\n${answers.map((a) => `- ${a.questionId}: ${a.answer}`).join('\n') || '(ninguna)'}\nLO QUE SABÉS: ${w.profile.facts.map((f) => f.text).join(' · ') || '(nada)'}\nPROPUESTA BASE: ${JSON.stringify(base)}`,
+      });
+      if (!ctx.planProposed) {
+        setProposedPlan(w, base);
+        ctx.cards.push(planCard(w));
+      }
+      return finish(ctx, 'claude', planReply(w), data(w));
+    },
+    (w) => {
+      const ctx = newCtx(w);
+      trace(ctx, { tool: 'memory_save', mcp: 'memory.save', mcpStatus: 'propuesta', label: 'Anoté lo que me contaste' });
+      trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu perfil y tus metas' });
+      setProposedPlan(w, scriptedPlanItems(w));
+      trace(ctx, { tool: 'beli_propose_plan', mcp: 'beli.plan', mcpStatus: 'interna', label: 'Armé tu plan' });
+      ctx.cards.push(planCard(w));
+      return finish(ctx, 'guion', planReply(w), data(w));
+    },
+  );
+}
+
+function planReply(w: World): BeliReply {
+  const h = planHealth(w.plan, w.plan.selectedIds);
+  const sep = w.plan.items.filter((i) => w.plan.selectedIds.includes(i.id)).reduce((s, i) => s + i.monthlyUsd, 0);
+  return reply(`Te armé un plan: ${usd(w.plan.salaryUsd)} de sueldo en pesos el 1° de cada mes y ${usd(sep)} por mes para tu base y tus metas. Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
+    quickReplies: ['Ver mi plan'],
+  });
+}
+
+// ── 4. Charla libre (texto o audio transcripto) ──────────────────────────────
+
+const CHAT_TOOLS: ToolName[] = [
+  'account_balances',
+  'account_yields',
+  'account_activity',
+  'subscriptions_list',
+  'bills_list',
+  'plan_get',
+  'pocket_transfer',
+  'exchange_fx',
+  'bills_pay',
+  'subscription_cancel',
+  'commerce_search',
+  'commerce_watch',
+  'card_purchase',
+  'memory_save',
+  'beli_reply',
+];
+
+export type ChatTurn = { role: 'user' | 'beli'; text: string };
+
+export async function chat(input: World, message: string, history: ChatTurn[] = []): Promise<AgentResult> {
+  const text = message.trim().slice(0, 1000);
+  if (!text) throw new EngineError('empty_message', 'El mensaje está vacío.');
+  const recent = history.slice(-8).map((t) => `${t.role === 'user' ? 'Persona' : 'Beli'}: ${t.text.slice(0, 400)}`).join('\n');
+  return withFallback(
+    input,
+    async (w) => {
+      const ctx = newCtx(w);
+      await runAgent({
+        ctx,
+        tools: CHAT_TOOLS,
+        prompt: `${TASKS.chat}\n\nHOY: ${w.today}\nLO QUE SABÉS: ${w.profile.facts.map((f) => f.text).join(' · ') || '(nada todavía)'}\nCHARLA RECIENTE:\n${recent || '(empieza ahora)'}\n\nMENSAJE: ${text}`,
+      });
+      return finish(ctx, 'claude', reply('Listo, lo tengo en cuenta.', 'tranqui'));
+    },
+    (w) => scriptedChat(w, text),
+  );
+}
+
+function scriptedChat(w: World, text: string): AgentResult {
+  const ctx = newCtx(w);
+  const found = searchCatalog(w, text);
+  if (found) {
+    trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué precios de "${found.product.name}"` });
+    ctx.cards.push(offersCard(found));
+    const { best, saleEvent, product } = found;
+    const wait = saleEvent ? ` Ojo: el ${saleEvent.start.slice(8, 10)}/${saleEvent.start.slice(5, 7)} empieza ${saleEvent.name} y suele bajar alrededor de ${saleEvent.expectedDiscountPct}% (estimado). Si querés, espero y te aviso.` : '';
+    return finish(ctx, 'guion', reply(`Lo más barato hoy es ${best.store}: ${money(best.price)}. El mínimo de los últimos 90 días fue ${best.price.currency === 'ARS' ? ars(Math.round(product.low90Usd * w.fx.usdArsSell / 100) * 100) : usd(product.low90Usd)}.${wait}`, 'contento', { quickReplies: saleEvent ? ['Esperá y avisame', 'Comprala ahora', 'Guardala como meta'] : ['Comprala', 'Guardala como meta'] }));
+  }
+  if (/alcanza|puedo|me da/i.test(text)) {
+    trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
+    const h = planHealth(w.plan, w.plan.selectedIds);
+    return finish(ctx, 'guion', reply(w.plan.status === 'active' ? `Con tu plan actual te quedan ${usd(h.cushionUsd)} por mes de margen. Contame cuánto sale y te digo si entra.` : 'Para saberlo bien primero armemos tu plan. ¿Arrancamos?', 'piensa'));
+  }
+  saveFact(w, text);
+  trace(ctx, { tool: 'memory_save', mcp: 'memory.save', mcpStatus: 'propuesta', label: 'Anoté lo que me contaste' });
+  return finish(ctx, 'guion', reply('Anotado. Lo tengo en cuenta para tu plan y tus avisos.', 'contento'));
+}
+
+// ── 5. Eventos: cobros, precios, servicios ───────────────────────────────────
+
+export async function handleEvent(input: World, event: BeliEvent): Promise<AgentResult> {
+  switch (event.type) {
+    case 'income':
+      return onIncome(input, event.amountUsd, event.payer);
+    case 'price_drop':
+      return onPriceDrop(input, event.productId, event.newPriceUsd);
+    case 'bill_increase':
+      return onBillIncrease(input, event.billId, event.newAmountArs);
+    case 'bill_due':
+      return onBillDue(input, event.billId);
+    case 'month_start':
+      return onMonthStart(input);
+  }
+}
+
+async function onIncome(input: World, amountUsd: number, payer: string): Promise<AgentResult> {
+  const prepared = clone(input);
+  applyIncome(prepared, amountUsd, payer);
+  if (prepared.plan.status !== 'active') {
+    const ctx = newCtx(prepared);
+    trace(ctx, { tool: 'account_activity', mcp: 'account.activity', mcpStatus: 'belo', label: `Vi que cobraste ${usd(amountUsd)} de ${payer}` });
+    return finish(ctx, 'guion', reply(`Te entraron ${usd(amountUsd)} de ${payer}. Todavía no tenés un plan, así que no los toqué. ¿Armamos uno para que los reparta sola?`, 'piensa', { quickReplies: ['Armemos el plan'] }));
+  }
+  return withFallback(
+    prepared,
+    async (w) => {
+      const ctx = newCtx(w);
+      await runAgent({
+        ctx,
+        maxTurns: 10,
+        tools: ['plan_get', 'plan_allocate_income', 'pocket_transfer', 'exchange_fx', 'account_balances', 'commerce_search', 'card_purchase', 'commerce_watch', 'beli_reply'],
+        prompt: `${TASKS.income}\n\nHOY: ${w.today}\nCOBRO: ${usd(amountUsd)} de ${payer} (Factura E).`,
+      });
+      return finish(ctx, 'claude', incomeReply(w, ctx, amountUsd, payer));
+    },
+    (w) => {
+      const ctx = newCtx(w);
+      trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
+      trace(ctx, { tool: 'plan_allocate_income', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: `Calculé cómo repartir ${usd(amountUsd)} según tu plan` });
+      for (const step of allocateIncome(w, amountUsd).steps) {
+        const r =
+          step.action === 'convert'
+            ? proposeOperation(w, { payload: { kind: 'convert', from: 'USD', to: 'ARS', amount: step.amountUsd }, reason: `Sueldo de este mes: ${step.why}` })
+            : proposeOperation(w, { payload: { kind: 'move_to_pocket', pocketId: step.pocketId!, amountUsd: step.amountUsd }, reason: step.why });
+        ctx.cards.push(...r.cards);
+        trace(ctx, step.action === 'convert'
+          ? { tool: 'exchange_fx', mcp: 'exchange.fx', mcpStatus: 'belo', label: r.operation.status === 'executed' ? `Pasé ${usd(step.amountUsd)} de tu sueldo a pesos` : `Te pedí aprobación para pasar ${usd(step.amountUsd)} de tu sueldo a pesos` }
+          : { tool: 'pocket_transfer', mcp: 'account.pockets', mcpStatus: 'propuesta', label: `Separé ${usd(step.amountUsd)} para ${step.label}` });
+      }
+      buyReachedGoals(w, ctx);
+      return finish(ctx, 'guion', incomeReply(w, ctx, amountUsd, payer));
+    },
+  );
+}
+
+/** Si una meta se completó, busca el mejor precio y propone la compra (queda esperando aprobación si es grande). */
+function buyReachedGoals(w: World, ctx: RunContext) {
+  for (const card of [...ctx.cards]) {
+    if (card.type !== 'goal_reached' || !card.pocket.productQuery) continue;
+    const found = searchCatalog(w, card.pocket.productQuery);
+    if (!found) continue;
+    trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué el mejor precio para ${card.pocket.name}` });
+    ctx.cards.push(offersCard(found));
+    const r = proposeOperation(w, { payload: { kind: 'card_purchase', offerId: found.best.id, pocketId: card.pocket.id }, reason: `Juntaste lo de tu meta y ${found.best.store} tiene el mejor precio: ${money(found.best.price)}.` });
+    ctx.cards.push(...r.cards);
+    trace(ctx, { tool: 'card_purchase', mcp: 'card.manage', mcpStatus: 'belo', label: `Te pedí aprobación para comprar en ${found.best.store}` });
+  }
+}
+
+function incomeReply(w: World, ctx: RunContext, amountUsd: number, payer: string): BeliReply {
+  const ops = ctx.cards.flatMap((c) => (c.type === 'operation' || c.type === 'approval' ? [c.operation] : []));
+  const done = ops.filter((o) => o.status === 'executed');
+  const pending = ops.filter((o) => o.status === 'pending');
+  const goal = ctx.cards.find((c) => c.type === 'goal_reached');
+  const parts = [`Llegaron ${usd(amountUsd)} de ${payer.replace(/\.$/, '')}. Hice ${done.length} movimientos sola, dentro de tus reglas.`];
+  if (pending.length) parts.push(`${pending.length === 1 ? 'Una espera' : `${pending.length} esperan`} tu OK: ${pending.map((p) => p.title.charAt(0).toLowerCase() + p.title.slice(1)).join(' y ')}.`);
+  if (goal && goal.type === 'goal_reached') parts.push(`¡Y juntaste lo de ${goal.pocket.name}!`);
+  return reply(parts.join(' '), goal ? 'festeja' : 'contento', { quickReplies: pending.length ? ['Ver qué hiciste'] : [] });
+}
+
+async function onPriceDrop(input: World, productId: string, newPriceUsd: number): Promise<AgentResult> {
+  const prepared = clone(input);
+  const { product, best } = applyPriceDrop(prepared, productId, newPriceUsd);
+  return withFallback(
+    prepared,
+    async (w) => {
+      const ctx = newCtx(w);
+      await runAgent({ ctx, tools: ['commerce_search', 'plan_get', 'account_balances', 'card_purchase', 'commerce_watch', 'beli_reply'], prompt: `${TASKS.price_drop}\n\nHOY: ${w.today}\nPRODUCTO: ${product.name} (id ${product.id}, buscalo como "${product.keywords[0]}"). Nuevo mejor precio: ${usd(newPriceUsd)} en ${best.store}.` });
+      return finish(ctx, 'claude', reply(`Bajó ${product.name}: ahora ${money(best.price)} en ${best.store}.`, 'contento'));
+    },
+    (w) => {
+      const ctx = newCtx(w);
+      const found = searchCatalog(w, product.keywords[0])!;
+      trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Vi que bajó ${product.name}` });
+      ctx.cards.push(offersCard(found));
+      const watch = w.watchlist.find((x) => x.productId === product.id);
+      const pocket = watch?.pocketId ? pocketById(w, watch.pocketId) : undefined;
+      if (watch && newPriceUsd <= watch.targetUsd) {
+        const r = proposeOperation(w, { payload: { kind: 'card_purchase', offerId: best.id, pocketId: pocket?.id }, reason: `Llegó a tu precio objetivo de ${usd(watch.targetUsd)}.` });
+        ctx.cards.push(...r.cards);
+        trace(ctx, { tool: 'card_purchase', mcp: 'card.manage', mcpStatus: 'belo', label: r.operation.status === 'executed' ? `Compré en ${best.store}` : `Te pedí aprobación para comprar en ${best.store}` });
+        return finish(ctx, 'guion', reply(r.operation.status === 'executed' ? `¡Llegó a tu precio! Compré ${product.name} en ${best.store} a ${money(best.price)}.` : `¡Llegó a tu precio objetivo! ${best.store} lo tiene a ${money(best.price)}. ¿Lo compro?`, 'festeja'));
+      }
+      return finish(ctx, 'guion', reply(`Bajó ${product.name}: ahora ${money(best.price)} en ${best.store}, el precio más bajo de los últimos 90 días.`, 'contento', { quickReplies: ['Comprala', 'Seguí esperando'] }));
+    },
+  );
+}
+
+async function onBillIncrease(input: World, billId: string, newAmountArs: number): Promise<AgentResult> {
+  const prepared = clone(input);
+  const { bill, card, deltaArs } = applyBillIncrease(prepared, billId, newAmountArs);
+  return withFallback(
+    prepared,
+    async (w) => {
+      const ctx = newCtx(w);
+      ctx.cards.push(card);
+      await runAgent({ ctx, tools: ['bills_list', 'plan_get', 'account_activity', 'beli_reply'], prompt: `${TASKS.bill_increase}\n\nHOY: ${w.today}\nSERVICIO: ${bill.name} de ${bill.provider} pasó de ${ars(bill.previousAmount!)} a ${ars(bill.amount.amount)} por mes (+${ars(deltaArs)}).` });
+      return finish(ctx, 'claude', reply(`Subió ${bill.name}: ${ars(deltaArs)} más por mes.`, 'preocupado'));
+    },
+    (w) => {
+      const ctx = newCtx(w);
+      ctx.cards.push(card);
+      trace(ctx, { tool: 'bills_list', mcp: 'bills.list', mcpStatus: 'propuesta', label: `Vi que subió ${bill.name}` });
+      trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Revisé cómo impacta en tu plan' });
+      const pct = card.type === 'bill_impact' ? card.deltaPctOfIncome : 0;
+      const pctTxt = pct.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+      return finish(ctx, 'guion', reply(`${bill.provider} subió ${bill.name} ${ars(deltaArs)} por mes (${Math.round((deltaArs / bill.previousAmount!) * 100)}%). Es ${pctTxt}% de lo que cobrás: tu plan sigue en pie, lo descuento del colchón.`, 'preocupado', { quickReplies: ['Buscar algo más barato', 'Está bien'] }));
+    },
+  );
+}
+
+function onBillDue(input: World, billId: string): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  const bill = w.bills.find((b) => b.id === billId);
+  if (!bill) throw new EngineError('unknown_bill', 'No encontré ese servicio.');
+  const r = proposeOperation(w, { payload: { kind: 'pay_bill', billId }, reason: `Vence hoy y lo tenés en débito con Beli.` });
+  ctx.cards.push(...r.cards);
+  trace(ctx, { tool: 'bills_pay', mcp: 'bills.pay', mcpStatus: 'propuesta', label: r.operation.status === 'executed' ? `Pagué ${bill.name}` : `Te pedí aprobación para pagar ${bill.name}` });
+  return finish(ctx, 'guion', reply(r.operation.status === 'executed' ? `Pagué ${bill.name} (${ars(bill.amount.amount)}). ${r.operation.rule}` : `${bill.name} vence hoy (${ars(bill.amount.amount)}). ${r.operation.rule} ¿Lo pago?`, 'contento'));
+}
+
+function onMonthStart(input: World): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  const [y, m] = w.today.split('-').map(Number);
+  w.today = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  for (const p of w.pockets) p.filledThisMonthUsd = 0;
+  for (const b of w.bills) b.paidThisMonth = false;
+  w.plan.salaryFilledThisMonthUsd = 0;
+  w.mandate.usedThisMonthUsd = 0;
+  w.mandate.cardSpentThisMonthUsd = 0;
+  trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Empecé el mes: reinicié tus límites' });
+  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.`, 'tranqui'));
+}
+
+// ── 6. Decisiones de la persona (sin IA: rápidas y predecibles) ──────────────
+
+export function decide(input: World, d: Decision): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  switch (d.type) {
+    case 'approve': {
+      const { operation, cards } = approve(w, d.operationId);
+      ctx.cards.push(...cards);
+      trace(ctx, { tool: 'transaction_approve', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Aprobaste con Face ID' });
+      const done = cards.find((c) => c.type === 'goal_done');
+      if (done && done.type === 'goal_done') {
+        return finish(ctx, 'guion', reply(`¡Listo! ${operation.title}. Cumpliste tu meta ${done.pocket.name}. ¿Qué querés lograr ahora?`, 'festeja', {
+          question: { id: 'q_new_goal', text: '¿Cuál es tu próxima meta?', options: ['Un viaje', 'Algo para la casa', 'Un curso', 'Ahorrar más'], allowFreeText: true },
+          quickReplies: ['Cargar una meta nueva', 'Más tarde'],
+        }));
+      }
+      const text = operation.type === 'convert' && operation.received ? `Listo, ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}: te entraron ${money(operation.received)} en pesos.` : `Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}.`;
+      return finish(ctx, 'guion', reply(text, 'contento'));
+    }
+    case 'reject': {
+      const op = reject(w, d.operationId);
+      trace(ctx, { tool: 'transaction_approve', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Rechazaste la operación' });
+      return finish(ctx, 'guion', reply(`Listo, no lo hago. ${op.type === 'convert' ? 'La plata queda en dólares.' : 'Queda todo como estaba.'}`, 'tranqui'));
+    }
+    case 'undo': {
+      const op = undo(w, d.operationId);
+      trace(ctx, { tool: 'transaction_undo', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Deshiciste la operación' });
+      return finish(ctx, 'guion', reply(`Deshecho: ${op.title.charAt(0).toLowerCase() + op.title.slice(1)}. La plata volvió a donde estaba.`, 'tranqui'));
+    }
+    case 'activate_plan': {
+      const { monthlyUsd } = activatePlan(w, d.selectedIds);
+      trace(ctx, { tool: 'agent_mandate', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Firmaste mis reglas con Face ID' });
+      return finish(ctx, 'guion', reply(`¡Plan activo! Cada vez que cobres separo ${usd(monthlyUsd)} por mes para tu base y tus metas, y te pago ${usd(w.plan.salaryUsd)} de sueldo en pesos. Todo lo que haga te lo cuento.`, 'festeja'));
+    }
+    case 'set_mandate': {
+      const m = d.mandate;
+      const ok = (n: unknown, min: number, max: number) => n === undefined || (typeof n === 'number' && n >= min && n <= max);
+      if (!ok(m.perOperationLimitUsd, 0, 10000) || !ok(m.monthlyLimitUsd, 0, 50000) || !ok(m.cardBudgetUsd, 0, 10000)) throw new EngineError('invalid_mandate', 'Los límites tienen que ser números razonables.');
+      if (m.perOperationLimitUsd !== undefined) w.mandate.perOperationLimitUsd = m.perOperationLimitUsd;
+      if (m.monthlyLimitUsd !== undefined) w.mandate.monthlyLimitUsd = m.monthlyLimitUsd;
+      if (m.cardBudgetUsd !== undefined) w.mandate.cardBudgetUsd = m.cardBudgetUsd;
+      if (m.permissions) {
+        for (const [k, v] of Object.entries(m.permissions)) if (k in w.mandate.permissions && ['auto', 'ask', 'off'].includes(v as string)) w.mandate.permissions[k as keyof typeof w.mandate.permissions] = v;
+        w.mandate.permissions.transfer_to_person = w.mandate.permissions.transfer_to_person === 'off' ? 'off' : 'ask';
+      }
+      trace(ctx, { tool: 'agent_mandate', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Cambiaste mis reglas' });
+      return finish(ctx, 'guion', reply(`Listo, actualicé mis reglas: hasta ${usd(w.mandate.perOperationLimitUsd)} por operación y ${usd(w.mandate.monthlyLimitUsd)} por mes.`, 'tranqui'));
+    }
+    case 'add_goal': {
+      const p = addGoal(w, d);
+      trace(ctx, { tool: 'agent_mandate', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: `Sumé la meta ${p.name}` });
+      const found = d.productQuery || p.name ? searchCatalog(w, d.productQuery ?? p.name) : null;
+      if (found) {
+        ctx.cards.push(offersCard(found));
+        trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué precios de ${found.product.name}` });
+        p.productQuery = found.product.keywords[0];
+      }
+      return finish(ctx, 'guion', reply(`Anotada: ${p.name}, ${usd(p.targetUsd!)}. Separo ${usd(p.monthlyUsd)} por mes${found ? ` y quedo atenta al precio: hoy lo más barato es ${found.best.store}` : ''}.`, 'contento'));
+    }
+    case 'forget_fact': {
+      w.profile.facts = w.profile.facts.filter((f) => f.id !== d.factId);
+      return finish(ctx, 'guion', reply('Listo, me olvidé de eso.', 'tranqui'));
+    }
+    case 'set_color':
+      return onboard(w, d.color);
+    case 'buy_offer': {
+      // La persona pidió comprar: igual pasa por el motor de reglas (puede quedar esperando su Face ID).
+      const offer = w.catalog.flatMap((p) => p.offers).find((o) => o.id === d.offerId);
+      if (!offer) throw new EngineError('unknown_offer', 'No encontré esa oferta.');
+      const r = proposeOperation(w, { payload: { kind: 'card_purchase', offerId: d.offerId, pocketId: d.pocketId }, reason: `Me pediste comprarlo en ${offer.store}.` });
+      ctx.cards.push(...r.cards);
+      trace(ctx, { tool: 'card_purchase', mcp: 'card.manage', mcpStatus: 'belo', label: r.operation.status === 'executed' ? `Compré en ${offer.store}` : `Te pedí aprobación para comprar en ${offer.store}` });
+      if (r.operation.status === 'executed') return finish(ctx, 'guion', reply(`Listo: ${r.operation.title.charAt(0).toLowerCase() + r.operation.title.slice(1)}. ${r.operation.rule}`, 'contento'));
+      if (r.operation.status === 'blocked') return finish(ctx, 'guion', reply(r.operation.rule, 'tranqui'));
+      return finish(ctx, 'guion', reply(`${r.operation.rule} Confirmala con Face ID y la hago.`, 'piensa'));
+    }
+    case 'watch_product': {
+      const item = watchProduct(w, d.productId, d.targetUsd, d.pocketId);
+      trace(ctx, { tool: 'commerce_watch', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Quedé atenta al precio de ${item.name}` });
+      return finish(ctx, 'guion', reply(`Quedo atenta. Si ${item.name} baja a ${usd(item.targetUsd)} o menos, te aviso al toque.`, 'contento'));
+    }
+  }
+}

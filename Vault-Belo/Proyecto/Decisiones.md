@@ -1,6 +1,6 @@
 ---
 tags: [belo, proyecto, decisiones]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Decisiones
@@ -70,3 +70,20 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-25 · Boca de Beli sin borde
 - **Decisión:** la sonrisa turquesa va lisa, sin halo alrededor.
 - **Por qué:** pedido de Anto al ver la app.
+
+## 2026-11-26 · El motor de reglas decide, no la IA
+- **Decisión:** Claude propone y explica, pero cada operación pasa por un motor de reglas en código que decide si se hace sola, espera aprobación o se bloquea. Las cuentas de plata también las hace el código.
+- **Por qué:** la consigna pide reglas claras y control humano. Si la IA se equivoca, el motor la frena igual. Es el mejor argumento de confianza para Belo.
+
+## 2026-11-26 · Modo guion
+- **Decisión:** si no hay IA disponible, cada flujo responde con las mismas operaciones y reglas, con textos armados.
+- **Por qué:** la demo en vivo no se puede caer por la red o por la API.
+
+## 2026-11-26 · Recorrido de la demo
+- **Decisión:** inicio de sesión → novedad de Beli con color → mensaje de Beli en la home → diagnóstico y preguntas → plan → cobro de USD 1.500 repartido → aprobación → meta cumplida y meta nueva → recomendaciones de precio.
+- **Por qué:** lo definió Anto. Muestra los tres requisitos en una sola historia, y pagar una meta y pedir la siguiente invita a seguir usando la billetera.
+
+## 2026-11-26 · Messages API con herramientas propias
+- **Decisión:** el agente corre en funciones de Vercel con la Messages API de Claude y herramientas propias, sobre una cuenta simulada que viaja en cada pedido.
+- **Por qué:** el motor de reglas tiene que correr en nuestro backend, y así cuando llegue el MCP solo cambia la implementación de las herramientas.
+

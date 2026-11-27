@@ -10,6 +10,7 @@ export default function AppLayout() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Screen name="inicio" />
+      <Stack.Screen name="novedad" options={{ animation: 'fade' }} />
       <Stack.Screen name="beli" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="cuenta" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="plan" options={{ animation: 'slide_from_right' }} />

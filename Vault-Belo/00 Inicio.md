@@ -1,6 +1,6 @@
 ---
 tags: [belo, indice]
-actualizado: 2026-11-25
+actualizado: 2026-11-26
 ---
 
 # Hackatón Belo — Inicio
@@ -10,12 +10,13 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 > [!tip] ¿Retomando el trabajo?
 > Empezá por [[Retomar acá]].
 
-## Estado actual (2026-11-25)
+## Estado actual (2026-11-26)
 
 - **Concepto definido:** «la app que te conoce». Asistente Beli + rediseño premium en negro con los colores de Belo como acento. Ver [[Concepto - Beli]].
 - **Prototipo vigente:** versión 3, clickeable y con datos de ejemplo. Ver [[Prototipos]].
 - **Identidad visual:** dirección definida, todavía sin diseño en Figma. Ver [[Dirección visual]] y [[Personaje Beli]].
-- **Viernes:** los organizadores comparten documentación extra. Llevar las preguntas de [[Pendientes]].
+- **Agente funcionando:** backend con Claude, reglas y aprobación humana, conectado a la app. Ver [[Agente Beli]].
+- **Viernes 17 h:** belo publica su MCP y su API. Llevar las preguntas de [[Pendientes]].
 
 ## Notas
 
@@ -38,6 +39,7 @@ Propuesta para la hackatón de **Belo** sobre *agentic banking*: un asistente co
 ### Producto
 - [[Concepto - Beli]]
 - [[Funcionalidades]]
+- [[Agente Beli]]: el backend, las reglas y el recorrido de la demo
 - [[Herramientas MCP]]
 - [[Arquitectura de la app]]: tecnologías, estructura y flujo de inicio de sesión
 - [[Confianza y límites]]

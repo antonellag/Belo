@@ -29,5 +29,5 @@ Marcadas como próximas por Belo: Pix desde el agente, límites de tarjeta, perm
 | `invest.profile` / `invest.order` | Perfil del inversor e inversión vía socio CNV | Tarjeta |
 | `doc.read` | Leer resúmenes de otras cuentas | Cuenta |
 
-## Parte real de la demo (propuesta)
-Un modelo de IA que llama herramientas con estos nombres sobre datos simulados, o sobre el sandbox si lo dan el viernes. Candidato: el audio de la charla → `voice.transcribe` + `memory.save` + `account.activity`.
+## Parte real de la demo
+Hecha: el agente usa herramientas con estos nombres sobre datos simulados. Cuáles usa y su estado en [[Agente Beli]]. Sumamos además `account.pockets` (apartados) y `bills.list` / `bills.pay` (servicios).
