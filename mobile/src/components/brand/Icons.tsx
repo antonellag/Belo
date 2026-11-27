@@ -81,6 +81,8 @@ export const DollarIcon = (p: IconProps) => (
 export const CardIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 6h18v12H3zM3 10h18" />;
 export const MenuIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6" />;
 export const QrIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" />;
+/** Belo Air: un celular con señal a los costados. */
+export const AirIcon = (p: IconProps) => <StrokeIcon {...p} d="M10 4h4a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 14 20h-4a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 10 4zM11 17h2M5.5 9a4.5 4.5 0 0 0 0 6M18.5 9a4.5 4.5 0 0 1 0 6M2.5 6.5a8 8 0 0 0 0 11M21.5 6.5a8 8 0 0 1 0 11" />;
 export const LaptopIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 5h16v11H4zM2 19h20" />;
 
 /** Íconos del plan: base y metas. */
