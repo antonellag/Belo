@@ -91,7 +91,9 @@ export function AlcanciaTab({ world: w }: { world: World }) {
             <AppText variant="caption" tone="muted">
               Tu sueldo propio
             </AppText>
-            <AppText variant="bodyStrong">{usd(w.plan.salaryUsd)} por mes</AppText>
+            <AppText variant="bodyStrong">
+              $ {formatNumber(Math.round((w.plan.salaryUsd * w.fx.usdArsSell) / 1000) * 1000, 0)} por mes · {usd(w.plan.salaryUsd)}
+            </AppText>
           </View>
           <AppText variant="caption" tone="mint">
             Ver plan

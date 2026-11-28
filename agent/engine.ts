@@ -225,18 +225,52 @@ export function scriptedQuestions(w: World) {
   if (!w.profile.facts.some((f) => /alquiler|mart[ií]n g[oó]mez/i.test(f.text))) {
     qs.push({ id: 'q_rent', text: 'Todos los 5 le transferís $ 260.000 a Martín Gómez. ¿Qué es esa transferencia?', options: ['Es el alquiler', 'Es otra cosa'], allowFreeText: true });
   }
-  if (!w.profile.monthlyNeedArs) {
-    const spendArs = Math.round((a.spendUsd * w.fx.usdArsSell) / 50000) * 50000;
-    qs.push({
-      id: 'q_need',
-      text: `En belo gastás unos ${ars(spendArs)} por mes. ¿Cuánto necesitás para vivir tranqui (alquiler, comida, servicios)? Podés escribirme el número.`,
-      options: [ars(spendArs - 100000), ars(spendArs), ars(spendArs + 150000)],
-      allowFreeText: true,
-    });
-  }
+  if (!w.profile.monthlyNeedArs) qs.push(needQuestion(w));
   qs.push(GOALS_QUESTION);
   qs.push(cardQuestion(w));
   return qs;
+}
+
+const SPEND_LABEL: Partial<Record<string, string>> = {
+  alquiler: 'alquiler',
+  supermercado: 'súper',
+  delivery: 'delivery',
+  transporte: 'transporte',
+  servicios: 'servicios',
+  suscripciones: 'suscripciones',
+  monotributo: 'monotributo',
+  salidas: 'salidas',
+  salud: 'salud',
+  compras: 'compras',
+  otros: 'transferencias',
+};
+const roundArs = (n: number, step: number) => Math.round(n / step) * step;
+
+/** Plata que se va a vivir en pesos: primero en pesos, con los dólares al lado. «$ 870.000 (USD 600)». */
+export const inPesos = (w: World, amountUsd: number) => `${ars(roundArs(amountUsd * w.fx.usdArsSell, 1000))} (${usd(amountUsd)})`;
+
+/**
+ * Cuánto necesita para vivir: casi nadie lo sabe de memoria, así que Beli lo calcula con lo que gastó desde belo
+ * (promedio de los últimos 6 meses, sin cambios de moneda ni ahorro), en pesos y con el detalle. La persona lo
+ * confirma o lo corrige: belo no ve lo que paga por fuera.
+ */
+export function needQuestion(w: World) {
+  const a = activitySummary(w);
+  const fx = w.fx.usdArsSell;
+  const total = roundArs(a.spendUsd * fx, 5000);
+  const top = Object.entries(a.spendByCategoryUsd)
+    .filter(([c]) => SPEND_LABEL[c])
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, 4)
+    .map(([c, v]) => `${SPEND_LABEL[c]} ${ars(roundArs(v * fx, 5000))}`);
+  const more = roundArs(total * 1.1, 50000);
+  const less = roundArs(total * 0.9, 50000);
+  return {
+    id: 'q_need',
+    text: `En los últimos 6 meses gastaste en promedio ${ars(total)} por mes desde belo${top.length ? ` (${top.join(', ')})` : ''}. ¿Usamos eso para calcular tu sueldo? Si pagás cosas por fuera de belo, corregilo.`,
+    options: [`Sí, usá ${ars(total)}`, `Un poco más (${ars(more)})`, `Un poco menos (${ars(less)})`],
+    allowFreeText: true,
+  };
 }
 
 /** Abierta: no le proponemos metas que no nos contó. */
@@ -263,8 +297,11 @@ export function buildDiagnosis(w: World, findings?: Finding[], questions?: Diagn
 function withCardQuestion(w: World, questions: Diagnosis['questions']): Diagnosis['questions'] {
   const qs = questions
     .filter((q) => q.id !== 'q_card' && q.id !== 'q_goals' && !/beli card/i.test(q.text))
+    // Cuánto necesita: siempre con su promedio real en pesos (la IA a veces lo preguntaba en dólares o sin dato).
+    .map((q): Diagnosis['questions'][number] => (q.id === 'q_need' ? needQuestion(w) : q))
     // Si se eligen varias suscripciones, tiene que poder decir que las usa todas (si no, no hay cómo responder).
     .map((q) => (q.multiple && /suscrip/i.test(q.text) && !q.options.some((o) => /todas|ninguna/i.test(o)) ? { ...q, options: [...q.options.slice(0, 6), 'Las uso todas'] } : q));
+  if (!w.profile.monthlyNeedArs && !qs.some((q) => q.id === 'q_need')) qs.unshift(needQuestion(w));
   return [...qs.slice(0, 4), { ...GOALS_QUESTION }, cardQuestion(w)];
 }
 
@@ -342,7 +379,7 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
     item.detail = `Arranca en ${next}: este mes no alcanza · ${item.detail}`;
     deferred.push(itemLabel(item));
   }
-  const parts = [`Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salary)} de sueldo en pesos`];
+  const parts = [`Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${inPesos(w, salary)} de sueldo por mes`];
   if (wantsCard) parts.push(`recargo ${usd(cardUsd)} en la Beli Card para tus suscripciones`);
   return {
     salaryUsd: salary,
@@ -400,7 +437,7 @@ export function activatePlan(w: World, selectedIds: string[]) {
   w.mandate.signedAt = w.today;
   w.stage = 'plan_active';
   const monthly = selected.reduce((s, i) => s + i.monthlyUsd, 0);
-  addNotice(w, { tone: 'success', title: 'Tu plan está activo', body: `Cada vez que cobres, separo ${usd(monthly)} para tu base y tus metas y te pago ${usd(w.plan.salaryUsd)} de sueldo en pesos.` });
+  addNotice(w, { tone: 'success', title: 'Tu plan está activo', body: `Cada vez que cobres, separo ${usd(monthly)} para tu base y tus metas y te pago ${inPesos(w, w.plan.salaryUsd)} de sueldo.` });
   return { monthlyUsd: monthly, health };
 }
 

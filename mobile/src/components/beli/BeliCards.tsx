@@ -63,7 +63,7 @@ export function BeliCard({ card, world, onToast }: Props) {
         </View>
       );
     case 'plan':
-      return <PlanCard card={card} />;
+      return <PlanCard card={card} fx={world.fx.usdArsSell} />;
     case 'finding':
       return (
         <View style={styles.card}>
@@ -529,7 +529,7 @@ function OffersCard({ card, world, onToast }: { card: Extract<Card, { type: 'off
   );
 }
 
-function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
+function PlanCard({ card, fx }: { card: Extract<Card, { type: 'plan' }>; fx: number }) {
   const router = useRouter();
   const color = card.health.level === 'ok' ? colors.mint : card.health.level === 'warn' ? colors.amber : colors.danger;
   const selected = card.plan.items.filter((i) => card.plan.selectedIds.includes(i.id));
@@ -542,7 +542,7 @@ function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
         </AppText>
       </View>
       <AppText variant="caption" tone="muted">
-        Sueldo propio: {usd(card.plan.salaryUsd)} por mes, en pesos
+        Sueldo propio: $ {formatNumber(Math.round((card.plan.salaryUsd * fx) / 1000) * 1000, 0)} por mes ({usd(card.plan.salaryUsd)})
       </AppText>
       {selected.map((i) => (
         <View key={i.id} style={styles.rowBetween}>
