@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { beliApi, BeliApiError, type Answer, type ChatTurn } from '@/data/beli-api';
-import type { AgentResult, BeliEvent, BeliReply, Decision, Diagnosis, Question, TraceStep, World } from '@/data/beli-types';
+import type { AgentResult, BeliEvent, BeliReply, Decision, Diagnosis, Movement, Question, TraceStep, World } from '@/data/beli-types';
 import { storage } from '@/lib/storage';
 
 export const BELI_STATE_KEY = 'beli.state.v1';
@@ -90,6 +90,14 @@ export function ensureWorld(): Promise<World> {
             saved.world.mandate.permissions.invest ??= 'ask';
             // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
             for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';
+            // Cuentas guardadas cuando los cobros del exterior se marcaban como «factura E» (belo no ve facturas).
+            for (const m of saved.world.movements as (Movement & { invoice?: 'E' })[]) {
+              if (m.invoice === 'E') m.fromAbroad = true;
+              delete m.invoice;
+              // Y cuando la transferencia a Martín Gómez ya venía como «alquiler» sin que ella lo confirmara.
+              if (m.category === 'alquiler' && !m.note) m.category = 'otros';
+            }
+            if (saved.diagnosis) for (const f of saved.diagnosis.findings) if (f.id === 'fd_factura') f.id = 'fd_exterior';
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
             set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });

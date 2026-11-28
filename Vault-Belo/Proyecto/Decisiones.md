@@ -20,7 +20,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 - **Por qué:** es el dolor emocional del freelancer (no sabe cuánto va a cobrar) y la cuota del monotributo ya incluye jubilación y obra social, así que el "recibo" cierra solo.
 
 ## 2026-11-25 · Monotributo dentro del plan
-- **Decisión:** el asistente detecta cobros con Factura E y pregunta si es monotributista; no se asume.
+- **Decisión:** el asistente detecta cobros del exterior y pregunta si es monotributista; no se asume. (Hasta el 28/11 los datos los marcaban como «factura E» y Beli decía que veía facturas; se corrigió: belo no ve facturas.)
 - **Por qué:** casi nadie se arma un apartado de impuestos solo, pero no todos lo necesitan.
 
 ## 2026-11-25 · Asistente siempre presente con personaje (v2 → v3)

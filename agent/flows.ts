@@ -531,7 +531,7 @@ function scriptedMonotributo(w: World): AgentResult {
   let paid = '';
   if (!s.paidThisMonth) {
     try {
-      const r = proposeOperation(w, { payload: { kind: 'pay_monotributo' }, reason: `Vence el ${Number(s.nextDue.slice(8, 10))} de ${monthNameEs(s.nextDue)} y la tenés separada en Impuestos.` });
+      const r = proposeOperation(w, { payload: { kind: 'pay_monotributo' }, reason: `Vence el ${Number(s.nextDue.slice(8, 10))} de ${monthNameEs(s.nextDue)} y ${s.taxesPocketUsd * w.fx.usdArsSell >= s.monthlyFeeArs ? 'la tenés separada en Impuestos' : 'te alcanza entre Impuestos y tus pesos'}.` });
       ctx.cards.push(...r.cards);
       trace(ctx, { tool: 'monotributo_pay', mcp: 'tax.pay', mcpStatus: 'propuesta', label: r.operation.status === 'executed' ? 'Pagué la cuota del monotributo' : 'Te pedí aprobación para pagar la cuota del monotributo' });
       paid = r.operation.status === 'executed' ? `Pagué la cuota de ${ars(s.monthlyFeeArs)} (categoría ${s.category}) desde tu apartado Impuestos. ` : `La cuota de ${ars(s.monthlyFeeArs)} espera tu OK: ${r.operation.rule} `;
@@ -665,7 +665,7 @@ async function onBillIncrease(input: World, billId: string, newAmountArs: number
       trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Revisé cómo impacta en tu plan' });
       const pct = card.type === 'bill_impact' ? card.deltaPctOfIncome : 0;
       const pctTxt = pct.toLocaleString('es-AR', { maximumFractionDigits: 1 });
-      return finish(ctx, 'guion', reply(`${bill.provider} subió ${bill.name} ${ars(deltaArs)} por mes (${Math.round((deltaArs / bill.previousAmount!) * 100)}%). Es ${pctTxt}% de lo que cobrás: tu plan sigue en pie, lo descuento del colchón.`, 'preocupado', { quickReplies: ['Buscar algo más barato', 'Está bien'] }));
+      return finish(ctx, 'guion', reply(`${bill.provider} subió ${bill.name} ${ars(deltaArs)} por mes (${Math.round((deltaArs / bill.previousAmount!) * 100)}%). Es ${pctTxt}% de lo que cobrás en belo: tu plan sigue en pie, lo descuento del colchón.`, 'preocupado', { quickReplies: ['Buscar algo más barato', 'Está bien'] }));
     },
   );
 }

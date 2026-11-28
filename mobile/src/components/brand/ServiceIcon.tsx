@@ -2,8 +2,8 @@ import { useId } from 'react';
 import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 /**
- * Ícono de cada servicio de Descubrir al estilo de belo: placa violeta con canto negro y contorno menta,
- * y el dibujo en línea menta con su sombra negra. Los trazos están en una grilla de 24.
+ * Ícono de cada servicio de Descubrir, con la misma estética que las promos de arriba (PromoCard):
+ * degradado de noche a violeta, borde menta fino y el dibujo en línea menta. Los trazos están en una grilla de 24.
  */
 const GLYPHS: Record<string, string> = {
   servicios: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
@@ -23,24 +23,21 @@ const GLYPHS: Record<string, string> = {
 
 const MENTA = '#2BF5B4';
 
-export function ServiceIcon({ id, size = 60 }: { id: string; size?: number }) {
+export function ServiceIcon({ id, size = 68 }: { id: string; size?: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const glyph = GLYPHS[id] ?? GLYPHS.compras;
   return (
-    <Svg width={size} height={size} viewBox="0 0 60 60">
+    <Svg width={size} height={size} viewBox="0 0 68 68">
       <Defs>
         <LinearGradient id={`face${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#7A2BFF" />
+          <Stop offset="0" stopColor="#0A0628" />
           <Stop offset="1" stopColor="#4B1FD8" />
         </LinearGradient>
       </Defs>
-      {/* Canto negro, cara violeta con contorno menta. */}
-      <Rect x={5} y={7} width={51} height={49} rx={14} fill="#050507" />
-      <Rect x={2.5} y={2.5} width={51} height={49} rx={14} fill={`url(#face${uid})`} stroke={MENTA} strokeWidth={2.5} />
-      <Path d="M10 9 h14" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={2.5} strokeLinecap="round" />
-      <G transform="translate(14.5 13) scale(1.12)">
-        <Path d={glyph} stroke="#050507" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" transform="translate(0.7 0.9)" />
-        <Path d={glyph} stroke={MENTA} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* Como la card de promo: degradado y un borde menta sutil. */}
+      <Rect x={0.5} y={0.5} width={67} height={67} rx={20} fill={`url(#face${uid})`} stroke={MENTA} strokeOpacity={0.35} strokeWidth={1} />
+      <G transform="translate(20 20) scale(1.17)">
+        <Path d={glyph} stroke={MENTA} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </G>
     </Svg>
   );

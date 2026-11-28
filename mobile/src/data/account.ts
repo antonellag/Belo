@@ -26,7 +26,7 @@ function kindOf(m: WorldMovement): MovementKind {
 
 function detailOf(m: WorldMovement, today: string) {
   const day = m.date === today ? 'Hoy' : `${Number(m.date.slice(8, 10))} ${MONTHS[Number(m.date.slice(5, 7)) - 1]}`;
-  const what = m.note ?? (m.operationId ? 'hecho por Beli' : m.invoice === 'E' ? 'cobro del exterior' : m.category);
+  const what = m.note ?? (m.operationId ? 'hecho por Beli' : m.fromAbroad ? 'cobro del exterior' : m.category === 'otros' ? 'transferencia' : m.category);
   return `${day} · ${what}`;
 }
 

@@ -143,7 +143,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     definition: {
       name: 'account_activity',
       description:
-        'Actividad de la cuenta. mode "summary" devuelve el análisis de mayo a octubre ya calculado (ingresos por mes, gasto por categoría, cobros del exterior, transferencias que se repiten, conversiones manuales, suscripciones sin uso). mode "recent" devuelve los últimos movimientos, opcionalmente de una categoría.',
+        'Actividad de la cuenta. mode "summary" devuelve el análisis de mayo a octubre ya calculado (ingresos por mes, gasto por categoría, cobros del exterior, transferencias que se repiten, conversiones manuales, suscripciones con lo que la persona dijo de su uso). mode "recent" devuelve los últimos movimientos, opcionalmente de una categoría.',
       input_schema: obj(
         {
           mode: { type: 'string', enum: ['summary', 'recent'] },
@@ -156,7 +156,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     run: ({ world: w }, i) => {
       if (i.mode === 'recent') {
         const limit = Math.min(30, Math.max(1, num(i.limit) || 15));
-        return recentMovements(w, limit, str(i.category, 30) || undefined).map((m) => ({ fecha: m.date, titulo: m.title, categoria: m.category, monto: m.amount, facturaE: m.invoice === 'E', nota: m.note }));
+        return recentMovements(w, limit, str(i.category, 30) || undefined).map((m) => ({ fecha: m.date, titulo: m.title, categoria: m.category, monto: m.amount, cobroDelExterior: !!m.fromAbroad, nota: m.note }));
       }
       return activitySummary(w);
     },
@@ -167,7 +167,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     label: () => 'Revisé tus suscripciones',
     definition: {
       name: 'subscriptions_list',
-      description: 'Suscripciones que paga la Beli Card (la plata que administra Beli), con monto, día de cobro y hace cuántos días se usaron por última vez.',
+      description: 'Suscripciones que paga la Beli Card (la plata que administra Beli), con monto, día de cobro, desde cuándo se paga y si la persona dijo que la usa (belo ve el cobro, no el uso).',
       input_schema: obj({}, []),
     },
     run: ({ world: w }) => w.subscriptions.map((s) => ({ id: s.id, nombre: s.name, monto: s.amount, dia: s.day, pagaDesde: s.since, mesesPagando: monthsPaid(s.since, w.today), laUsa: s.stillUsed ?? 'no lo sé: belo ve el cobro, no el uso. Preguntaselo.', activa: s.active })),
@@ -351,7 +351,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     definition: {
       name: 'week_summary',
       description:
-        'Resumen de los últimos 7 días: lo que entró, lo que gastó contra su semana habitual (y en qué categorías), lo que Beli hizo sola, lo que espera su OK, lo que viene en los próximos 7 días (vencimientos, monotributo, inversiones), cómo van las metas e ideas concretas (suscripciones sin uso, colchón que sobra). Muestra una tarjeta con el resumen.',
+        'Resumen de los últimos 7 días: lo que entró, lo que gastó contra su semana habitual (y en qué categorías), lo que Beli hizo sola, lo que espera su OK, lo que viene en los próximos 7 días (vencimientos, monotributo, inversiones), cómo van las metas e ideas concretas (suscripciones que la persona dijo que no usa, colchón que sobra). Muestra una tarjeta con el resumen.',
       input_schema: obj({}, []),
     },
     run: (ctx) => {
@@ -399,7 +399,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     definition: {
       name: 'monotributo_status',
       description:
-        'Estado del monotributo: categoría, cuota, lo facturado en 12 meses contra el tope, el ritmo de facturación, la proyección a 12 meses, si conviene recategorizarse en la próxima ventana (enero o julio), cuándo vence la cuota y si el apartado Impuestos la cubre. Montos en pesos. Muestra una tarjeta con el estado.',
+        'Estado del monotributo: categoría, cuota, lo facturado en 12 meses contra el tope (estimado con lo cobrado en belo: las facturas están en ARCA), el ritmo, la proyección a 12 meses, si conviene recategorizarse en la próxima ventana (enero o julio), cuándo vence la cuota y si el apartado Impuestos la cubre. Montos en pesos. Muestra una tarjeta con el estado.',
       input_schema: obj({}, []),
     },
     run: (ctx) => {
