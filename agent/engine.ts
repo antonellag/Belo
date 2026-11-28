@@ -330,6 +330,10 @@ export function activatePlan(w: World, selectedIds: string[]) {
       w.pockets.push({ id: item.id, kind: item.kind, category: item.category, name: item.name, balanceUsd: 0, targetUsd: item.targetUsd, dueDate: item.dueDate, monthlyUsd: item.monthlyUsd, filledThisMonthUsd: 0, status: 'active', productQuery: item.productQuery });
     }
   }
+  // Lo que quedó fuera del plan deja de recibir plata (la que ya tiene sigue ahí): así la Alcancía coincide con el plan.
+  for (const p of w.pockets) {
+    if ((p.kind === 'goal' || p.kind === 'base') && p.status === 'active' && !selectedIds.includes(p.id)) Object.assign(p, { status: 'paused', monthlyUsd: 0 });
+  }
   if (!cushion(w)) w.pockets.push({ id: 'colchon', kind: 'cushion', category: 'other', name: 'Colchón', balanceUsd: 0, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active' });
   w.plan.status = 'active';
   w.plan.selectedIds = selectedIds;
@@ -361,6 +365,9 @@ export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?
     productQuery: g.productQuery,
   };
   w.pockets.push(pocket);
+  // La meta nueva entra al plan, así se ve igual en Tu plan y en la Alcancía.
+  w.plan.items.push({ id: pocket.id, kind: 'goal', category: 'other', name, detail: `${usd(pocket.targetUsd!)}${g.dueDate ? ` · para ${g.dueDate.slice(5, 7)}/${g.dueDate.slice(0, 4)}` : ''}`, monthlyUsd: pocket.monthlyUsd, targetUsd: pocket.targetUsd, dueDate: g.dueDate, productQuery: g.productQuery });
+  if (!w.plan.selectedIds.includes(pocket.id)) w.plan.selectedIds.push(pocket.id);
   return pocket;
 }
 
