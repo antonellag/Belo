@@ -35,6 +35,8 @@ jobs:
         run: npm run evals
         env:
           BELI_MODE: guion
+      - name: Interruptor de la fuente de datos (MCP de belo falso, sin red)
+        run: npm run check:belo
 
   app:
     name: App (tipos y lint)

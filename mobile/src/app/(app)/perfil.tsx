@@ -139,12 +139,28 @@ export default function Perfil() {
               ))}
               <View style={styles.fact}>
                 <AppText style={styles.flex}>Claude (por el MCP de belo)</AppText>
-                <AppText variant="caption" tone="muted">
-                  Sin conectar
+                <AppText variant="caption" tone={world?.dataSource?.kind === 'belo' ? 'mint' : 'muted'}>
+                  {world?.dataSource?.kind === 'belo' ? 'Conectado · solo lectura' : 'Sin conectar'}
                 </AppText>
               </View>
             </View>
           ) : null}
+        </View>
+
+        {/* El interruptor de la fuente de datos (BELI_DATA_SOURCE en el servidor): cuenta simulada o la real de belo. */}
+        <View style={styles.panel}>
+          <View style={styles.fact}>
+            <AppText variant="bodyStrong" style={styles.flex}>
+              Datos de la cuenta
+            </AppText>
+            <AppText variant="caption" tone="mint">
+              {world?.dataSource?.kind === 'belo' ? 'belo real · solo lectura' : 'Simulada (demo)'}
+            </AppText>
+          </View>
+          <AppText variant="caption" tone="muted">
+            {world?.dataSource?.note ??
+              'La demo usa una cuenta de ejemplo para no mover plata real. Con el interruptor en belo, Beli lee tu cuenta real por el MCP de belo, solo con permisos de lectura.'}
+          </AppText>
         </View>
 
         <View style={styles.demo}>
