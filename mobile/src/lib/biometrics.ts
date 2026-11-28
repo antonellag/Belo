@@ -12,8 +12,9 @@ async function simulate(): Promise<BiometricResult> {
   return { ok: true, simulated: true };
 }
 
-export async function authenticate(prompt: string): Promise<BiometricResult> {
-  if (Platform.OS === 'web') return (await webPasskey()) ?? simulate();
+/** enroll: solo la pantalla de Face ID crea la passkey; en el resto, si no hay una, se simula. */
+export async function authenticate(prompt: string, opts: { enroll?: boolean } = {}): Promise<BiometricResult> {
+  if (Platform.OS === 'web') return (await webPasskey(!!opts.enroll)) ?? simulate();
   if (isExpoGo()) return simulate();
   try {
     const hasHardware = await LocalAuthentication.hasHardwareAsync();
@@ -58,18 +59,28 @@ function saveId(id: string | null) {
   }
 }
 
-/** Devuelve null cuando la passkey no aplica (compu, navegador sin soporte): ahí se simula. */
-async function webPasskey(): Promise<BiometricResult | null> {
+/**
+ * Si el teléfono tiene Face ID o huella para passkeys. Se pregunta una sola vez al cargar: si se esperara
+ * justo antes de pedir la passkey, Safari pierde el toque de la persona y la rechaza.
+ */
+let platformReady = false;
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
   const w = globalThis as typeof globalThis & { PublicKeyCredential?: { isUserVerifyingPlatformAuthenticatorAvailable?: () => Promise<boolean> } };
+  w.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()
+    .then((ok) => {
+      platformReady = !!ok;
+    })
+    .catch(() => undefined);
+}
+
+/** Devuelve null cuando la passkey no aplica (compu, navegador sin soporte, todavía sin crear): ahí se simula. */
+async function webPasskey(enroll: boolean): Promise<BiometricResult | null> {
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  if (!touch || !w.PublicKeyCredential || !navigator.credentials) return null;
-  try {
-    if (!(await w.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.())) return null;
-  } catch {
-    return null;
-  }
+  if (!touch || !platformReady || !navigator.credentials) return null;
 
   const saved = readId();
+  // La passkey se crea solo en la pantalla de Face ID; así no aparece «¿Guardar passkey?» en medio de un pago.
+  if (!saved && !enroll) return null;
   try {
     if (saved) {
       await navigator.credentials.get({
@@ -101,8 +112,10 @@ async function webPasskey(): Promise<BiometricResult | null> {
   } catch (e) {
     const name = (e as { name?: string })?.name;
     // Se borró la passkey del teléfono: la próxima vez se crea de nuevo.
-    if (saved && (name === 'InvalidStateError' || name === 'NotFoundError')) saveId(null);
+    if (saved && name === 'NotFoundError') saveId(null);
     if (name === 'NotAllowedError' || name === 'AbortError') return { ok: false, reason: 'cancelled' };
+    // Al crearla falló algo del teléfono (no la persona): se sigue con la simulación para no trabar la demo.
+    if (!saved) return null;
     return { ok: false, reason: 'failed' };
   }
 }

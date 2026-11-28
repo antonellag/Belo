@@ -70,6 +70,7 @@ export function useBeli() {
 }
 
 let loading: Promise<World> | null = null;
+let diagnosing: Promise<ChatMessage & { role: 'beli' }> | null = null;
 
 /** Nombre y belotag de la sesión guardada (los pone la persona al entrar). */
 async function sessionOwner(): Promise<{ name: string; handle: string } | null> {
@@ -167,12 +168,17 @@ export const beli = {
   chooseColor: (color: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'set_color', color }), { silent: true })),
 
   /** Paso 4: Beli analiza la cuenta y deja su mensaje en la home. */
-  diagnose: () =>
-    run(async (w) => {
+  diagnose: () => {
+    // Si ya hay un diagnóstico en curso, se reusa: dos a la vez se pisaban y duplicaban mensajes.
+    diagnosing ??= run(async (w) => {
       const r = await beliApi.diagnosis(w);
       set({ diagnosis: r.data ?? null, answers: [] });
       return pushBeli(r);
-    }),
+    }).finally(() => {
+      diagnosing = null;
+    });
+    return diagnosing;
+  },
 
   /** Paso 5: con las respuestas, Beli propone el plan. */
   proposePlan: (answers: Answer[]) =>
@@ -255,7 +261,13 @@ export const beli = {
         current = undefined;
       }
     }
-    if (current && current !== name) await beli.reset();
+    if (current && current !== name) {
+      // Se borra sin traer una cuenta nueva: la sesión de la persona todavía no está guardada (falta el Face ID).
+      // La cuenta se crea después, con su nombre, la primera vez que se necesita (ensureWorld).
+      await storage.remove(KEY);
+      msgSeq = 0;
+      set({ world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, error: null });
+    }
   },
 
   async reset() {

@@ -127,9 +127,12 @@ function SharedGoalCard({ goal, onToast }: { goal: SharedGoalT; onToast: (msg: s
 
   const act = async (kind: 'approve' | 'reject') => {
     if (kind === 'approve') {
+      // Ocupado desde antes del Face ID: un segundo toque no abre otra verificación.
+      setBusy(kind);
       const auth = await authenticate('Firmá el acuerdo con Lu y Cami');
       if (!auth.ok) {
-        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        setBusy(null);
+        onToast(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID.');
         return;
       }
     }
@@ -392,9 +395,12 @@ function OperationCard({ op, onToast }: { op: Operation; onToast: (msg: string) 
 
   const act = async (kind: 'approve' | 'reject' | 'undo') => {
     if (kind === 'approve') {
+      // Ocupado desde antes del Face ID: un segundo toque no abre otra verificación ni aprueba dos veces.
+      setBusy(kind);
       const auth = await authenticate('Aprobá la operación de Beli');
       if (!auth.ok) {
-        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        setBusy(null);
+        onToast(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID.');
         return;
       }
     }
