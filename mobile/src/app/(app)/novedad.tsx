@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -68,8 +69,9 @@ export default function Novedad() {
               accessibilityRole="radio"
               accessibilityState={{ selected: color === c.id }}
               accessibilityLabel={c.label}
-              style={[styles.swatch, { backgroundColor: beliPalettes[c.id].base }, color === c.id && styles.swatchOn]}
-            />
+              style={[styles.swatch, color === c.id && styles.swatchOn]}>
+              <Iridescent id={c.id} />
+            </Pressable>
           ))}
         </View>
 
@@ -92,12 +94,28 @@ export default function Novedad() {
   );
 }
 
+/** Color tornasolado: los mismos tonos que la orbe de Beli en degradado, con un brillo de vidrio arriba. */
+function Iridescent({ id }: { id: BeliColor }) {
+  const p = beliPalettes[id];
+  return (
+    <View style={styles.iri}>
+      {/* El color principal manda; los otros tonos de la paleta aparecen en los bordes, como un reflejo. */}
+      <LinearGradient colors={[p.c2, p.base, p.base, p.c4]} locations={[0, 0.25, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[`${p.c1}66`, `${p.c1}00`]} start={{ x: 0, y: 0.2 }} end={{ x: 0.35, y: 0.45 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[`${p.c3}99`, `${p.c3}00`]} start={{ x: 1, y: 0.95 }} end={{ x: 0.55, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']} start={{ x: 0.3, y: 0 }} end={{ x: 0.5, y: 0.5 }} style={styles.sheen} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   colors: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
-  swatch: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.transparent },
+  swatch: { width: 48, height: 48, padding: 3, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.transparent },
   swatchOn: { borderColor: colors.white },
+  iri: { flex: 1, borderRadius: radius.pill, overflow: 'hidden' },
+  sheen: { position: 'absolute', top: 0, left: 0, right: 0, height: '60%', borderRadius: radius.pill },
   gap: { marginTop: spacing.lg },
   rules: { gap: spacing.sm, marginTop: spacing.sm },
   rule: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
