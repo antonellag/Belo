@@ -87,3 +87,4 @@ actualizado: 2026-11-26
 - La tarea de suba de servicios ahora tiene la cotización (`exchange.fx`) para calcular el impacto en tus ingresos.
 - Interruptor `BELI_PROVIDER` en el agente: Claude por la API de Anthropic o por Google Cloud (Vertex AI), para usar los créditos de Google Cloud de la hackatón. Ensayos con Sonnet 5.5; el domingo, Opus 5.5.
 - **Agente de monotributo**: Beli paga la cuota desde el apartado Impuestos, vigila el tope de la categoría y propone recategorizarse en la próxima ventana. Herramientas `monotributo_status` y `monotributo_pay`, evento «Vence el monotributo», tarjeta en la charla y ARCA conectado con Beli.
+- **Inversiones automáticas** («Que Beli lo arme»): Beli arma una compra fija por mes, la primera vez pide tu OK y después compra sola el 1° de cada mes dentro de tus límites. Se pausan desde la Alcancía; lo comprado se ve en Portfolio y Alcancía.

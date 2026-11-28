@@ -106,3 +106,13 @@ Beli cuida el monotributo de la persona como una contadora de bolsillo.
 - En la demo (categoría D): «Pagué la cuota de $ 82.000 desde Impuestos. Facturaste $ 29,8 M de $ 30 M: a este ritmo pasás el tope este mes. En enero te conviene la E (cuota de $ 118.000)».
 - Valores de las categorías simulados (C a G), no son los oficiales de ARCA.
 
+## Inversiones automáticas («Que Beli lo arme»)
+Desde Finanzas → Mercado → «Lo que te conviene», «Que Beli lo arme» le pide a Beli una compra fija por mes (por ejemplo, USD 30 de Bitcoin).
+
+- **Herramientas nuevas** (propuestas para el MCP de belo): `invest_assets` (`invest.assets`: activos, precios, lo que ya tenés y tus inversiones automáticas) e `invest_setup` (`invest.recurring`).
+- **Reglas**: crear una inversión automática **siempre pide tu OK** (es una regla nueva). Al aprobarla, Beli hace la primera compra. Después compra **sola el 1° de cada mes**, dentro de tus límites por operación y por mes. Una compra suelta, sin regla, también pide OK.
+- **Motor**: operaciones `invest_setup` e `invest_buy`, permiso nuevo `invest` (por defecto «preguntar»), `runInvestRules` corre al empezar el mes. Lo comprado queda en `holdings`; las reglas en `investRules`. Movimientos con categoría `inversion` (no cuentan como gasto en el análisis).
+- **App**: en Mercado, si ya la tenés armada, la tarjeta dice «Ya lo comprás todos los meses con Beli». En la Alcancía, «Inversiones» muestra cada inversión automática con Pausar o Reactivar, y suma lo comprado a tus tenencias (también en Portfolio). En el panel de demo: «Empieza un mes nuevo (inversiones automáticas)».
+- **Recorrido de demo**: Finanzas → Mercado → «Que Beli lo arme» en Bitcoin → aprobar en la charla → perfil → «Empieza un mes nuevo» → Beli compra sola y lo cuenta.
+- Precios de ejemplo. Beli aclara que es información para decidir, no asesoramiento.
+
