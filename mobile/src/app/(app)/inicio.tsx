@@ -11,6 +11,7 @@ import { UserAvatar } from '@/components/brand/UserAvatar';
 import { AirIcon, ArrowInIcon, ArrowOutIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SwapIcon, TrendIcon } from '@/components/brand/Icons';
 import { BottomNav } from '@/components/home/BottomNav';
 import { CurrencySheet } from '@/components/home/CurrencySheet';
+import { KnowingOverlay } from '@/components/home/KnowingOverlay';
 import { DiagnosisCard, Highlight, MovementRow, QuickAction, type HighlightKind } from '@/components/home/HomeParts';
 import { Carousel } from '@/components/ui/Carousel';
 import { AppText } from '@/components/ui/AppText';
@@ -53,6 +54,7 @@ export default function Inicio() {
   // La home no se muestra hasta saber si ya conociste a Beli: si no, se va directo a la novedad
   // (antes se veía la home un instante y después saltaba a «Conocé a Beli»).
   const [checked, setChecked] = useState(!!world && world.stage !== 'new');
+  const [knowing, setKnowing] = useState(false);
   // El globito suma los mensajes de Beli y las notificaciones sin leer.
   const unread = unreadChat + unreadNotices;
   const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
@@ -82,7 +84,15 @@ export default function Inicio() {
           return;
         }
         setChecked(true);
-        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => showToast('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
+        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) {
+          // La primera vez: cartel «Beli te está conociendo» hasta que termina; después, a la charla con su mensaje.
+          setKnowing(true);
+          beli
+            .diagnose()
+            .then(() => router.push('/beli'))
+            .catch(() => showToast('Beli no pudo analizar tu cuenta. Probá de nuevo.'))
+            .finally(() => setKnowing(false));
+        }
       })
       .catch(() => {
         setChecked(true);
@@ -267,6 +277,7 @@ export default function Inicio() {
         <BottomNav active="inicio" onUnavailable={soon} onQr={() => router.push('/qr')} />
       </View>
       <CurrencySheet open={sheet} value={ccy} onSelect={setCcy} onClose={() => setSheet(false)} />
+      {knowing ? <KnowingOverlay color={beliColor} /> : null}
       {toast.node}
     </View>
   );

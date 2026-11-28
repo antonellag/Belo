@@ -256,6 +256,11 @@ export default function BeliScreen() {
         </AppText>
         <AppText variant="bodyStrong">{current.text}</AppText>
         <QuestionChips key={current.id} question={current} onAnswer={(o) => answer(o)} />
+        {current.allowFreeText ? (
+          <AppText variant="caption" tone="dim">
+            O escribime con tus palabras abajo.
+          </AppText>
+        ) : null}
       </View>
     ) : null,
     // Si armar el plan falló con todas las respuestas guardadas, se puede reintentar (antes quedaba trabado).

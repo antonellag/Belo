@@ -16,6 +16,8 @@ import {
   money,
   monotributoStatus,
   monthNameEs,
+  itemLabel,
+  listEs,
   runInvestRules,
   setInvestFunding,
   weekSummary,
@@ -103,7 +105,7 @@ export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
       w.stage = 'diagnosed';
       const diagnosis = buildDiagnosis(w, ctx.diagnosis?.findings, ctx.diagnosis?.questions);
       ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
-      return finish(ctx, 'claude', diagnosisReply(diagnosis), diagnosis);
+      return finish(ctx, 'claude', diagnosisReply(diagnosis, w.profile.name), diagnosis);
     },
     (w) => {
       const ctx = newCtx(w);
@@ -114,13 +116,18 @@ export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
       w.stage = 'diagnosed';
       const diagnosis = buildDiagnosis(w);
       ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
-      return finish(ctx, 'guion', diagnosisReply(diagnosis), diagnosis);
+      return finish(ctx, 'guion', diagnosisReply(diagnosis, w.profile.name), diagnosis);
     },
   );
 }
 
-function diagnosisReply(d: Diagnosis): BeliReply {
-  return reply(`${d.findings.length > 0 ? `Analicé tu cuenta de ${d.period} y encontré ${d.findings.length} cosas` : 'Analicé tu cuenta'} que podemos mejorar. Te hago ${d.questions.length} preguntas y te armo un plan.`, 'contento');
+function diagnosisReply(d: Diagnosis, name?: string): BeliReply {
+  const first = name?.trim().split(/\s+/)[0];
+  const found = d.findings.length > 0 ? `Ya miré tus movimientos de ${d.period} y encontré ${d.findings.length} cosas que podemos mejorar.` : `Ya miré tus movimientos de ${d.period}.`;
+  return reply(
+    `¡Hola${first ? `, ${first}` : ''}! ${found} Para armarte un plan que te sirva de verdad, te voy a hacer ${d.questions.length} preguntas cortas: hay cosas que desde belo no veo. Respondé con las opciones o escribime con tus palabras.`,
+    'contento',
+  );
 }
 
 // ── 3. Preguntas y plan ──────────────────────────────────────────────────────
@@ -163,6 +170,10 @@ function applyAnswers(w: World, answers: Answer[]) {
       }
     } else if (questionId === 'q_goals') {
       saveFact(w, `Quiere: ${a}`, 'pregunta');
+    } else if (questionId === 'q_card') {
+      saveFact(w, /^s[ií]|sumala/i.test(a) ? 'Quiere la Beli Card para sus suscripciones' : 'No quiere la Beli Card por ahora: paga sus suscripciones por su cuenta', 'pregunta');
+    } else if (questionId === 'q_pocket') {
+      saveFact(w, /^s[ií]|sigamos/i.test(a) ? 'Sigue juntando para la notebook' : 'Ya no quiere la notebook', 'pregunta');
     } else if (/sub|suscrip/i.test(questionId) || w.subscriptions.some((s) => namesSub(a, s.name)) || /uso todas/i.test(a)) {
       // Qué suscripciones ya no usa: belo ve el cobro, no el uso. Lo que no nombra queda como que la usa.
       const active = w.subscriptions.filter((s) => s.active);
@@ -212,7 +223,9 @@ export async function proposePlan(input: World, answers: Answer[]): Promise<Agen
 function planReply(w: World): BeliReply {
   const h = planHealth(w.plan, w.plan.selectedIds);
   const sep = w.plan.items.filter((i) => w.plan.selectedIds.includes(i.id)).reduce((s, i) => s + i.monthlyUsd, 0);
-  return reply(`Te armé un plan: ${usd(w.plan.salaryUsd)} de sueldo en pesos el 1° de cada mes y ${usd(sep)} por mes para tu base y tus metas. Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
+  const later = w.plan.items.filter((i) => !w.plan.selectedIds.includes(i.id) && /^Arranca en/i.test(i.detail));
+  const laterText = later.length ? ` Para que te alcance, ${listEs(later.map(itemLabel))} ${later.length === 1 ? 'arranca' : 'arrancan'} el mes que viene.` : '';
+  return reply(`Te armé un plan: ${usd(w.plan.salaryUsd)} de sueldo en pesos el 1° de cada mes y ${usd(sep)} por mes para tu base y tus metas.${laterText} Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
     quickReplies: ['Ver mi plan'],
   });
 }
@@ -815,7 +828,7 @@ export function decide(input: World, d: Decision): AgentResult {
       const done = cards.find((c) => c.type === 'goal_done');
       if (done && done.type === 'goal_done') {
         return finish(ctx, 'guion', reply(`¡Listo! ${operation.title}. Cumpliste tu meta ${done.pocket.name}. ¿Qué querés lograr ahora?`, 'festeja', {
-          question: { id: 'q_new_goal', text: '¿Cuál es tu próxima meta?', options: ['Un viaje', 'Algo para la casa', 'Un curso', 'Ahorrar más'], allowFreeText: true },
+          question: { id: 'q_new_goal', text: '¿Tenés otra meta en mente? Contámela con tus palabras.', options: ['Por ahora no', 'Ahorrar, sin algo puntual'], allowFreeText: true },
           quickReplies: ['Cargar una meta nueva', 'Más tarde'],
         }));
       }
