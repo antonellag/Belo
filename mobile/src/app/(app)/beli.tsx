@@ -11,7 +11,6 @@ import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
-import type { Answer } from '@/data/beli-api';
 import type { BeliReply, Mood, Question, TraceStep } from '@/data/beli-types';
 import { beli, ensureWorld, useBeli, type ChatMessage } from '@/state/beli';
 import { useSession } from '@/state/session';
@@ -44,7 +43,7 @@ type Tab = 'chat' | 'avisos';
  */
 export default function BeliScreen() {
   const { session } = useSession();
-  const { world, messages, busy, diagnosis, engine, error, unread, unreadNotices } = useBeli();
+  const { world, messages, busy, diagnosis, engine, error, unread, unreadNotices, answers } = useBeli();
   const [tab, setTab] = useState<Tab>('chat');
   const [help, setHelp] = useState(false);
   // Dónde empieza lo nuevo, tomado al entrar: la línea "Nuevo" no se mueve mientras se lee.
@@ -57,7 +56,6 @@ export default function BeliScreen() {
   const toast = useToast(sizes.field + spacing.xl);
   const scroll = useRef<ScrollViewInstance>(null);
   const [text, setText] = useState('');
-  const [answers, setAnswers] = useState<Answer[]>([]);
   const [goalForm, setGoalForm] = useState<{ name: string; amount: string } | null>(null);
   const color = (world?.profile.beliColor ?? 'violeta') as BeliColor;
 
@@ -107,7 +105,7 @@ export default function BeliScreen() {
     if (!current) return;
     beli.say(value);
     const next = [...answers, { questionId: current.id, answer: value }];
-    setAnswers(next);
+    beli.addAnswer(next[next.length - 1]);
     if (next.length === questions.length) {
       try {
         await beli.proposePlan(next);
@@ -257,7 +255,7 @@ export default function BeliScreen() {
           Pregunta {answers.length + 1} de {questions.length}
         </AppText>
         <AppText variant="bodyStrong">{current.text}</AppText>
-        <Chips options={current.options} onPick={(o) => answer(o)} />
+        <QuestionChips key={current.id} question={current} onAnswer={(o) => answer(o)} />
       </View>
     ) : null,
     goalForm ? (
@@ -421,10 +419,43 @@ function BeliMessage({
       {isLast && reply.question ? (
         <View style={styles.question}>
           <AppText variant="bodyStrong">{reply.question.text}</AppText>
-          <Chips options={reply.question.options} onPick={(o) => onOption(reply.question!, o)} />
+          <QuestionChips key={reply.question.id} question={reply.question} onAnswer={(o) => onOption(reply.question!, o)} />
         </View>
       ) : null}
       {isLast && reply.quickReplies.length ? <Chips options={reply.quickReplies} onPick={onQuick} /> : null}
+    </View>
+  );
+}
+
+/** Opciones de una pregunta. Si admite varias (ej.: qué suscripciones ya no usás), se marcan y se confirma con «Listo». */
+function QuestionChips({ question, onAnswer }: { question: Question; onAnswer: (answer: string) => void }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  // También para preguntas guardadas antes de que existiera «multiple».
+  const multiple = question.multiple || /^¿?\s*cu[aá]les\b/i.test(question.text);
+  if (!multiple) return <Chips options={question.options} onPick={onAnswer} />;
+  // «Las uso todas» o «Ninguna» no se combinan con otras opciones.
+  const exclusive = (o: string) => /todas|ninguna|^no$/i.test(o);
+  const toggle = (o: string) =>
+    setPicked((p) => (p.includes(o) ? p.filter((x) => x !== o) : exclusive(o) ? [o] : [...p.filter((x) => !exclusive(x)), o]));
+  return (
+    <View style={styles.multi}>
+      <AppText variant="caption" tone="dim">
+        Podés elegir más de una.
+      </AppText>
+      <View style={styles.chips}>
+        {question.options.map((o) => {
+          const on = picked.includes(o);
+          return (
+            <Pressable key={o} onPress={() => toggle(o)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.chipPressed]}>
+              <AppText variant="caption" tone={on ? 'mint' : 'default'}>
+                {on ? '✓ ' : ''}
+                {o}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Button label="Listo" onPress={() => onAnswer(picked.join(', '))} disabled={!picked.length} />
     </View>
   );
 }
@@ -477,6 +508,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.borderStrong },
   chipPressed: { backgroundColor: colors.surfacePressed },
+  chipOn: { borderColor: colors.mint },
+  multi: { gap: spacing.sm },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   composer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   input: { minHeight: 44, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16, ...noFocusRing },

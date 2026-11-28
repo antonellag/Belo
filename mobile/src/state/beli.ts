@@ -24,6 +24,8 @@ export type BeliState = {
   world: World | null;
   diagnosis: Diagnosis | null;
   messages: ChatMessage[];
+  /** Respuestas a las preguntas del diagnóstico. Se guardan: si salís de la charla, seguís donde quedaste. */
+  answers: Answer[];
   /** Mensajes de Beli que la persona todavía no vio. Baja a medida que aparecen en la charla. */
   unread: number;
   /** Notificaciones del sistema sin leer (avisos de la cuenta). */
@@ -37,7 +39,7 @@ export type BeliState = {
   error: string | null;
 };
 
-let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, busy: false, engine: null, error: null };
+let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, busy: false, engine: null, error: null };
 const listeners = new Set<() => void>();
 let msgSeq = 0;
 
@@ -48,9 +50,9 @@ function set(patch: Partial<BeliState>) {
   if (patch.messages) state.unread = countUnread(state.messages);
   if (patch.world !== undefined) state.unreadNotices = state.world?.notices.filter((n) => !n.read).length ?? 0;
   listeners.forEach((l) => l());
-  if (patch.world || patch.messages || patch.diagnosis) {
-    const { world, diagnosis, messages } = state;
-    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60) }));
+  if (patch.world || patch.messages || patch.diagnosis || patch.answers) {
+    const { world, diagnosis, messages, answers } = state;
+    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60), answers }));
   }
 }
 
@@ -76,7 +78,7 @@ export function ensureWorld(): Promise<World> {
       const raw = await storage.get(KEY);
       if (raw) {
         try {
-          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages'>;
+          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages'> & { answers?: Answer[] };
           if (saved.world?.version === 1) {
             // Cuentas guardadas antes de la Beli Card: se la agregamos (igual que el backend).
             if (!saved.world.pockets.some((p) => p.kind === 'card')) {
@@ -100,7 +102,7 @@ export function ensureWorld(): Promise<World> {
             if (saved.diagnosis) for (const f of saved.diagnosis.findings) if (f.id === 'fd_factura') f.id = 'fd_exterior';
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
-            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });
+            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, answers: saved.answers ?? [], latest });
             return saved.world;
           }
         } catch {
@@ -153,7 +155,7 @@ export const beli = {
   diagnose: () =>
     run(async (w) => {
       const r = await beliApi.diagnosis(w);
-      set({ diagnosis: r.data ?? null });
+      set({ diagnosis: r.data ?? null, answers: [] });
       return pushBeli(r);
     }),
 
@@ -161,7 +163,7 @@ export const beli = {
   proposePlan: (answers: Answer[]) =>
     run(async (w) => {
       const r = await beliApi.plan(w, answers);
-      if (state.diagnosis && r.data) set({ diagnosis: { ...state.diagnosis, knownPct: r.data.knownPct, questions: [] } });
+      if (state.diagnosis && r.data) set({ diagnosis: { ...state.diagnosis, knownPct: r.data.knownPct, questions: [] }, answers: [] });
       return pushBeli(r);
     }),
 
@@ -199,6 +201,9 @@ export const beli = {
   /** Decisiones de la persona: aprobar, rechazar, deshacer, activar plan, metas, reglas. */
   decide: (decision: Decision) => run(async (w) => pushBeli(await beliApi.decide(w, decision))),
 
+  /** Guarda la respuesta a una pregunta del diagnóstico. */
+  addAnswer: (a: Answer) => set({ answers: [...state.answers, a] }),
+
   /** Agrega un mensaje de la persona sin llamar al backend (por ejemplo, la respuesta a una pregunta). */
   say: (text: string) => pushUser(text),
 
@@ -227,7 +232,7 @@ export const beli = {
   async reset() {
     await storage.remove(KEY);
     msgSeq = 0;
-    set({ world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, error: null });
+    set({ world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, error: null });
     await ensureWorld();
   },
 };
