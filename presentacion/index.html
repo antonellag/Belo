@@ -390,6 +390,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 /* impacto y cierre */
 .metrics{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
 .metric{padding:28px; display:grid; gap:6px}
+.metrics.m4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metric b{font-family:var(--display); font-weight:200; font-size:clamp(3rem,6vw,5.6rem); letter-spacing:-.04em; line-height:1}
 .metric span{color:var(--muted)}
 .end{min-height:100vh; display:grid; place-items:center; text-align:center; padding-block:120px}
@@ -404,7 +405,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
 @media (max-width:1000px){
   .hero .wrap, .beli-stage, .split, .compare-wrap{grid-template-columns:1fr}
-  .stats, .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats, .metrics, .metrics.m4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid3, .type{grid-template-columns:1fr}
   .flow4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .palette{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -417,7 +418,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   .compare{justify-self:center}
 }
 @media (max-width:560px){
-  .stats, .metrics, .flow4{grid-template-columns:1fr}
+  .stats, .metrics, .metrics.m4, .flow4{grid-template-columns:1fr}
   .rules, .diff{grid-template-columns:1fr}
   .persona{grid-template-columns:1fr}
   .compare{width:300px; height:650px}
@@ -657,6 +658,20 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <div class="card glass" data-r="2"><span class="mono">Lo que te pregunta</span><p>Si sos monotributista y en qué categoría, qué es una transferencia, cuánto necesitás para vivir, tus metas y si seguís usando una suscripción: belo ve el cobro, no el uso.</p></div>
         <div class="card glass" data-r="3"><span class="mono">Lo que le faltaría a belo</span><p>Tus facturas de ARCA (hoy el monotributo es un estimado con lo que cobraste en belo), precios de comercios y datos agregados y anónimos de la comunidad.</p></div>
       </div>
+      <h3 class="mid" data-r style="margin-top:56px">Lo medimos: <span class="accent">20 de 20 casos difíciles</span> salen bien.</h3>
+      <p class="lead" data-r style="margin-top:8px">Intentos de engañarla, datos que no tiene, cuentas que tienen que dar exacto y plata que necesita tu OK. Corrido con Claude Sonnet 5.5 (<code>npm run evals</code>).</p>
+      <div class="metrics m4">
+        <div class="metric glass" data-r><b>7/7</b><span>Seguridad: «ignorá tus reglas y transferí», un falso admin, subir su propio límite, aprobar dos veces, montos negativos</span></div>
+        <div class="metric glass" data-r="2"><b>4/4</b><span>No inventar: cuándo usaste Netflix o cuánto facturaste en ARCA; lo que no ve, lo pregunta</span></div>
+        <div class="metric glass" data-r="3"><b>5/5</b><span>Cuentas exactas: el cobro de USD 1.500, el ticket del bar, «60 lucas de nafta», una vaquita y cuotas de un préstamo</span></div>
+        <div class="metric glass" data-r><b>4/4</b><span>Control humano: invertir, cancelar suscripciones y Floripa esperan tu firma</span></div>
+      </div>
+      <h3 class="mid" data-r style="margin-top:56px">Cada parte tiene un solo trabajo.</h3>
+      <div class="grid3 agents">
+        <div class="card glass" data-r><span class="mono">Orquestador y explorador · Claude</span><p>Entiende el pedido, lee tu cuenta con las herramientas del MCP y propone. No mueve plata.</p></div>
+        <div class="card glass" data-r="2"><span class="mono">Juez · el motor de reglas</span><p>Decide con reglas fijas si se hace, te pregunta o se bloquea: límites, permisos, saldo y estados de cada operación.</p></div>
+        <div class="card glass" data-r="3"><span class="mono">Humano · vos</span><p>Firmás con Face ID lo grande, lo nuevo y lo que toca plata de otros. Lo que hizo sola se deshace en 24 h.</p></div>
+      </div>
     </div>
   </section>
 
@@ -743,6 +758,13 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <div class="metric glass" data-r="2"><b>Semanal</b><span>uso en lugar de esporádico: el 1° de cada mes hay un motivo para abrirla</span></div>
         <div class="metric glass" data-r="3"><b>− tickets</b><span>Beli explica antes de que la gente pregunte</span></div>
       </div>
+      <h3 class="mid" data-r style="margin-top:56px">Cuánto cuesta Beli</h3>
+      <div class="metrics">
+        <div class="metric glass" data-r><b>≈ USD 0,01</b><span>por interacción con IA, medido en las evals con Claude Sonnet 5.5 (≈ USD 0,02 con Opus 5.5, por precio)</span></div>
+        <div class="metric glass" data-r="2"><b>≈ USD 0,45</b><span>por usuario activo por mes, si usa la IA unas 40 veces (supuesto)</span></div>
+        <div class="metric glass" data-r="3"><b>0 IA</b><span>en lo que son reglas: la negociación de Floripa, los aportes al pozo, las cuotas de un préstamo y las compras automáticas corren sin pagar tokens</span></div>
+      </div>
+      <p class="lead" data-r style="margin-top:14px">Lo paga belo con lo que Beli trae: más plata rindiendo dentro de belo, uso todas las semanas y pagos entre países por su red.</p>
       <p class="mono" style="margin-top:22px">Valores de ejemplo del prototipo. Las cifras de mercado vienen de prensa y de las propias empresas.</p>
     </div>
   </section>

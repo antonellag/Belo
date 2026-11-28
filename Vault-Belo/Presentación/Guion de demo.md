@@ -7,6 +7,19 @@ actualizado: 2026-11-27
 
 La demo se hace en la **app** (versión web en el marco de celular, o el teléfono con Expo Go). Usuaria: Anto ($antogisegon), diseñadora freelance monotributista que cobra en dólares. Antes de empezar: **Tu perfil → Reiniciar demo** (o "Reiniciar demo" arriba del marco).
 
+## Estructura del pitch (lo que pidieron en la preparación)
+| Tiempo | Qué | En Beli |
+|---|---|---|
+| 30 s | La persona y su dolor | Anto cobra en dólares, sin jefe ni sueldo fijo: muchas monedas, muchas decisiones, nadie que le explique. |
+| 2 min | Demo del camino feliz hasta el momento WOW | El cobro de USD 1.500 repartido solo, con el sueldo esperando su Face ID. Sin configuraciones previas. |
+| 1 min | Por qué IA y métricas | La IA propone, las reglas deciden, vos aprobás. **20 de 20 casos difíciles** con Sonnet (seguridad, no inventar, cuentas exactas, control humano). |
+| 1 min | Viabilidad | ≈ USD 0,01 por interacción con IA; ≈ USD 0,45 por usuario activo por mes (supuesto de 40 usos). Lo paga belo con más plata rindiendo adentro y uso semanal. |
+| 30 s | Próximos pasos y cierre | Enchufar el MCP de belo, ARCA y precios reales. «Por primera vez, Anto tiene aguinaldo». |
+
+- **No mostrar código** en pantalla.
+- **Plan B:** grabar un video de la demo en la compu antes del domingo, por si falla internet o la API.
+- **Un solo flujo impecable:** los extras (Floripa, Air, préstamo) solo si sobra tiempo.
+
 ## Recorrido principal (≈ 4 minutos)
 | Tiempo | Momento | Qué se hace | Qué mostrar |
 |---|---|---|---|

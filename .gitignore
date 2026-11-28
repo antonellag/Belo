@@ -14,3 +14,4 @@ node_modules/
 # Credenciales de Google Cloud (cuenta de servicio): nunca se suben
 gcp-*.json
 *service-account*.json
+evals/resultados-guion.json

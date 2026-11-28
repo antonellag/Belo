@@ -6,7 +6,8 @@
     "dev:api": "tsx watch server/dev.ts",
     "typecheck": "tsc --noEmit",
     "test:agent": "tsx server/smoke.ts",
-    "sync:types": "cp agent/types.ts mobile/src/data/beli-types.ts"
+    "sync:types": "cp agent/types.ts mobile/src/data/beli-types.ts",
+    "evals": "tsx server/evals.ts"
   },
   "engines": {
     "node": ">=20"
