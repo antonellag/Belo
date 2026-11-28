@@ -30,7 +30,8 @@ export default function Arca() {
 
   const mono = world?.profile.monotributo || null;
   const m = mono ?? DEFAULT;
-  const usedPct = Math.min(100, (m.billedLast12Ars / m.annualCapArs) * 100);
+  // Sin categoría no hay tope que mostrar: no se inventa lo facturado.
+  const usedPct = mono ? Math.min(100, (m.billedLast12Ars / m.annualCapArs) * 100) : 0;
   const taxes = world?.pockets.find((p) => p.category === 'taxes');
   const paidThisMonth = paid || !!mono?.paidThisMonth;
 
@@ -78,15 +79,16 @@ export default function Arca() {
           <View style={styles.rowBetween}>
             <AppText variant="bodyStrong">Tope de tu categoría</AppText>
             <AppText variant="caption" tone={usedPct > 85 ? 'danger' : 'muted'}>
-              {formatNumber(usedPct, 0)}%
+              {mono ? `${formatNumber(usedPct, 0)}%` : '—'}
             </AppText>
           </View>
           <View style={styles.bar}>
             <View style={[styles.fill, { width: `${usedPct}%`, backgroundColor: usedPct > 85 ? colors.amber : colors.mint }]} />
           </View>
           <AppText variant="caption" tone="muted">
-            Facturaste $ {formatNumber(m.billedLast12Ars, 0)} de $ {formatNumber(m.annualCapArs, 0)} en los últimos 12 meses.
-            {usedPct > 85 ? ' Beli te avisa antes de cada factura para que no te pases.' : ''}
+            {mono
+              ? `Cobraste unos $ ${formatNumber(m.billedLast12Ars, 0)} en belo en 12 meses, de un tope de $ ${formatNumber(m.annualCapArs, 0)}. Es un estimado: tus facturas están en ARCA.${usedPct > 85 ? ' Beli te avisa cuando te acercás al tope.' : ''}`
+              : 'Contale a Beli tu categoría y te muestro cuánto te falta para el tope.'}
           </AppText>
         </View>
 

@@ -38,7 +38,7 @@ export type Movement = {
   /** Positivo = entra plata. Negativo = sale. */
   amount: Money;
   /** Cobro del exterior (pista de que puede ser monotributista; las facturas están en ARCA, no en belo). */
-  invoice?: 'E';
+  fromAbroad?: true;
   /** Lo que Beli aprendió de este movimiento (ej.: "es el alquiler"). */
   note?: string;
   /** Operación de Beli que generó este movimiento, si la hubo. */
