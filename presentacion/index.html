@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+  // Abierta como /presentacion (sin la barra final), las rutas relativas buscan las imágenes en la raíz y se rompen todas.
+  if (location.pathname.endsWith('/presentacion')) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Belo, la app que te conoce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
