@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/brand/Icons';
+import { UserAvatar } from '@/components/brand/UserAvatar';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
@@ -93,7 +94,7 @@ export default function Perfil() {
       <Screen>
         <BackButton fallback="/inicio" />
         <View style={styles.head}>
-          {session?.avatar ? <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} /> : null}
+          {session?.avatar ? <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} /> : <UserAvatar size={64} label={`Perfil de ${session?.name ?? ''}`} />}
           <View>
             <AppText variant="title">{session?.name}</AppText>
             <AppText tone="mint">{session?.handle}</AppText>

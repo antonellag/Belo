@@ -7,6 +7,7 @@
  * Igual que en los tickets: la IA solo ENTIENDE el pedido (qué tipo, montos, a quién). Las cuentas, los
  * controles (si te alcanza, montos razonables) y las cuotas los hace el motor. Nadie paga sin aprobar.
  */
+import { asOwner, forOwner } from './owner';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { addMovement, EngineError, newId, round2, userSend } from './engine';
@@ -141,7 +142,7 @@ export async function planAir(world: World, input: { instruction: string; image?
   let it: Intent;
   let engine: 'claude' | 'guion' = 'guion';
   try {
-    const r = await extract<Intent>({ system: INTENT_SYSTEM, content: [{ type: 'text', text: `Pedido de Anto: «${instruction}»` }], tool: INTENT_TOOL });
+    const r = await extract<Intent>({ system: forOwner(world, INTENT_SYSTEM), content: [{ type: 'text', text: forOwner(world, `Pedido de Anto: «${instruction}»`) }], tool: INTENT_TOOL });
     it = { ...r, currency: r.currency === 'USD' ? 'USD' : 'ARS', who: (r.who ?? []).filter((x): x is Who => ['anto', 'lu', 'cami'].includes(x)), amount: Number(r.amount) || 0, purpose: String(r.purpose ?? '').slice(0, 40) };
     engine = 'claude';
   } catch (e) {
@@ -154,9 +155,10 @@ export async function planAir(world: World, input: { instruction: string; image?
   if (it.kind === 'split' && !(it.amount > 0)) return { kind: 'unclear', question: '¿Cuánto fue? Decime el total, o sacale una foto al ticket.', engine };
   if (!(it.amount > 0)) return { kind: 'unclear', question: it.kind === 'loan' ? '¿Cuánto le querés prestar?' : '¿Cuánto pone cada una?', engine };
   if (it.amount > MAX[it.currency]) return { kind: 'unclear', question: `Entendí ${fmt(it.currency, it.amount)}: es mucho para un pedido entre amigas. ¿Me lo confirmás o me decís el monto de nuevo?`, engine };
-  if (it.kind === 'pool') return planPool(world, it, engine);
-  if (it.kind === 'loan') return planLoan(world, it, engine);
-  return planSplitAmount(world, it, engine);
+  // Los mensajes entre Belis y los nombres usan a quien usa la demo.
+  if (it.kind === 'pool') return asOwner(world, planPool(world, it, engine));
+  if (it.kind === 'loan') return asOwner(world, planLoan(world, it, engine));
+  return asOwner(world, planSplitAmount(world, it, engine));
 }
 
 /** Anto aprobó el préstamo con Face ID: sale la plata y queda agendada la devolución en la Beli de la otra. */

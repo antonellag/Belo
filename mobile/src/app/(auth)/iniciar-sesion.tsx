@@ -1,6 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -10,8 +9,6 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Divider } from '@/components/ui/Divider';
 import { Screen } from '@/components/ui/Screen';
-import { signInWithProvider } from '@/data/auth';
-import { useSession } from '@/state/session';
 import { colors, motion, spacing } from '@/theme/tokens';
 
 type Provider = 'google' | 'apple';
@@ -21,23 +18,9 @@ export default function IniciarSesion() {
   const router = useRouter();
   const { modo } = useLocalSearchParams<{ modo?: string }>();
   const crear = modo === 'crear';
-  const { setPending } = useSession();
-  const [loading, setLoading] = useState<Provider | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const withProvider = async (p: Provider) => {
-    setError(null);
-    setLoading(p);
-    try {
-      const session = await signInWithProvider(p);
-      setPending(session);
-      router.push('/face-id');
-    } catch {
-      setError('No pudimos conectar con tu cuenta. Probá de nuevo o entrá con tu email.');
-    } finally {
-      setLoading(null);
-    }
-  };
+  // En la demo no nos conectamos con Google ni Apple: se pide el mail de esa cuenta en la pantalla siguiente.
+  const withProvider = (p: Provider) => router.push({ pathname: '/email', params: { via: p } });
 
   return (
     <Screen
@@ -55,10 +38,10 @@ export default function IniciarSesion() {
       </Animated.View>
 
       <View style={styles.options}>
-        <Button variant="secondary" label="Continuar con Google" icon={<GoogleIcon />} loading={loading === 'google'} disabled={!!loading} onPress={() => withProvider('google')} />
-        <Button variant="secondary" label="Continuar con Apple" icon={<AppleIcon />} loading={loading === 'apple'} disabled={!!loading} onPress={() => withProvider('apple')} />
+        <Button variant="secondary" label="Continuar con Google" icon={<GoogleIcon />} onPress={() => withProvider('google')} />
+        <Button variant="secondary" label="Continuar con Apple" icon={<AppleIcon />} onPress={() => withProvider('apple')} />
         <Divider label="o" />
-        <Button variant="violet" label="Continuar con email" icon={<MailIcon />} disabled={!!loading} onPress={() => router.push('/email')} />
+        <Button variant="violet" label="Continuar con email" icon={<MailIcon />} onPress={() => router.push('/email')} />
         <View style={styles.help}>
           <AppText variant="caption" tone="muted">
             ¿Necesitás ayuda?
@@ -67,11 +50,6 @@ export default function IniciarSesion() {
             Tocá acá
           </AppText>
         </View>
-        {error ? (
-          <AppText variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
-            {error}
-          </AppText>
-        ) : null}
       </View>
     </Screen>
   );

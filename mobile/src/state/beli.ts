@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { beliApi, BeliApiError, type Answer, type ChatTurn } from '@/data/beli-api';
 import type { AgentResult, BeliEvent, BeliReply, Decision, Diagnosis, Movement, Question, TraceStep, World } from '@/data/beli-types';
 import { storage } from '@/lib/storage';
+import { SESSION_KEY } from '@/state/session';
 
 export const BELI_STATE_KEY = 'beli.state.v1';
 const KEY = BELI_STATE_KEY;
@@ -70,6 +71,17 @@ export function useBeli() {
 
 let loading: Promise<World> | null = null;
 
+/** Nombre y belotag de la sesión guardada (los pone la persona al entrar). */
+async function sessionOwner(): Promise<{ name: string; handle: string } | null> {
+  try {
+    const raw = await storage.get(SESSION_KEY);
+    const s = raw ? (JSON.parse(raw) as { name?: string; handle?: string }) : null;
+    return s?.name && s.handle ? { name: s.name, handle: s.handle } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Trae la cuenta: primero la guardada en el teléfono; si no hay, la inicial del backend. */
 export function ensureWorld(): Promise<World> {
   if (state.world) return Promise.resolve(state.world);
@@ -110,6 +122,9 @@ export function ensureWorld(): Promise<World> {
         }
       }
       const { world, engine } = await beliApi.world();
+      // La cuenta nueva es de quien entró: su nombre y su belotag (el mail queda solo en el teléfono).
+      const owner = await sessionOwner();
+      if (owner) world.profile = { ...world.profile, name: owner.name, handle: owner.handle };
       set({ ready: true, world, engine });
       return world;
     })().finally(() => {
@@ -228,6 +243,20 @@ export const beli = {
 
   /** Preguntas del diagnóstico que faltan responder. */
   pendingQuestions: (): Question[] => state.diagnosis?.questions ?? [],
+
+  /** Si entra otra persona, su demo arranca de cero (la cuenta guardada era de otro nombre). */
+  async resetIfOwnerChanged(name: string) {
+    let current = state.world?.profile.name;
+    if (!current) {
+      try {
+        const raw = await storage.get(KEY);
+        current = raw ? (JSON.parse(raw) as { world?: World }).world?.profile.name : undefined;
+      } catch {
+        current = undefined;
+      }
+    }
+    if (current && current !== name) await beli.reset();
+  },
 
   async reset() {
     await storage.remove(KEY);

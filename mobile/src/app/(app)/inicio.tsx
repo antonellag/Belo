@@ -7,6 +7,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Beli } from '@/components/brand/Beli';
+import { UserAvatar } from '@/components/brand/UserAvatar';
 import { AirIcon, ArrowInIcon, ArrowOutIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SwapIcon, TrendIcon } from '@/components/brand/Icons';
 import { BottomNav } from '@/components/home/BottomNav';
 import { CurrencySheet } from '@/components/home/CurrencySheet';
@@ -135,11 +136,7 @@ export default function Inicio() {
                 {session?.avatar ? (
                   <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} />
                 ) : (
-                  <LinearGradient colors={gradients.avatar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-                    <AppText variant="bodyStrong" style={styles.avatarText}>
-                      {session?.name.charAt(0) ?? 'B'}
-                    </AppText>
-                  </LinearGradient>
+                  <UserAvatar size={sizes.avatar} label={`Perfil de ${session?.name ?? 'quien usa la demo'}`} />
                 )}
                 <View>
                   <AppText>Hola,</AppText>
@@ -281,7 +278,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   avatar: { width: sizes.avatar, height: sizes.avatar, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.mintInk },
   beliBtn: { width: sizes.beliButton, height: sizes.beliButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', right: -2, top: -2, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   dotText: { fontSize: 11, lineHeight: 14 },
