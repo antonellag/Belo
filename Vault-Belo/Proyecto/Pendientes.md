@@ -1,37 +1,44 @@
 ---
 tags: [belo, proyecto, pendientes]
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 ---
 
 # Pendientes
 
-## Para el domingo 29/11
-> [!important] Testeo completo del 27/11: todo anda en la compu (tipos, lint, 26 pasos sin IA, 25 con Sonnet, 20 pantallas, presentación). La clave de la API vence el 4/12.
+## Hoy, sábado 28/11
+> [!important] Todo el código está en `main`. Lo último (nombre propio, Face ID real, preguntas con varias respuestas, avatar, entrada directa a la presentación) no está publicado porque Vercel llegó al límite de 100 publicaciones por día. Ver [[Repositorio y deploy]].
 
-1. ~~Repositorio público.~~ Hecho el 27/11, después de revisarlo. Ver [[Repositorio y deploy]].
-2. **Dónde corre la demo:** en la compu (recomendado, probado). Para un link para el jurado: arreglar la API en Vercel (mirar los logs), publicar la app, cargar la clave y sacar la protección.
-3. **Antes de presentar:** borrar `BELI_MODEL` de `.env.local` (usa Opus), reiniciar el backend y ensayar. Opus es más lento: hablar mientras Beli trabaja.
-4. **Ensayo completo** con el [[Guion de demo]], con los extras: Floripa, ticket por Air y préstamo a Cami.
-5. **Probar subir una foto real de un ticket** desde la app (no se pudo probar automático; si falla, ticket de ejemplo).
-6. **Saldo en la API** de Claude para el domingo.
+1. **Revisión de código** antes de publicar (en curso).
+2. **16 h · Publicar:** Redeploy del último deploy de `main` en los dos proyectos de Vercel (belo y belo.hackathon.30x). Si sigue frenado, probar más tarde o el domingo temprano.
+3. **Prueba final en el celular:** Reiniciar demo y hacer el recorrido del [[Guion de demo]]: mail y nombre, Face ID real, «Conocé a Beli», las cinco preguntas, el plan, el cobro de USD 1.500 y la aprobación.
+4. **Belo Air en el celular:** probar «Pedile algo a Beli» con una foto real de un ticket. La conexión entre celulares está simulada (la app lo dice); decidir si se deja así o se suma una conexión real por QR.
+5. **Grabar el video de la demo** (plan B por si falla internet).
+6. **Combinar el PR #32** (cierre de la presentación con la demo en video y los dos artículos) con el link del video y el de la parte 2.
+7. **Ensayar el guion** con Opus, en voz alta y con el tiempo.
+8. **Crédito de la API:** quedan USD 14,39 (gastados USD 5,61 en noviembre). Sumar un poco más y bajar el límite de gasto (hoy USD 200.000) a algo chico, porque el token de la demo viaja en la app.
+
+## Domingo 29/11
+- Antes de presentar: Reiniciar demo, probar una respuesta con IA, tener el video a mano.
+- Presentar con el [[Guion de demo]].
+
+## Hasta el martes 1/12
+- **Construye en Público:** el primer posteo (artículo parte 1) ya está. Falta publicar la parte 2 en LinkedIn y mandar los posteos al grupo de WhatsApp. Idea: un video corto de cómo se trabajó con Claude.
 
 ## Si llega
-7. **MCP de belo:** Cloudflare bloquea el registro desde la terminal (les pasa a todos). Probar agregarlo como conector personalizado en la app de escritorio de Claude (`https://b2b.belo.app/mcp`). No conectarlo a la app antes del domingo.
-8. **Construye en Público:** redes y grupo de WhatsApp hasta el martes 1/12.
-9. Google Cloud: solo si se termina el saldo de Anthropic.
+- **MCP de belo:** está agregado en Claude Code (`belo`, con el client id que pasó Deyvi) pero falta iniciar sesión con la cuenta de belo (`/mcp` en una terminal con `claude`). Anto prefiere hacerlo desde su cuenta personal de Claude, no la del trabajo. No conectarlo a la app antes del domingo.
+- **Google Cloud:** solo si se termina el saldo de Anthropic (ver [[Repositorio y deploy]]).
+
+## Hecho el 28/11
+- API y app publicadas en Vercel; la app se instala como PWA y respeta la zona de la hora del iPhone.
+- Face ID real con passkeys en el celular; nombre y mail propios al entrar; avatar moneda para quien no es Anto.
+- Revisión de datos que Beli no puede comprobar (facturas E, alquiler, uso de suscripciones, «tus ingresos»).
+- Preguntas con varias respuestas y respuestas guardadas; arreglos de navegación después del Face ID.
+- Presentación: estética de belo, QR y «Descargar la app», confeti, entrada directa sin portada.
+- Evals 20 de 20 con Sonnet y con Opus.
+- Documento con la historia completa y el artículo parte 2.
 
 ## Fuera de alcance (no sumar)
-Pantallas en «próximo paso», Figma (identidad y Beli), cámara del QR y ubicación de Air reales en el teléfono (simuladas y la app lo dice).
-
-## Preguntas para el viernes
-- ¿Hay sandbox o credenciales de prueba del MCP? ¿Qué herramientas están activas hoy? ¿Pix ya funciona?
-- ~~¿Cuáles son los criterios de evaluación?~~ Respondido en la consigna: diseño y presentación pesan 10%. Ver [[Hackatón - consigna y contexto]].
-- ¿Se puede usar la marca y los assets de Belo en un rediseño?
-- ¿Esperan app móvil, web o da igual?
-- ¿Belo está inscripta como proveedor de servicios de activos virtuales (PSAV) y participa del sandbox de tokenización de la CNV?
-- ¿Tienen o planean un socio registrado ante la CNV para ofrecer inversiones?
-- ¿Pueden compartir los motivos de contacto más frecuentes en soporte?
-- ¿Hay resultados públicos de la hackatón del 28/10?
+Pantallas en «próximo paso», cámara del QR y ubicación reales en el teléfono (simuladas y la app lo dice).
 
 ## Datos por verificar
 - Reseñas de 1 y 2 estrellas de Google Play de los últimos 3 meses (no se pudieron leer).
