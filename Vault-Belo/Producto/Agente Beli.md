@@ -61,7 +61,7 @@ La app muestra este rastro debajo de cada mensaje ("Cómo lo hice"), con la herr
 1. **Inicio de sesión.**
 2. **Novedad "¡Conocé a Beli!"**: elegís el color y ves sus reglas (`decide: set_color`).
 3. **Home**: Beli analiza la cuenta sola y deja su mensaje arriba, con contador en el globito (`diagnosis`).
-4. **Diagnóstico**: 4 hallazgos (ingresos que varían 3,1 veces, pesos quietos, USD 14 en suscripciones sin uso, cobros con Factura E).
+4. **Diagnóstico**: 4 hallazgos (ingresos que varían 3,1 veces, pesos quietos, USD 14 en suscripciones sin uso, cobros del exterior).
 5. **Preguntas** en la charla: monotributo, alquiler, cuánto necesitás por mes, metas. Con las respuestas, **plan** (`plan`) → lo revisás y lo **activás con Face ID** (`decide: activate_plan`).
 6. **Cobro de USD 1.500** (panel de demo en el menú, `event: income`): Beli separa impuestos, base, metas y colchón sola. Pasar el sueldo a pesos (USD 690) y comprar la notebook (USD 1.389) **esperan tu OK** porque superan USD 500.
 7. **Aprobás** → se compra la notebook, la meta se cumple y Beli pregunta **cuál es tu próxima meta**.

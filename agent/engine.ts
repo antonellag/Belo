@@ -123,7 +123,7 @@ export function activitySummary(w: World, fromMonth = '2026-05', toMonth = '2026
   const best = Math.max(...incomes);
   const worst = Math.min(...incomes);
   const conversions = inRange.filter((m) => m.category === 'cambio');
-  const facturaE = inRange.filter((m) => m.invoice === 'E');
+  const abroad = inRange.filter((m) => m.fromAbroad);
   const rent = inRange.filter((m) => m.title === 'Martín Gómez');
   return {
     period: `${monthLong(fromMonth)} a ${monthLong(toMonth)}`,
@@ -132,8 +132,9 @@ export function activitySummary(w: World, fromMonth = '2026-05', toMonth = '2026
     bestToWorstRatio: round2(best / Math.max(1, worst)),
     spendUsd,
     spendByCategoryUsd: byCategory,
-    clients: [...new Set(facturaE.map((m) => m.title))],
-    facturaECount: facturaE.length,
+    /** Quiénes mandaron cobros del exterior (belo ve el remitente, no si es un cliente ni la factura). */
+    payersFromAbroad: [...new Set(abroad.map((m) => m.title))],
+    abroadCount: abroad.length,
     manualConversions: { count: conversions.length, totalUsd: round2(conversions.reduce((s, m) => s + Math.abs(m.amount.amount), 0)) },
     recurringTransfers: rent.length ? [{ to: 'Martín Gómez', monthlyArs: Math.abs(rent[0].amount.amount), times: rent.length, explained: !!w.profile.facts.find((f) => /alquiler/i.test(f.text)) }] : [],
     idleArs: w.balances.ARS,
@@ -166,8 +167,8 @@ export function scriptedFindings(w: World): Finding[] {
     {
       id: 'fd_income',
       figure: `${fmt(a.bestToWorstRatio, 1)}×`,
-      title: 'Tus ingresos suben y bajan mucho',
-      text: `Tu mejor mes cobraste ${fmt(a.bestToWorstRatio, 1)} veces más que el peor. Y ${a.manualConversions.count} veces vendiste dólares a las apuradas para llegar a fin de mes.`,
+      title: 'Lo que cobrás sube y baja mucho',
+      text: `En belo, tu mejor mes cobraste ${fmt(a.bestToWorstRatio, 1)} veces más que el peor. Y ${a.manualConversions.count} veces vendiste dólares a mano, por ${usd(a.manualConversions.totalUsd)} en total.`,
       proposal: `Te armo un sueldo fijo en pesos el 1° de cada mes, con un colchón para los meses flojos.`,
       severity: 'attention',
     },
@@ -175,7 +176,7 @@ export function scriptedFindings(w: World): Finding[] {
       id: 'fd_pesos',
       figure: ars(a.missedYieldArs),
       title: 'Tus pesos están quietos',
-      text: `Es lo que dejaron de rendir tus ${ars(a.idleArs)} en 6 meses. En la cuenta remunerada rinden alrededor de ${w.fx.apyEstimated.ARS}% anual (estimado).`,
+      text: `Es lo que dejarían de rendir tus ${ars(a.idleArs)} en 6 meses si siguen quietos (estimado). En la cuenta remunerada rinden alrededor de ${w.fx.apyEstimated.ARS}% anual.`,
       proposal: 'Los pongo a rendir solos, sin que hagas nada.',
       severity: 'opportunity',
     },
@@ -191,12 +192,12 @@ export function scriptedFindings(w: World): Finding[] {
       severity: 'opportunity',
     });
   }
-  if (a.facturaECount) {
+  if (a.abroadCount) {
     findings.push({
-      id: 'fd_factura',
-      figure: String(a.facturaECount),
+      id: 'fd_exterior',
+      figure: String(a.abroadCount),
       title: 'Cobros del exterior',
-      text: `Recibiste ${a.facturaECount} cobros del exterior. Si sos monotributista, te aviso antes de acercarte al tope de tu categoría y separo lo de la cuota.`,
+      text: `Recibiste ${a.abroadCount} cobros del exterior. Si sos monotributista, te aviso antes de acercarte al tope de tu categoría y separo lo de la cuota.`,
       severity: 'info',
     });
   }
@@ -250,7 +251,10 @@ export function saveFact(w: World, text: string, source: 'conversacion' | 'pregu
   const fact = { id: newId(w, 'fact'), text: clean, source, date: w.today };
   w.profile.facts.push(fact);
   if (/martín gómez|martin gomez/i.test(clean) && /alquiler/i.test(clean)) {
-    for (const m of w.movements) if (m.title === 'Martín Gómez') m.note = 'Alquiler';
+    for (const m of w.movements) if (m.title === 'Martín Gómez') {
+      m.note = 'Alquiler';
+      m.category = 'alquiler';
+    }
   }
   return fact;
 }
@@ -1085,7 +1089,7 @@ export function applyIncome(w: World, amountUsd: number, payer: string) {
   const amt = round2(amountUsd);
   if (!(amt > 0) || amt > 50000) throw new EngineError('invalid_amount', 'Monto de cobro inválido.');
   w.balances.USD = round2(w.balances.USD + amt);
-  addMovement(w, { title: payer.slice(0, 40).trim() || 'Cliente', category: 'clientes', amount: { currency: 'USD', amount: amt }, invoice: 'E' });
+  addMovement(w, { title: payer.slice(0, 40).trim() || 'Cliente', category: 'clientes', amount: { currency: 'USD', amount: amt }, fromAbroad: true });
   const mono = w.profile.monotributo;
   if (mono) mono.billedLast12Ars = Math.round(mono.billedLast12Ars + amt * w.fx.usdArsSell);
 }

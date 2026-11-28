@@ -17,7 +17,7 @@ Saldo unificado que rinde a la vista y un aviso de diagnóstico automático: «Y
 - Movimientos explicados.
 
 ## Monotributo (propuesta B)
-Detecta cobros con Factura E y pregunta. Si es monotributista, muestra cuota, tope de categoría y avisa antes de cada factura. No es asesoramiento fiscal.
+Detecta cobros del exterior y pregunta si es monotributista (belo ve que entró plata de un cliente de afuera, no si se emitió Factura E: eso está en ARCA). Si es monotributista, muestra cuota, tope de categoría y avisa antes de cada factura. No es asesoramiento fiscal.
 
 ## Hablale a Beli
 Audios o texto desde el globito: gastos futuros ("el 5 pago el alquiler"), qué fue una transferencia, preguntas ("¿me alcanza para Floripa?").

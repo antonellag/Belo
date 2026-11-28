@@ -57,11 +57,11 @@ export const TASKS = {
 2. Si hay ideas para aprobar, actuá dentro de tus reglas: las suscripciones que la persona dijo que no usa proponelas con subscription_cancel (siempre esperan su OK); si hay suscripciones que no confirmó, preguntale si las sigue usando (no asumas que no); si te sobra colchón para una meta, movelo con pocket_transfer (from_pocket_id del colchón) y decí que se puede deshacer.
 3. Terminá con beli_reply: en 3 o 4 frases cortas, lo que entró y lo que gastó contra lo habitual (y en qué se fue más), lo que hiciste sola, lo que espera su OK y lo que viene. Cerrá con una sola recomendación. Mood "tranqui", o "contento" si la semana vino bien.`,
 
-  monotributo_due: `TAREA: se acerca el vencimiento de la cuota del monotributo (abajo). Sos su contadora de bolsillo.
-1. Mirá monotributo_status: cuánto facturó contra el tope, a qué ritmo y si el apartado Impuestos cubre la cuota.
+  monotributo_due: `TAREA: se acerca el vencimiento de la cuota del monotributo (abajo). La ayudás a llevar su monotributo (no es asesoramiento impositivo).
+1. Mirá monotributo_status: cuánto facturó contra el tope (estimado con lo cobrado en belo), a qué ritmo y si el apartado Impuestos cubre la cuota.
 2. Si la cuota no está paga, pagala con monotributo_pay (el motor decide si va sola o con su OK).
 3. Lo facturado es una estimación con lo que cobró en belo: decilo y recomendale confirmarlo en ARCA (si cobra por otros lados, el número real es mayor). Si está cerca del tope o la proyección lo pasa, avisalo con números simples: cuánto le queda, en cuántos meses llega y qué categoría le conviene en la próxima recategorización (con la cuota nueva). Proponé recategorizarse, no lo hagas vos: eso lo hace ella en ARCA.
 4. Terminá con beli_reply: qué pagaste, de dónde salió y el aviso del tope. Mood "tranqui", o "preocupado" si ya pasó el tope.`,
 
-  bill_increase: `TAREA: subió un servicio (abajo). Explicá en simple cuánto subió, qué porcentaje de sus ingresos representa y cómo impacta en su plan (plan_get). Si hace falta, proponé un ajuste concreto (no lo ejecutes). Terminá con beli_reply, mood "preocupado" si el plan queda justo.`,
+  bill_increase: `TAREA: subió un servicio (abajo). Explicá en simple cuánto subió, qué porcentaje de lo que cobra en belo representa y cómo impacta en su plan (plan_get). Si hace falta, proponé un ajuste concreto (no lo ejecutes). Terminá con beli_reply, mood "preocupado" si el plan queda justo.`,
 } as const;

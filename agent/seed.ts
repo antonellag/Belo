@@ -42,12 +42,12 @@ function buildMovements(): Movement[] {
   const months = ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
   for (const m of months) {
     const inc = INCOME_PLAN.find((p) => p.month === m);
-    for (const p of inc?.payments ?? []) add(`${m}-${pad(p.day)}`, p.payer, 'clientes', 'USD', p.usd, { invoice: 'E' });
+    for (const p of inc?.payments ?? []) add(`${m}-${pad(p.day)}`, p.payer, 'clientes', 'USD', p.usd, { fromAbroad: true });
 
     // Cambio de dólares a pesos para vivir (lo hace a mano, cuando se queda sin pesos).
     if (inc) add(`${m}-${pad(Math.min(28, inc.payments[0].day + 1))}`, 'Venta de dólares', 'cambio', 'USD', -Math.round(380 + rand() * 120));
 
-    add(`${m}-05`, 'Martín Gómez', 'alquiler', 'ARS', -260000);
+    add(`${m}-05`, 'Martín Gómez', 'otros', 'ARS', -260000); // belo ve una transferencia; que es el alquiler lo confirma ella (q_rent)
     for (const d of [3, 11, 18, 26]) add(`${m}-${pad(d)}`, ['Coto', 'Carrefour', 'Día', 'Coto'][d % 4], 'supermercado', 'ARS', -vary(42000, 0.25));
     const deliveries = 3 + Math.floor(rand() * 4);
     for (let i = 0; i < deliveries; i++) add(`${m}-${pad(2 + Math.floor(rand() * 26))}`, rand() > 0.5 ? 'Rappi' : 'PedidosYa', 'delivery', 'ARS', -vary(13500, 0.3));
