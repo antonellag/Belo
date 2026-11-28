@@ -564,6 +564,31 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 /* Capturas reales dentro del teléfono: debajo de la isla, para que no tape el encabezado. */
 .shotimg{position:absolute; left:0; right:0; top:38px; width:100%; height:calc(100% - 38px); object-fit:cover; object-position:top; display:block}
 .scr, .compare .after{background:#0F0F0F}
+
+/* Intro: una bola 3D oscura que se deforma sola y reacciona al mouse (como mowa.studio), con un borde violeta belo.
+   El código va chiquito al costado. Al entrar, la bola se achica y aparece Beli. */
+.cubewrap[hidden]{display:none}
+.introrow{display:flex; align-items:center; justify-content:center; gap:clamp(24px,5vw,72px)}
+.blobwrap{position:relative; width:min(560px,72vw); aspect-ratio:1; display:grid; place-items:center}
+#blob{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; transition:opacity .8s ease, transform 1.2s cubic-bezier(.7,0,.2,1)}
+.blob-fallback{position:absolute; inset:14%; border-radius:50%; background:radial-gradient(circle at 62% 38%, #3a3a44 0%, #121216 38%, #050507 70%); box-shadow:0 0 80px -20px #5818D7; display:none}
+.no-webgl .blob-fallback{display:block} .no-webgl #blob{display:none}
+.blobwrap.out #blob, .blobwrap.out .blob-fallback{opacity:0; transform:scale(.4)}
+.beli-intro{position:relative; z-index:2; opacity:0; transform:scale(.6); transition:opacity .6s ease .5s, transform .8s cubic-bezier(.2,1.4,.3,1) .5s}
+.blobwrap.out .beli-intro{opacity:1; transform:none}
+.term.mini{position:relative; inset:auto; width:260px; padding:0; font-size:.74rem; line-height:1.8; color:rgba(255,255,255,.6); text-shadow:none; opacity:.95; transition:opacity .5s}
+.term.mini .dots{display:none}
+.term.mini .k{color:var(--mint)}
+.term.mini{transition:opacity .5s, width .8s cubic-bezier(.7,0,.2,1), margin .8s}
+.entered .term.mini{opacity:0; width:0; margin-right:calc(-1 * clamp(24px,5vw,72px)); overflow:hidden; white-space:nowrap}
+@media (max-width:760px){ .introrow{flex-direction:column-reverse; gap:8px} .term.mini{width:auto; text-align:center; font-size:.66rem} .blobwrap{width:min(420px,86vw)} }
+
+/* Ilustración del banner más grande, saliéndose de la tarjeta (como en la app). */
+.banner{overflow:visible}
+.banner img{width:min(470px,38vw); margin-block:-150px -70px; margin-right:-10px; filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)); transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.banner:hover img{transform:translateY(-8px) rotate(-2deg)}
+.banner::before{z-index:2}
+@media (max-width:760px){ .banner img{width:min(300px,72vw); margin:-70px auto -10px} }
 </style>
 </head>
 <body class="locked">
@@ -578,11 +603,14 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 <!-- Intro -->
 <div id="intro" role="dialog" aria-label="Intro">
   <div class="stagefx">
-    <div class="cubewrap" id="cubewrap">
+    <div class="introrow">
+    <div class="term mini" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
+    <div class="blobwrap" id="blobwrap"><canvas id="blob" aria-hidden="true"></canvas><div class="blob-fallback" aria-hidden="true"></div><div class="beli-intro" id="beliIntro"></div></div>
+    </div>
+    <div class="cubewrap" id="cubewrap" hidden>
     <div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cube" id="cube">
       <div class="bodyfill"></div>
-      <div class="term" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
       <div class="face" aria-hidden="true"><svg viewBox="0 0 100 100">
         <defs><filter id="introGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <g class="eo" fill="#fff" filter="url(#introGlow)"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
@@ -941,6 +969,7 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 <nav class="pill glass hide" id="pill" aria-label="Capítulos"><span class="lbl" id="plbl">Inicio</span><span class="bar"><span id="pbar"></span></span><button class="menu" id="pmenu" aria-label="Ver capítulos">☰</button></nav>
 <div class="chapters glass" id="chapters"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
   document.documentElement.classList.add('js');
@@ -1044,10 +1073,51 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   // vidrio líquido que se mueve
   const turb = $('#turb'); let tt = 0;
   (function liquid(){ if (!reduce){ tt += .007; turb.setAttribute('baseFrequency', (0.009 + Math.sin(tt)*0.004).toFixed(4) + ' ' + (0.012 + Math.cos(tt*.8)*0.004).toFixed(4)); } if (!$('#intro').classList.contains('gone')) requestAnimationFrame(liquid); })();
-  // el cubo sigue al puntero
-  const cube = $('#cube');
-  $('#intro').addEventListener('pointermove', e => { if (entered) return; const x = e.clientX/innerWidth - .5, y = e.clientY/innerHeight - .5; cube.style.transform = `rotateY(${x*24}deg) rotateX(${-y*24}deg)`;
-    const r = cube.getBoundingClientRect(); cube.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%'); cube.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%'); });
+  // Bola 3D: esfera con ruido que la deforma; el mouse la gira y, encima, la pone más inquieta.
+  const blobWrap = $('#blobwrap');
+  (function makeBlob(){
+    const canvas = $('#blob');
+    if (!window.THREE){ document.documentElement.classList.add('no-webgl'); return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); } catch(e){ document.documentElement.classList.add('no-webgl'); return; }
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.z = 5.2;
+    const NOISE = `vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;} vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;} vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+      float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
+      vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+      vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+    const uniforms = { uTime:{value:0}, uAmp:{value:.27}, uFreq:{value:1.35}, uSpike:{value:.0} };
+    const mat = new THREE.ShaderMaterial({ uniforms,
+      vertexShader: NOISE + `uniform float uTime,uAmp,uFreq,uSpike; varying vec3 vN; varying vec3 vP;
+        float disp(vec3 p){ float n = snoise(p*uFreq + vec3(uTime*.22)); float r = snoise(p*uFreq*2.3 - vec3(uTime*.15)); return n*uAmp + abs(r)*uSpike; }
+        void main(){ vec3 p = position + normal*disp(position);
+          vec3 t = normalize(cross(normal, vec3(0.,1.,0.)+.001)); vec3 b = normalize(cross(normal,t)); float e=.02;
+          vec3 pt = position + t*e; pt += normalize(pt)*disp(pt); vec3 pb = position + b*e; pb += normalize(pb)*disp(pb);
+          vN = normalize(normalMatrix*normalize(cross(pt-p, pb-p))); vec4 mv = modelViewMatrix*vec4(p,1.); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vP;
+        void main(){ vec3 n = normalize(vN); vec3 v = normalize(-vP); vec3 L = normalize(vec3(.55,.7,.9));
+          float dif = max(dot(n,L),0.); float spec = pow(max(dot(reflect(-L,n),v),0.), 38.); float fres = pow(1.-max(dot(n,v),0.), 2.6);
+          vec3 base = vec3(.035,.035,.045) + vec3(.16,.16,.19)*dif; vec3 col = base + vec3(1.)*spec*.9 + vec3(.35,.1,.85)*fres*.9;
+          gl_FragColor = vec4(col,1.); }` });
+    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 64), mat); scene.add(mesh);
+    let tx = 0, ty = 0, rx = 0, ry = 0, hover = 0, hoverT = 0, kick = 0, last = performance.now();
+    function size(){ const r = blobWrap.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+    size(); addEventListener('resize', size);
+    $('#intro').addEventListener('pointermove', e => { if (entered) return; tx = (e.clientY/innerHeight - .5) * .9; ty = (e.clientX/innerWidth - .5) * 1.2; kick = Math.min(1, kick + Math.hypot(e.movementX||0, e.movementY||0) / 300); });
+    canvas.addEventListener('pointerenter', () => hoverT = 1); canvas.addEventListener('pointerleave', () => hoverT = 0);
+    (function loop(now){
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!reduce){
+        uniforms.uTime.value += dt * (1 + hover * 1.6 + kick * 2);
+        hover += (hoverT - hover) * .06; kick *= .94;
+        uniforms.uAmp.value = .27 + hover * .12 + kick * .1; uniforms.uFreq.value = 1.35 + hover * .9; uniforms.uSpike.value = hover * .35 + kick * .15;
+        rx += (tx - rx) * .05; ry += (ty - ry) * .05; mesh.rotation.x = rx + now * .00008; mesh.rotation.y = ry + now * .00012;
+      }
+      // Solo dibuja mientras se ve la intro (si se vuelve a ver, sigue sola).
+      if (!$('#intro').classList.contains('gone')) renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    })(performance.now());
+  })();
 
   function say(){
     if (!soundOn || !('speechSynthesis' in window)) return;
@@ -1059,10 +1129,10 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   }
   function enter(){
     if (entered) return; entered = true;
-    cube.style.transform = '';
     $('#runbar').style.opacity = 0;
-    cube.classList.add('morph'); $('#cubewrap').classList.add('on');
-    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); cube.classList.add('alive'); }, reduce ? 0 : 1300);
+    $('#beliIntro').innerHTML = beli(Math.min(220, innerWidth*.45), 'happy');
+    blobWrap.classList.add('out'); $('#intro').classList.add('entered');
+    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); }, reduce ? 0 : 1300);
     setTimeout(finishIntro, reduce ? 300 : 3300);
   }
   function typeHello(txt){ const h = $('#hello'); h.textContent = ''; [...txt].forEach((ch,i)=> setTimeout(()=>{ h.textContent += ch; }, reduce ? 0 : i*55)); }
@@ -1079,7 +1149,7 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   $$('[data-sound]').forEach(b => b.addEventListener('click', ()=>{ soundOn = b.dataset.sound === '1'; $$('[data-sound]').forEach(x=>x.classList.toggle('on', x===b)); }));
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('#replay').addEventListener('click', ()=>{
-    entered = false; cube.classList.remove('morph','alive'); $('#cubewrap').classList.remove('on'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
+    entered = false; blobWrap.classList.remove('out'); $('#intro').classList.remove('entered'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
     $('#intro').classList.remove('gone'); document.body.classList.add('locked'); $('#pill').classList.add('hide'); typeLines();
   });
 
