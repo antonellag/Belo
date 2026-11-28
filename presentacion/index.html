@@ -356,7 +356,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 /* tarjeta */
 .cardwrap{perspective:1200px; display:grid; place-items:center}
 .bcard{position:relative; width:min(460px,86vw); aspect-ratio:1.586; border-radius:32px; padding:28px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; transition:transform .2s ease-out;
-  background:radial-gradient(120% 90% at 0% 0%, rgba(162,123,255,.6), transparent 55%), radial-gradient(90% 80% at 100% 100%, rgba(43,245,180,.38), transparent 60%), linear-gradient(135deg,#1C1830,#0C0A14);
+  background:radial-gradient(120% 90% at 0% 0%, rgba(162,123,255,.55), transparent 55%), radial-gradient(110% 95% at 100% 100%, rgba(43,245,180,.62), transparent 64%), radial-gradient(60% 60% at 20% 110%, rgba(43,245,180,.22), transparent 70%), linear-gradient(135deg,#1C1830,#0C0A14);
   border:1px solid var(--edge-2); box-shadow:0 50px 90px -40px rgba(106,28,255,.9)}
 .bcard::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%); animation:sheen 4.5s ease-in-out infinite}
 @keyframes sheen{0%,100%{transform:translateX(-60%)} 50%{transform:translateX(60%)}}
@@ -574,9 +574,9 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 #blob{position:absolute; left:-40%; top:-40%; width:180%; height:180%; display:block; pointer-events:none; transition:opacity .8s ease, transform 1.2s cubic-bezier(.7,0,.2,1)}
 .blob-fallback{position:absolute; inset:14%; border-radius:50%; background:radial-gradient(circle at 62% 38%, #3a3a44 0%, #121216 38%, #050507 70%); box-shadow:0 0 80px -20px #5818D7; display:none}
 .no-webgl .blob-fallback{display:block} .no-webgl #blob{display:none}
-.blobwrap.out #blob, .blobwrap.out .blob-fallback{opacity:0; transform:scale(.4)}
-.beli-intro{position:relative; z-index:2; opacity:0; transform:scale(.6); transition:opacity .6s ease .5s, transform .8s cubic-bezier(.2,1.4,.3,1) .5s}
-.blobwrap.out .beli-intro{opacity:1; transform:none}
+.beli-intro{position:relative; z-index:2; opacity:0; transition:opacity .55s ease}
+.blobwrap.beli .beli-intro{opacity:1}
+.no-webgl .blobwrap.beli .blob-fallback{opacity:0; transition:opacity .5s}
 .term.mini{position:relative; inset:auto; width:260px; padding:0; font-size:.74rem; line-height:1.8; color:rgba(255,255,255,.6); text-shadow:none; opacity:.95; transition:opacity .5s}
 .term.mini .dots{display:none}
 .term.mini .k{color:var(--mint)}
@@ -1087,20 +1087,42 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
       float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
       vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
       vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
-    const uniforms = { uTime:{value:0}, uAmp:{value:.27}, uFreq:{value:1.35}, uSpike:{value:.0} };
+    const uniforms = { uTime:{value:0}, uAmp:{value:.27}, uFreq:{value:1.35}, uSpike:{value:.0}, uMorph:{value:0} };
     const mat = new THREE.ShaderMaterial({ uniforms,
-      vertexShader: NOISE + `uniform float uTime,uAmp,uFreq,uSpike; varying vec3 vN; varying vec3 vP;
+      vertexShader: NOISE + `uniform float uTime,uAmp,uFreq,uSpike,uMorph; varying vec3 vN; varying vec3 vP; varying vec3 vL;
         float disp(vec3 p){ float n = snoise(p*uFreq + vec3(uTime*.22)); float r = snoise(p*uFreq*2.3 - vec3(uTime*.15)); return n*uAmp + abs(r)*uSpike; }
-        void main(){ vec3 p = position + normal*disp(position);
+        // Forma final: el cuerpo de Beli, un cuadrado de esquinas muy redondeadas y un poco aplanado.
+        vec3 bodyP(vec3 p){ vec3 q = normalize(p); float n = 3.4; float k = pow(pow(abs(q.x),n)+pow(abs(q.y),n)+pow(abs(q.z),n), 1./n); return q/k*1.25*vec3(.96,.9,.62); }
+        vec3 getP(vec3 p){ vec3 blob = p + normalize(p)*disp(p)*(1.-uMorph); return mix(blob, bodyP(p), smoothstep(0.,1.,uMorph)); }
+        void main(){ vec3 p = getP(position);
           vec3 t = normalize(cross(normal, vec3(0.,1.,0.)+.001)); vec3 b = normalize(cross(normal,t)); float e=.02;
-          vec3 pt = position + t*e; pt += normalize(pt)*disp(pt); vec3 pb = position + b*e; pb += normalize(pb)*disp(pb);
-          vN = normalize(normalMatrix*normalize(cross(pt-p, pb-p))); vec4 mv = modelViewMatrix*vec4(p,1.); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: `varying vec3 vN; varying vec3 vP;
+          vec3 pt = getP(position + t*e); vec3 pb = getP(position + b*e);
+          vN = normalize(normalMatrix*normalize(cross(pt-p, pb-p))); vL = p; vec4 mv = modelViewMatrix*vec4(p,1.); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `uniform float uMorph; varying vec3 vN; varying vec3 vP; varying vec3 vL;
         void main(){ vec3 n = normalize(vN); vec3 v = normalize(-vP); vec3 L = normalize(vec3(.55,.7,.9));
           float dif = max(dot(n,L),0.); float spec = pow(max(dot(reflect(-L,n),v),0.), 38.); float fres = pow(1.-max(dot(n,v),0.), 2.6);
-          vec3 base = vec3(.035,.035,.045) + vec3(.16,.16,.19)*dif; vec3 col = base + vec3(1.)*spec*.9 + vec3(.35,.1,.85)*fres*.9;
-          gl_FragColor = vec4(col,1.); }` });
+          vec3 base = vec3(.035,.035,.045) + vec3(.16,.16,.19)*dif; vec3 dark = base + vec3(1.)*spec*.9 + vec3(.35,.1,.85)*fres*.9;
+          // Los colores de Beli: violeta, celeste arriba a la izquierda, lila arriba a la derecha y verde agua abajo.
+          vec3 beli = vec3(.353,.204,.941);
+          beli = mix(beli, vec3(.33,.83,1.), smoothstep(.2,1.2,-vL.x+vL.y)*.75);
+          beli = mix(beli, vec3(.78,.63,1.), smoothstep(.4,1.3,vL.x+vL.y)*.6);
+          beli = mix(beli, vec3(.25,.76,.78), smoothstep(.5,1.4,vL.x-vL.y)*.55);
+          beli = mix(beli, vec3(.26,.13,.84), smoothstep(.6,-.4,vL.y)*.35);
+          beli = beli*(.8+.25*dif) + vec3(1.)*spec*.25 + vec3(1.)*fres*.18;
+          gl_FragColor = vec4(mix(dark, beli, smoothstep(.15,.9,uMorph)),1.); }` });
     const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 64), mat); scene.add(mesh);
+    // Luces verdecitas que salen de la bola cuando se transforma.
+    const NP = 260, pPos = new Float32Array(NP*3), pCol = new Float32Array(NP*3), pVel = new Float32Array(NP*3), pLife = new Float32Array(NP);
+    const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 64; const dg = dot.getContext('2d'); const grd = dg.createRadialGradient(32,32,0,32,32,32); grd.addColorStop(0,'rgba(255,255,255,1)'); grd.addColorStop(.35,'rgba(255,255,255,.55)'); grd.addColorStop(1,'rgba(255,255,255,0)'); dg.fillStyle = grd; dg.fillRect(0,0,64,64);
+    const sparks = new THREE.Points(pGeo, new THREE.PointsMaterial({ size:.16, map:new THREE.CanvasTexture(dot), vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+    scene.add(sparks); let nextP = 0, emitting = 0;
+    function emit(k){ for (let j=0;j<k;j++){ const i = nextP++ % NP; const u = Math.random()*2-1, th = Math.random()*Math.PI*2, r = Math.sqrt(1-u*u), sc = mesh.scale.x;
+      const x = r*Math.cos(th), y = u, z = r*Math.sin(th) * .8 + .3; pPos.set([x*1.3*sc, y*1.3*sc, z*1.3*sc], i*3); const sp = 1.2 + Math.random()*2.4; pVel.set([x*sp, y*sp + .4, z*sp*.6], i*3); pLife[i] = .9 + Math.random()*.9; } }
+    function stepSparks(dt){ for (let i=0;i<NP;i++){ if (pLife[i] <= 0){ pCol.set([0,0,0], i*3); continue; } pLife[i] -= dt; const f = Math.max(0, Math.min(1, pLife[i]));
+      for (let k=0;k<3;k++){ pPos[i*3+k] += pVel[i*3+k]*dt; pVel[i*3+k] *= .985; } pVel[i*3+1] += .25*dt; pCol.set([.17*f*1.2, .96*f, .71*f], i*3); }
+      pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true; }
+    let morph = 0, morphT0 = 0;
     let tx = 0, ty = 0, rx = 0, ry = 0, hover = 0, hoverT = 0, kick = 0, last = performance.now();
     function size(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
     size(); addEventListener('resize', size);
@@ -1113,12 +1135,21 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
         uniforms.uTime.value += dt * (1 + hover * 1.6 + kick * 2);
         hover += (hoverT - hover) * .06; kick *= .94;
         uniforms.uAmp.value = .27 + Math.min(.16, hover * .1 + kick * .08); uniforms.uFreq.value = 1.35 + hover * .9; uniforms.uSpike.value = Math.min(.42, hover * .32 + kick * .12);
-        rx += (tx - rx) * .05; ry += (ty - ry) * .05; mesh.rotation.x = rx + now * .00008; mesh.rotation.y = ry + now * .00012;
+        rx += (tx - rx) * .05; ry += (ty - ry) * .05;
       }
+      // Transformación: en 1,6 s la bola se alisa, se pone de frente, se achica y toma los colores de Beli.
+      if (morphT0){ const k = Math.min(1, (now - morphT0) / (reduce ? 1 : 1600)); morph = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2; if (k < .75) emitting = 1; else emitting = 0; }
+      uniforms.uMorph.value = morph;
+      const spin = 1 - morph; mesh.rotation.x = (rx + now * .00008) * spin; mesh.rotation.y = (ry + now * .00012) * spin;
+      mesh.scale.setScalar(1 - .38 * morph);
+      if (emitting) emit(6); stepSparks(dt);
       // Solo dibuja mientras se ve la intro (si se vuelve a ver, sigue sola).
       if (!$('#intro').classList.contains('gone')) renderer.render(scene, camera);
       requestAnimationFrame(loop);
     })(performance.now());
+    // Tamaño en pantalla del cuerpo final, para que Beli aparezca exactamente encima.
+    const bodyPx = () => { const H = canvas.getBoundingClientRect().height; return 2 * 1.25 * .62 * (H / 2) / (Math.tan(17.5 * Math.PI / 180) * camera.position.z); };
+    window.__blobMorph = { start(){ morphT0 = performance.now(); }, reset(){ morphT0 = 0; morph = 0; mesh.visible = true; }, hide(){ mesh.visible = false; }, bodyPx };
   })();
 
   function say(){
@@ -1132,10 +1163,14 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   function enter(){
     if (entered) return; entered = true;
     $('#runbar').style.opacity = 0;
-    $('#beliIntro').innerHTML = beli(Math.min(220, innerWidth*.45), 'happy');
-    blobWrap.classList.add('out'); $('#intro').classList.add('entered');
-    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); }, reduce ? 0 : 1300);
-    setTimeout(finishIntro, reduce ? 300 : 3300);
+    $('#intro').classList.add('entered');
+    const bm = window.__blobMorph;
+    // Beli aparece justo encima del cuerpo en que se convirtió la bola (el cuerpo de Beli ocupa el 80 % de su dibujo).
+    $('#beliIntro').innerHTML = beli(Math.round(bm ? bm.bodyPx() / .78 : Math.min(220, innerWidth*.45)), 'happy');
+    if (bm){ bm.start(); setTimeout(()=> blobWrap.classList.add('beli'), reduce ? 0 : 1450); setTimeout(()=> bm.hide(), reduce ? 0 : 1850); }
+    else blobWrap.classList.add('beli');
+    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); }, reduce ? 0 : 1700);
+    setTimeout(finishIntro, reduce ? 300 : 3800);
   }
   function typeHello(txt){ const h = $('#hello'); h.textContent = ''; [...txt].forEach((ch,i)=> setTimeout(()=>{ h.textContent += ch; }, reduce ? 0 : i*55)); }
   function finishIntro(){
@@ -1151,7 +1186,7 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   $$('[data-sound]').forEach(b => b.addEventListener('click', ()=>{ soundOn = b.dataset.sound === '1'; $$('[data-sound]').forEach(x=>x.classList.toggle('on', x===b)); }));
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('#replay').addEventListener('click', ()=>{
-    entered = false; blobWrap.classList.remove('out'); $('#intro').classList.remove('entered'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
+    entered = false; blobWrap.classList.remove('beli'); $('#intro').classList.remove('entered'); window.__blobMorph?.reset(); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
     $('#intro').classList.remove('gone'); document.body.classList.add('locked'); $('#pill').classList.add('hide'); typeLines();
   });
 
