@@ -265,6 +265,28 @@ export type InvestRule = {
   investedUsd: number;
 };
 
+/** Resumen de la semana que arma Beli sola (agent.weekly, propuesta). Montos en dólares. */
+export type WeekSummary = {
+  from: IsoDate;
+  to: IsoDate;
+  inUsd: number;
+  spentUsd: number;
+  /** Lo que suele gastar en una semana (promedio de mayo a octubre). */
+  usualSpentUsd: number;
+  /** Categorías donde más gastó esta semana, comparadas con su semana habitual. */
+  topCategories: { category: string; spentUsd: number; usualUsd: number }[];
+  /** Compras pagadas con una meta ahorrada (no cuentan como gasto del día a día). */
+  goalPurchases: { title: string; amountUsd: number }[];
+  /** Lo que Beli hizo sola (operaciones ejecutadas por ella en los últimos 7 días). */
+  beliDid: { title: string; amountUsd: number }[];
+  pendingCount: number;
+  /** Lo que viene en los próximos 7 días. */
+  upcoming: string[];
+  goals: { name: string; pct: number }[];
+  /** Ideas concretas para aprobar: suscripciones sin uso, colchón que sobra. */
+  ideas: { id: string; text: string; amountUsd?: number }[];
+};
+
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
 export type Offer = {
@@ -349,7 +371,8 @@ export type Card =
   | { type: 'finding'; finding: Finding }
   | { type: 'plan'; plan: Plan; health: PlanHealth }
   | { type: 'bill_impact'; bill: Bill; deltaArs: number; deltaPctOfIncome: number }
-  | { type: 'monotributo'; status: MonotributoStatus };
+  | { type: 'monotributo'; status: MonotributoStatus }
+  | { type: 'weekly'; summary: WeekSummary };
 
 export type BeliReply = {
   text: string;
@@ -395,7 +418,8 @@ export type BeliEvent =
   | { type: 'bill_due'; billId: string }
   | { type: 'month_start' }
   | { type: 'subscriptions_due' }
-  | { type: 'monotributo_due' };
+  | { type: 'monotributo_due' }
+  | { type: 'weekly_review' };
 
 export type Decision =
   | { type: 'approve'; operationId: string }

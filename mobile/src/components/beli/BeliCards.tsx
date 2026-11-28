@@ -98,7 +98,81 @@ export function BeliCard({ card, world, onToast }: Props) {
       );
     case 'monotributo':
       return <MonotributoCard status={card.status} />;
+    case 'weekly':
+      return <WeeklyCard summary={card.summary} />;
   }
+}
+
+/** Resumen de la semana: lo que entró, lo que se gastó contra lo habitual, lo que hizo Beli, lo que viene y las metas. */
+function WeeklyCard({ summary: s }: { summary: Extract<Card, { type: 'weekly' }>['summary'] }) {
+  const over = s.spentUsd > s.usualSpentUsd * 1.15;
+  const day = (iso: string) => `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
+  return (
+    <View style={styles.card} accessible accessibilityLabel={`Resumen de la semana: entraron ${usd(s.inUsd)}, gastaste ${usd(s.spentUsd)}, Beli hizo ${s.beliDid.length} movimientos.`}>
+      <AppText variant="caption" tone="muted">
+        Tu semana · del {day(s.from)} al {day(s.to)}
+      </AppText>
+      <View style={styles.weekRow}>
+        <View style={styles.weekCell}>
+          <AppText variant="caption" tone="muted">
+            Entró
+          </AppText>
+          <AppText variant="bodyStrong" tone="mint">
+            {usd(s.inUsd)}
+          </AppText>
+        </View>
+        <View style={styles.weekCell}>
+          <AppText variant="caption" tone="muted">
+            Gastaste
+          </AppText>
+          <AppText variant="bodyStrong" tone={over ? 'amber' : 'default'}>
+            {usd(s.spentUsd)}
+          </AppText>
+          <AppText variant="caption" tone="dim">
+            solés {usd(s.usualSpentUsd)}
+          </AppText>
+        </View>
+        <View style={styles.weekCell}>
+          <AppText variant="caption" tone="muted">
+            Hice sola
+          </AppText>
+          <AppText variant="bodyStrong">{s.beliDid.length}</AppText>
+          {s.pendingCount ? (
+            <AppText variant="caption" tone="amber">
+              {s.pendingCount} esperan tu OK
+            </AppText>
+          ) : null}
+        </View>
+      </View>
+      {s.topCategories.length ? (
+        <AppText variant="caption" tone="muted">
+          Lo que más se llevó: {s.topCategories.map((c) => `${c.category} ${usd(c.spentUsd)}`).join(' · ')}
+        </AppText>
+      ) : null}
+      {s.goals.length ? (
+        <View style={styles.weekGoals}>
+          {s.goals.map((g) => (
+            <View key={g.name} style={styles.weekGoal}>
+              <View style={[styles.row, styles.between]}>
+                <AppText variant="caption">{g.name}</AppText>
+                <AppText variant="caption" tone="mint">
+                  {g.pct}%
+                </AppText>
+              </View>
+              <View style={styles.meter}>
+                <View style={[styles.meterFill, { width: `${g.pct}%`, backgroundColor: colors.mint }]} />
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {s.upcoming.length ? (
+        <AppText variant="caption" tone="muted">
+          Lo que viene: {s.upcoming.join(' · ')}
+        </AppText>
+      ) : null}
+    </View>
+  );
 }
 
 const ARS = (n: number) => money({ currency: 'ARS', amount: n });
@@ -304,6 +378,10 @@ function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
 
 const styles = StyleSheet.create({
   between: { justifyContent: 'space-between' },
+  weekRow: { flexDirection: 'row', gap: spacing.sm },
+  weekCell: { flex: 1, gap: 2 },
+  weekGoals: { gap: spacing.xs },
+  weekGoal: { gap: spacing.xxs },
   meter: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfacePressed, overflow: 'hidden' },
   meterFill: { height: '100%', borderRadius: radius.pill },
   card: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
