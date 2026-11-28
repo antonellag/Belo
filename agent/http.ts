@@ -2,7 +2,7 @@
  * Utilidades HTTP compartidas por las funciones de /api (formato Web: Request → Response).
  */
 import { EngineError } from './engine';
-import { seedWorld } from './seed';
+import { APY_BELO, seedWorld } from './seed';
 import type { World } from './types';
 
 /** Alcanza para una foto de ticket comprimida (Vercel corta en 4,5 MB). */
@@ -63,6 +63,8 @@ function migrate(w: World) {
   w.sharedGoals ??= [];
   w.loans ??= [];
   w.mandate.permissions.invest ??= 'ask';
+  // El rendimiento es dato de mercado: siempre el de belo hoy, aunque la cuenta guardada tenga otro.
+  if (w.fx) w.fx.apyEstimated = { ...APY_BELO };
   // Mundos guardados antes de dejar de asumir el uso de las suscripciones.
   for (const sub of w.subscriptions) sub.since ??= '2026-01-01';
   // Lo que la persona escribe va a las instrucciones de la IA: con tope, para que nadie infle el costo.

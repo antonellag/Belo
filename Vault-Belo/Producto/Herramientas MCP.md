@@ -34,3 +34,10 @@ Marcadas como próximas por Belo: Pix desde el agente, límites de tarjeta, perm
 
 ## Parte real de la demo
 Hecha: el agente usa herramientas con estos nombres sobre datos simulados. Cuáles usa y su estado en [[Agente Beli]]. Sumamos además `account.pockets` (apartados) y `bills.list` / `bills.pay` (servicios).
+
+## Conexión real (28/11)
+- Autenticado en Claude Code de este proyecto (`belo`, https://b2b.belo.app/mcp) con la cuenta de Anto y **solo permisos de lectura**.
+- Herramientas de lectura disponibles (11): `belo_get_balances`, `belo_list_transactions`, `belo_get_transaction`, `belo_list_contacts`, `belo_get_contact`, `belo_get_deposit_addresses`, `belo_list_vaults`, `belo_get_vault`, `belo_get_transfer_networks`, `belo_find_pix_recipient`, `belo_get_pix_payout_price`. Las de pagos, transferencias y conversiones no se habilitaron.
+- La cuenta está en cero; las tasas anuales que informa: ARGt 19 %, USDT 3,32 % + 6,67 % extra (10 %), USDC 2,32 %, BRAt 17,30 %. La demo usa 19 % y 10 %.
+- **Interruptor para mostrarlo:** `/belo-real` (comando en `.claude/commands/belo-real.md`, local). La app sigue sobre la cuenta simulada: conectarla al MCP real necesita que belo dé un cliente OAuth para web (dirección de retorno propia), que hoy no existe.
+

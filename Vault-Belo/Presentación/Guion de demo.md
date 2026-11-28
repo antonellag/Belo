@@ -132,11 +132,19 @@ Pitch de 5 minutos: la mitad es la demo en vivo. Lo que va entre comillas es lo 
 | Dividir un ticket | Air → **Pedile algo a Beli** → **Dividir el ticket del bar** (o subir una foto) → **Pedírselo a Beli** | «La IA lee el ticket, el motor hace las cuentas y cada una aprueba su parte en su moneda.» |
 | Prestar | Air → Pedile algo a Beli → **Prestarle a Cami** → Face ID | «Su Beli le devuelve las cuotas sola.» |
 
+## Conexión real con belo (el «interruptor»)
+La demo corre sobre una cuenta simulada, a propósito: no hace falta poner plata real. Para mostrar que Beli ya habla con el MCP real de belo:
+- En una sesión de Claude Code de este proyecto, escribir **`/belo-real`**. Consulta en vivo la cuenta real de Anto con permisos de solo lectura: saldos y tasas, alcancías y últimos movimientos (hoy en cero).
+- Frase: «Beli usa los mismos nombres de herramientas que el MCP real de belo. En la demo corre sobre una cuenta simulada; para pasar a la real, solo cambia lo que hay detrás de cada herramienta. Y con estos permisos no puede mover ni un peso».
+- El MCP quedó autenticado el 28/11 solo con los permisos de «Consultar». Si pide autenticación de nuevo: `/mcp` → belo → Authenticate.
+- Las tasas de rendimiento de la demo (19 % pesos, 10 % dólar digital) son las que devolvió ese MCP.
+
 ## Preguntas probables del jurado
 - **¿Qué pasa si la IA se equivoca?** «El motor de reglas la frena igual: la IA no puede mover plata por fuera de los límites. Y lo que Beli hace sola se deshace durante 24 horas.»
 - **¿Esto usa datos reales?** «No. Es una cuenta simulada que imita los productos de belo, como pide la consigna. Las herramientas tienen los nombres del MCP de belo, así que conectarlo es cambiar lo que hay detrás.»
 - **¿Por qué no invierte sola?** «Que un agente invierta sin preguntar es administración de carteras y necesita un agente registrado en la CNV. Por eso lo aprobás una vez, el rendimiento siempre es "estimado" y las inversiones van con socio CNV.»
 - **¿Belo Air conecta celulares de verdad?** «En la web está simulado y la app lo dice: los navegadores no pueden usar Bluetooth para eso. En la app nativa de belo sería con la conexión entre celulares.»
+- **¿Está conectado a belo de verdad?** «Sí, al MCP real, con permisos de solo lectura: se los muestro con `/belo-real`. La demo usa una cuenta simulada para no mover plata real; los nombres de las herramientas son los mismos».
 - **¿El Face ID es real?** «En el celular sí, con una passkey. En la demo lo verifica el teléfono; en producción lo verificaría el backend de belo.»
 - **¿Cuánto tardaste?** «Cuatro días, del 25 al 28 de noviembre, con una investigación previa.»
 

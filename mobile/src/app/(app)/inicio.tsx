@@ -34,7 +34,7 @@ const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string;
   { key: 'abroad', kind: 'abroad', title: 'Cobrá de afuera', subtitle: 'Deel, Payoneer, PayPal y más', to: '/ingresar/platforms' },
   { key: 'laptop', kind: 'laptop', title: 'Comprá afuera', subtitle: 'con tu tarjeta en dólares' },
   { key: 'pix', kind: 'pix', title: 'Pagá con Pix', subtitle: 'en Brasil, con tus pesos' },
-  { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '21% anual estimado' },
+  { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '19% anual estimado' },
 ];
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
