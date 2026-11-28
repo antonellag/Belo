@@ -37,7 +37,7 @@ export type Movement = {
   category: MovementCategory;
   /** Positivo = entra plata. Negativo = sale. */
   amount: Money;
-  /** Cobro del exterior facturado con Factura E (pista de que es monotributista). */
+  /** Cobro del exterior (pista de que puede ser monotributista; las facturas están en ARCA, no en belo). */
   invoice?: 'E';
   /** Lo que Beli aprendió de este movimiento (ej.: "es el alquiler"). */
   note?: string;
@@ -51,8 +51,13 @@ export type Subscription = {
   amount: Money;
   /** Día del mes en que se cobra. */
   day: number;
-  /** Días desde la última vez que se usó (dato simulado de uso). */
-  lastUsedDays: number;
+  /** Desde cuándo se paga: sale de los cobros de la cuenta (account.activity), se puede verificar. */
+  since: IsoDate;
+  /**
+   * Si la persona la sigue usando. Belo ve el cobro, no el uso: este dato solo lo sabe ella.
+   * Sin definir = todavía no se lo preguntó.
+   */
+  stillUsed?: boolean;
   active: boolean;
 };
 
@@ -107,6 +112,8 @@ export type MonotributoStatus = {
   nextDue: IsoDate;
   paidThisMonth: boolean;
   /** Lo que hay en tu apartado Impuestos y si alcanza para la cuota. */
+  /** El facturado es una estimación con lo que cobró en belo: las facturas reales están en ARCA. */
+  estimated: true;
   taxesPocketUsd: number;
   feeUsd: number;
   covered: boolean;
@@ -285,7 +292,7 @@ export type WeekSummary = {
   /** Lo que viene en los próximos 7 días. */
   upcoming: string[];
   goals: { name: string; pct: number }[];
-  /** Ideas concretas para aprobar: suscripciones sin uso, colchón que sobra. */
+  /** Ideas concretas: suscripciones que la persona dijo que no usa, revisar las que no confirmó, colchón que sobra. */
   ideas: { id: string; text: string; amountUsd?: number }[];
 };
 

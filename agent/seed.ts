@@ -72,12 +72,12 @@ function buildMovements(): Movement[] {
 }
 
 export const SUBSCRIPTIONS: Subscription[] = [
-  { id: 'sub_figma', name: 'Figma Professional', amount: { currency: 'USD', amount: 15 }, day: 3, lastUsedDays: 0, active: true },
-  { id: 'sub_chatgpt', name: 'ChatGPT Plus', amount: { currency: 'USD', amount: 20 }, day: 9, lastUsedDays: 1, active: true },
-  { id: 'sub_spotify', name: 'Spotify', amount: { currency: 'ARS', amount: 4599 }, day: 13, lastUsedDays: 0, active: true },
-  { id: 'sub_netflix', name: 'Netflix', amount: { currency: 'ARS', amount: 11999 }, day: 20, lastUsedDays: 6, active: true },
-  { id: 'sub_duolingo', name: 'Duolingo Super', amount: { currency: 'USD', amount: 6.99 }, day: 16, lastUsedDays: 104, active: true },
-  { id: 'sub_headspace', name: 'Headspace', amount: { currency: 'USD', amount: 6.99 }, day: 23, lastUsedDays: 97, active: true },
+  { id: 'sub_figma', name: 'Figma Professional', amount: { currency: 'USD', amount: 15 }, day: 3, since: '2025-08-03', active: true },
+  { id: 'sub_chatgpt', name: 'ChatGPT Plus', amount: { currency: 'USD', amount: 20 }, day: 9, since: '2025-11-09', active: true },
+  { id: 'sub_spotify', name: 'Spotify', amount: { currency: 'ARS', amount: 4599 }, day: 13, since: '2024-05-13', active: true },
+  { id: 'sub_netflix', name: 'Netflix', amount: { currency: 'ARS', amount: 11999 }, day: 20, since: '2023-10-20', active: true },
+  { id: 'sub_duolingo', name: 'Duolingo Super', amount: { currency: 'USD', amount: 6.99 }, day: 16, since: '2026-03-16', active: true },
+  { id: 'sub_headspace', name: 'Headspace', amount: { currency: 'USD', amount: 6.99 }, day: 23, since: '2026-03-23', active: true },
 ];
 
 const BILLS: Bill[] = [
