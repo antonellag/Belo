@@ -217,10 +217,8 @@ export default function AirPedido() {
               {msgs.length === 0 ? (
                 <View style={styles.intro}>
                   <Beli size={64} mood="happy" color={(world?.profile.beliColor as never) ?? 'violeta'} float />
-                  <AppText variant="title" align="center">
-                    ¿Qué hacemos?
-                  </AppText>
-                  <AppText tone="muted" align="center">
+                  <AppText variant="title">¿Qué hacemos?</AppText>
+                  <AppText tone="muted">
                     Contame qué querés hacer con la gente que tenés cerca: dividir una cuenta, armar una vaquita o prestar plata. Podés escribir, mandarme un audio o sacarle una foto al ticket.
                   </AppText>
                   <View style={styles.examples}>
@@ -394,7 +392,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
   body: { padding: spacing.lg, gap: spacing.sm, flexGrow: 1 },
-  intro: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
+  intro: { alignItems: 'flex-start', gap: spacing.sm, paddingTop: spacing.md },
   examples: { alignSelf: 'stretch', gap: spacing.xs, marginTop: spacing.sm },
   example: { padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 2 },
   pressed: { opacity: 0.8 },

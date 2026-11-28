@@ -253,6 +253,7 @@ const CHAT_TOOLS: ToolName[] = [
   'subscription_cancel',
   'commerce_search',
   'commerce_watch',
+  'goal_create',
   'card_purchase',
   'memory_save',
   'beli_reply',
