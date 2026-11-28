@@ -8,7 +8,8 @@
     "test:agent": "tsx server/smoke.ts",
     "sync:types": "cp agent/types.ts mobile/src/data/beli-types.ts",
     "evals": "tsx server/evals.ts",
-    "check:presentacion": "tsx server/check-presentacion.ts"
+    "check:presentacion": "tsx server/check-presentacion.ts",
+    "check:belo": "tsx server/check-belo-mcp.ts"
   },
   "engines": {
     "node": ">=20"

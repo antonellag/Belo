@@ -2,6 +2,7 @@
  * Utilidades HTTP compartidas por las funciones de /api (formato Web: Request → Response).
  */
 import { EngineError } from './engine';
+import { applyDataSource } from './data-source';
 import { APY_BELO, seedWorld } from './seed';
 import type { World } from './types';
 
@@ -49,6 +50,8 @@ export async function readBody<T extends object>(req: Request): Promise<T & { wo
   const world = body.world === undefined ? seedWorld() : body.world;
   if (!isWorld(world)) throw new HttpError(400, 'invalid_world', 'El estado de la cuenta no es válido. Reiniciá la demo.');
   migrate(world);
+  // El interruptor: con BELI_DATA_SOURCE=belo, la cuenta se lee del MCP real de belo antes de cada pedido.
+  await applyDataSource(world);
   return { ...(body as T), world };
 }
 

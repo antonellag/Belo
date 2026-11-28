@@ -456,9 +456,14 @@ export type FxRates = {
 };
 
 /** Todo el estado simulado de la cuenta. Viaja entre la app y el backend en cada pedido. */
+/** De dónde salen los datos de la cuenta: la simulada de la demo o la real de belo (solo lectura). Ver agent/data-source.ts. */
+export type DataSource = { kind: 'simulada' | 'belo'; readOnly?: boolean; syncedAt?: string; note?: string };
+
 export type World = {
   version: 1;
   today: IsoDate;
+  /** Fuente de los datos de este pedido (la pone el backend). */
+  dataSource?: DataSource;
   profile: Profile;
   balances: Record<Currency, number>;
   movements: Movement[];
