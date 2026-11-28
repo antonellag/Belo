@@ -27,5 +27,17 @@ const slashGuard = html.includes("location.pathname.endsWith('/presentacion')");
 console.log(`Presentación: ${refs.size} archivos y ${prototypes.length} prototipos revisados.`);
 if (!slashGuard) console.error('Falta la redirección de /presentacion a /presentacion/ (sin ella se rompen las imágenes).');
 if (missing.length) console.error(`Faltan ${missing.length}:\n${missing.map((m) => `  - ${m}`).join('\n')}`);
-if (missing.length || !slashGuard) process.exit(1);
+
+// Las diapositivas (diapositivas/index.html): mismas reglas.
+const deckHtml = readFileSync(join('diapositivas', 'index.html'), 'utf8');
+const deckRefs = new Set([...deckHtml.matchAll(/(?:src|href)=["'](img\/[^"'\s?#]+)/g)].map((m) => m[1]));
+const deckMissing = [...deckRefs].filter((r) => !existsSync(join('diapositivas', r)));
+const deckBlobs = deckHtml.includes('/_blob/');
+const deckSlash = deckHtml.includes("location.pathname.endsWith('/')");
+console.log(`Diapositivas: ${deckRefs.size} imágenes revisadas.`);
+if (deckMissing.length) console.error(`Faltan en diapositivas:\n${deckMissing.map((m) => `  - ${m}`).join('\n')}`);
+if (deckBlobs) console.error('Las diapositivas todavía apuntan a /_blob/ (imágenes del artifact privado).');
+if (!deckSlash) console.error('Falta la redirección de /diapositivas a /diapositivas/.');
+
+if (missing.length || !slashGuard || deckMissing.length || deckBlobs || !deckSlash) process.exit(1);
 console.log('Todo en su lugar: ninguna imagen rota.');
