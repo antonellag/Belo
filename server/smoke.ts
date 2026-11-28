@@ -122,6 +122,16 @@ if (shared) {
   for (const l of world.sharedGoals.at(-1).settlement.lines) console.log(`  · ${l}`);
 }
 
+// Belo Air: dividir un ticket con una indicación.
+{
+  const { split } = await call('ticket', { world, instruction: 'Yo pedí la milanesa, Lu la hamburguesa y Cami la ensalada. Lo demás, entre las tres.' });
+  console.log(`\n── Dividir ticket por Air [${split.engine}] ──`);
+  for (const p of split.parts) console.log(`  ${p.flag} ${p.name}: $ ${p.amountArs} (${p.local.currency} ${p.local.amount}) · ${p.items.join(', ')}`);
+  for (const n of split.notes) console.log(`  ! ${n}`);
+  const sum = split.parts.reduce((a: number, p: { amountArs: number }) => a + p.amountArs, 0);
+  if (Math.abs(sum - split.ticket.totalArs) > 3) throw new Error(`La división no suma el total: ${sum} vs ${split.ticket.totalArs}`);
+}
+
 console.log('\nSaldos:', world.balances, '· apartados:', world.pockets.map((p: { name: string; balanceUsd: number; status: string }) => `${p.name} ${p.balanceUsd} (${p.status})`).join(' | '));
 console.log(`Total: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

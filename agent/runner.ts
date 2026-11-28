@@ -140,3 +140,22 @@ export async function runAgent({ tools, prompt, ctx, effort = 'low', maxTurns = 
   if (!ctx.reply && lastText) ctx.reply = { text: lastText.slice(0, 600), mood: 'tranqui', quickReplies: [] };
   return { elapsedMs: Date.now() - started };
 }
+
+/**
+ * Un pedido de un solo paso que devuelve datos con forma fija: le pide a Claude que use una herramienta
+ * y devuelve lo que puso en ella (algunos modelos no aceptan forzarla con tool_choice). Sirve para leer una foto (ticket) junto con una indicación.
+ */
+export async function extract<T>({ system, content, tool, effort = 'low' }: { system: string; content: Anthropic.Beta.Messages.BetaContentBlockParam[]; tool: Anthropic.Beta.Messages.BetaTool; effort?: 'low' | 'medium' | 'high' }): Promise<T> {
+  if (!agentAvailable()) throw new AgentUnavailable(`Sin credenciales de ${PROVIDER_NAME}.`);
+  let response: Anthropic.Beta.Messages.BetaMessage;
+  try {
+    response = await create({ model: MODEL, max_tokens: 4000, system: `${system}\nRespondé SIEMPRE usando la herramienta ${tool.name}, sin texto aparte.`, tools: [tool], messages: [{ role: 'user', content }] }, effort);
+  } catch (e) {
+    if (e instanceof Anthropic.APIError) throw new AgentUnavailable(`Error de ${PROVIDER_NAME} (${e.status ?? 'sin estado'}): ${e.message.slice(0, 200)}`);
+    throw new AgentUnavailable(`No se pudo conectar con ${PROVIDER_NAME}.`);
+  }
+  if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') throw new AgentUnavailable('El modelo no pudo leer el pedido.');
+  const use = response.content.find((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === 'tool_use' && b.name === tool.name);
+  if (!use) throw new AgentUnavailable('El modelo no devolvió datos.');
+  return use.input as T;
+}

@@ -347,6 +347,41 @@ export type SharedGoal = {
   settlement?: { lines: string[]; feeBeloUsd: number; feeTraditionalUsd: number };
 };
 
+/** Un renglón del ticket. */
+export type TicketItem = { id: string; name: string; qty: number; amountArs: number };
+
+export type Ticket = {
+  store: string;
+  items: TicketItem[];
+  /** Propina o servicio de mesa, si el ticket lo trae. */
+  tipArs: number;
+  totalArs: number;
+  /** De dónde salió: una foto leída por la IA o el ticket de ejemplo de la demo. */
+  source: 'foto' | 'ejemplo';
+};
+
+/** La parte de cada una, en pesos (lo que llega) y en su moneda (lo que paga). */
+export type SplitPart = {
+  memberId: string;
+  name: string;
+  flag: string;
+  belotag: string;
+  amountArs: number;
+  local: { currency: 'ARS' | 'BRL' | 'COP' | 'USD'; amount: number };
+  items: string[];
+};
+
+/** Dividir un ticket por Belo Air: la propuesta que arma Beli y que cada una aprueba en su app. */
+export type TicketSplit = {
+  ticket: Ticket;
+  instruction: string;
+  parts: SplitPart[];
+  /** Avisos honestos: lo que no cierra, lo que se supuso, lo que se simuló. */
+  notes: string[];
+  log: AgentMessage[];
+  engine: 'claude' | 'guion';
+};
+
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
 export type Offer = {

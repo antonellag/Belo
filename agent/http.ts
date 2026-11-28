@@ -5,7 +5,8 @@ import { EngineError } from './engine';
 import { seedWorld } from './seed';
 import type { World } from './types';
 
-const MAX_BODY = 1_000_000;
+/** Alcanza para una foto de ticket comprimida (Vercel corta en 4,5 MB). */
+const MAX_BODY = 4_000_000;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',

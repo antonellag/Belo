@@ -176,6 +176,8 @@ export const beli = {
   cardTopUp: (amountUsd: number) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_top_up', amountUsd }), { silent: true })),
 
   /** Plata que llega por Belo Air cuando la otra persona paga la solicitud. */
+  /** Belo Air · dividir un ticket: Beli lee la foto (o el de ejemplo) y arma la parte de cada una. No mueve plata. */
+  splitTicket: (instruction: string, image?: { data: string; mediaType: string }) => run(async (w) => (await beliApi.ticket(w, instruction, image)).split),
   airReceive: (currency: 'ARS' | 'USD', amount: number, from: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'air_receive', currency, amount, from }), { silent: true })),
 
   /** Envío que hace la persona desde Enviar (ya confirmado con Face ID). */

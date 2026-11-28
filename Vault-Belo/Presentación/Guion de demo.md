@@ -38,6 +38,7 @@ Tips para el domingo:
 - Para presentar con Opus, borrar `BELI_MODEL` de `.env.local` y reiniciar el backend.
 
 ## Extras si hay tiempo
+- **Dividir la cuenta por Air**: Air → «Dividir un ticket con Beli» → «Usar el ticket de ejemplo» (o subir una foto real) → tocar la sugerencia o dictar → «Dividir con Beli» → «Mandar a sus Belis». Frase: "Le saqué foto al ticket, le dije quién pidió qué y las Belis se arreglaron solas; cada una aprobó lo suyo".
 - **Belis que negocian (Floripa)**: Tu perfil → Demo → «Organizar Floripa con Lu y Cami». Abrir la novedad de Beli, mostrar la charla entre Belis, **Firmar** (Face ID). Después «Empieza un mes nuevo» (aporta sola) y «Volvieron de Floripa» (cuentas cerradas y comparación de costos). Frase: "Beli negocia con las Belis de tus amigas; vos solo firmás".
 - **Belo Air**: Enviar dinero (radar, brillo arriba, encuentra a Lucía, Face ID).
 - **QR en Brasil**: Escanear → Tipo de cambio → Brasil → paga R$ 32 con dólares.

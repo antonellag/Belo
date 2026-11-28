@@ -29,6 +29,7 @@ Marcadas como próximas por Belo: Pix desde el agente, límites de tarjeta, perm
 | `invest.profile` / `invest.order` | Perfil del inversor e inversión vía socio CNV | Tarjeta |
 | `doc.read` | Leer resúmenes de otras cuentas | Cuenta |
 | `agents.negotiate` | Que la Beli negocie con las Belis de otras personas (con firma de cada una) | Charla |
+| `air.split` | Dividir un ticket entre personas cerca por Belo Air (cada una aprueba su parte) | Air |
 | `pockets.shared` | Pozo compartido en dólar digital entre cuentas de distintos países | Charla, Alcancía |
 
 ## Parte real de la demo
