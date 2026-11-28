@@ -599,19 +599,9 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
     trace(ctx, { tool: 'account_activity', mcp: 'account.activity', mcpStatus: 'belo', label: `Vi que cobraste ${usd(amountUsd)} de ${payer}` });
     return finish(ctx, 'guion', reply(`Te entraron ${usd(amountUsd)} de ${payer.replace(/\.$/, '')}. Todavía no tenés un plan, así que no los toqué. ¿Armamos uno para que los reparta sola?`, 'piensa', { quickReplies: ['Armemos el plan'] }));
   }
-  return withFallback(
-    prepared,
-    async (w) => {
-      const ctx = newCtx(w);
-      await runAgent({
-        ctx,
-        maxTurns: 10,
-        tools: ['plan_get', 'plan_allocate_income', 'pocket_transfer', 'exchange_fx', 'account_balances', 'commerce_search', 'card_purchase', 'commerce_watch', 'beli_reply'],
-        prompt: `${TASKS.income}\n\nHOY: ${w.today}\nCOBRO: ${usd(amountUsd)} de ${payer} (cobro del exterior).`,
-      });
-      return finish(ctx, 'claude', incomeReply(w, ctx, amountUsd, payer));
-    },
-    (w) => {
+  // Repartir un cobro son reglas, no IA: los montos salen exactos del plan y lo que supera el límite firmado
+  // siempre espera el OK (la IA a veces achicaba un paso para no pasar el límite).
+  return ((w: World) => {
       const ctx = newCtx(w);
       trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
       trace(ctx, { tool: 'plan_allocate_income', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: `Calculé cómo repartir ${usd(amountUsd)} según tu plan` });
@@ -627,8 +617,7 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
       }
       buyReachedGoals(w, ctx);
       return finish(ctx, 'guion', incomeReply(w, ctx, amountUsd, payer));
-    },
-  );
+  })(prepared);
 }
 
 /** Si una meta se completó, busca el mejor precio y propone la compra (queda esperando aprobación si es grande). */

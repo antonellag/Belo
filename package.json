@@ -9,7 +9,9 @@
     "sync:types": "cp agent/types.ts mobile/src/data/beli-types.ts",
     "evals": "tsx server/evals.ts",
     "check:presentacion": "tsx server/check-presentacion.ts",
-    "check:belo": "tsx server/check-belo-mcp.ts"
+    "check:belo": "tsx server/check-belo-mcp.ts",
+    "demo:grabar": "node demo/grabar.mjs",
+    "demo:local": "DEMO_URL=http://localhost:8081 node demo/grabar.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -22,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "playwright-core": "^1.48.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
