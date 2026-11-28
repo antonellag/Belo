@@ -30,15 +30,15 @@ export const SAMPLE_TICKET: Ticket = {
   source: 'ejemplo',
 };
 
-type Who = 'anto' | 'lu' | 'cami';
+export type Who = 'anto' | 'lu' | 'cami';
 const ALL: Who[] = ['anto', 'lu', 'cami'];
 
-const MEMBERS = [
+export const MEMBERS = [
   { id: 'anto' as const, name: 'Anto', flag: '🇦🇷', belotag: '$antogisegon', currency: 'ARS' as const },
   ...SHARED_FRIENDS.map((f) => ({ id: f.id as Who, name: f.name, flag: f.flag, belotag: f.belotag, currency: f.currency })),
 ];
 
-const norm = (t: string) =>
+export const norm = (t: string) =>
   t
     .toLowerCase()
     .normalize('NFD')
@@ -147,7 +147,7 @@ const READ_SYSTEM = `Leés tickets de bares y restaurantes de Argentina para div
 
 type Read = { legible: boolean; store: string; items: { name: string; qty: number; amountArs: number; who?: Who[] }[]; tipArs: number; totalArs: number };
 
-function negotiation(parts: SplitPart[], ticket: Ticket): AgentMessage[] {
+export function negotiation(parts: SplitPart[], ticket: Ticket): AgentMessage[] {
   const money = (p: SplitPart) => (p.local.currency === 'BRL' ? `R$ ${p.local.amount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : p.local.currency === 'COP' ? `COP ${p.local.amount.toLocaleString('es-AR')}` : `$ ${p.local.amount.toLocaleString('es-AR')}`);
   const log: AgentMessage[] = [{ from: 'Beli de Anto', text: `Encontré a Lu y Cami cerca por Belo Air. Anto pagó ${ticket.store || 'la cuenta'}: $ ${ticket.totalArs.toLocaleString('es-AR')}. Les paso a cada una su parte.` }];
   for (const p of parts.filter((x) => x.memberId !== 'anto')) {

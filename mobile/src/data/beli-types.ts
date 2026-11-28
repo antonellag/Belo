@@ -356,8 +356,8 @@ export type Ticket = {
   /** Propina o servicio de mesa, si el ticket lo trae. */
   tipArs: number;
   totalArs: number;
-  /** De dónde salió: una foto leída por la IA o el ticket de ejemplo de la demo. */
-  source: 'foto' | 'ejemplo';
+  /** De dónde salió: una foto leída por la IA, el ticket de ejemplo de la demo o un monto que dijo la persona. */
+  source: 'foto' | 'ejemplo' | 'monto';
 };
 
 /** La parte de cada una, en pesos (lo que llega) y en su moneda (lo que paga). */
@@ -381,6 +381,40 @@ export type TicketSplit = {
   log: AgentMessage[];
   engine: 'claude' | 'guion';
 };
+
+/** La parte de cada una en una vaquita, en la moneda de la vaquita y en la suya. */
+export type PoolPart = { memberId: string; name: string; flag: string; amount: number; local: { currency: 'ARS' | 'BRL' | 'COP' | 'USD'; amount: number } };
+
+/** Un préstamo por Belo Air: la Beli de quien lo recibe devuelve las cuotas sola, el 1° de cada mes. */
+export type Loan = {
+  id: string;
+  memberId: string;
+  name: string;
+  flag: string;
+  currency: Currency;
+  amount: number;
+  purpose: string;
+  installments: { month: string; amount: number; paid: boolean }[];
+};
+
+/** Lo que Beli entendió de un pedido por Belo Air, listo para revisar antes de mover plata. */
+export type AirPlan =
+  | { kind: 'split'; split: TicketSplit }
+  | { kind: 'pool'; purpose: string; currency: Currency; perPerson: number; parts: PoolPart[]; notes: string[]; log: AgentMessage[]; engine: 'claude' | 'guion' }
+  | {
+      kind: 'loan';
+      purpose: string;
+      to: { memberId: string; name: string; flag: string; belotag: string };
+      currency: Currency;
+      amount: number;
+      installments: { month: string; amount: number }[];
+      /** Si hoy te alcanza la plata para prestarlo. */
+      canAfford: boolean;
+      notes: string[];
+      log: AgentMessage[];
+      engine: 'claude' | 'guion';
+    }
+  | { kind: 'unclear'; question: string; engine: 'claude' | 'guion' };
 
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
@@ -440,6 +474,8 @@ export type World = {
   holdings: Record<string, number>;
   /** Metas compartidas con otras personas, cada una con su Beli. */
   sharedGoals: SharedGoal[];
+  /** Préstamos por Belo Air que te están devolviendo. */
+  loans: Loan[];
   notices: Notice[];
   watchlist: WatchItem[];
   catalog: Product[];
@@ -535,6 +571,7 @@ export type Decision =
   | { type: 'buy_offer'; offerId: string; pocketId?: string }
   | { type: 'convert'; from: Currency; to: Currency; amount: number }
   | { type: 'send'; currency: Currency; amount: number; to: string; via: string; destination: string }
+  | { type: 'air_loan'; memberId: string; currency: Currency; amount: number; installments: number; purpose: string }
   | { type: 'air_receive'; currency: Currency; amount: number; from: string }
   | { type: 'card_freeze'; frozen: boolean }
   | { type: 'pay_bill'; billId: string }

@@ -226,6 +226,7 @@ export function seedWorld(): World {
     investRules: [],
     holdings: {},
     sharedGoals: [],
+    loans: [],
     notices: [],
     watchlist: [],
     catalog: structuredClone(CATALOG),

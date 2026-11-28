@@ -132,6 +132,26 @@ if (shared) {
   if (Math.abs(sum - split.ticket.totalArs) > 3) throw new Error(`La división no suma el total: ${sum} vs ${split.ticket.totalArs}`);
 }
 
+// Belo Air: vaquita, préstamo con cuotas y devolución automática.
+{
+  const pool = (await call('air', { world, instruction: 'Cobrales 15 lucas a cada una para el asado del sábado' })).plan;
+  console.log(`\n── Air · vaquita [${pool.engine}] ──\n  ${pool.kind} ${pool.purpose ?? ''} ${pool.currency ?? ''} ${pool.perPerson ?? ''} · ${(pool.parts ?? []).map((p: { name: string; local: { currency: string; amount: number } }) => `${p.name} ${p.local.currency} ${p.local.amount}`).join(' | ')}`);
+  if (pool.kind !== 'pool' || pool.perPerson !== 15000) throw new Error(`Vaquita mal entendida: ${JSON.stringify(pool).slice(0, 200)}`);
+  const loan = (await call('air', { world, instruction: 'Le presto 10 dólares a Cami y me los devuelve en 2 cuotas' })).plan;
+  console.log(`── Air · préstamo [${loan.engine}] ──\n  ${loan.kind} ${loan.to?.name} ${loan.currency} ${loan.amount} · ${(loan.installments ?? []).map((i: { month: string; amount: number }) => `${i.month}: ${i.amount}`).join(', ')} · alcanza: ${loan.canAfford}`);
+  if (loan.kind !== 'loan' || loan.amount !== 10 || loan.currency !== 'USD') throw new Error(`Préstamo mal entendido: ${JSON.stringify(loan).slice(0, 200)}`);
+  if (loan.canAfford) {
+    r = await call('decide', { world, decision: { type: 'air_loan', memberId: loan.to.memberId, currency: loan.currency, amount: loan.amount, installments: loan.installments.length, purpose: loan.purpose } });
+    show('Aprobar el préstamo', r);
+    world = r.world;
+    r = await call('event', { world, event: { type: 'month_start' } });
+    show('Mes nuevo (vuelve la cuota)', r);
+    world = r.world;
+  }
+  const unclear = (await call('air', { world, instruction: 'Pedime un Uber' })).plan;
+  console.log(`── Air · pedido raro [${unclear.engine}] ──\n  ${unclear.kind}: ${unclear.question}`);
+}
+
 console.log('\nSaldos:', world.balances, '· apartados:', world.pockets.map((p: { name: string; balanceUsd: number; status: string }) => `${p.name} ${p.balanceUsd} (${p.status})`).join(' | '));
 console.log(`Total: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

@@ -140,8 +140,15 @@ Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman Floripa en enero. Cada una
 - **Simulado**: Lu y Cami (sus Belis, sus reglas y sus firmas) y la cotización del real y del peso colombiano. Herramientas propuestas al MCP: `agents.negotiate` y `pockets.shared`.
 - **Por qué es reto 1**: el agente negocia, pero el humano firma; ninguna Beli mueve plata ajena ni actúa sin el OK de su dueña.
 
-## Dividir un ticket por Belo Air
-Air → «Dividir un ticket con Beli». Anto pagó la cuenta del bar y Lu y Cami están en la mesa.
+## Pedidos a Beli por Belo Air
+Air → «Pedile algo a Beli». Un solo cuadro (escrito o dictado) para tres pedidos con la gente que está cerca: **dividir** (un ticket o un monto suelto), **vaquita** («cobrales 15 lucas a cada una para el asado») y **préstamo con cuotas** («le presto USD 20 a Cami y me los devuelve en 2 cuotas»). La IA solo entiende el pedido (tipo, montos, a quién); el motor arma las cuentas y controla (si te alcanza, montos razonables). Si no entiende o es otra cosa («pedime un Uber»), pregunta.
+- **Vaquita**: tu parte no se mueve; te llega la de las demás cuando cada una aprueba en su app.
+- **Préstamo**: lo aprobás con Face ID, sale de tu cuenta y queda agendado (`loans`). El 1° de cada mes la Beli de la otra persona te devuelve la cuota sola (simulado) y Beli te lo cuenta en el resumen del mes.
+- **Sin IA**: palabras clave («prest», «vaquita», «cobrales», «dividí») y el primer monto (entiende «15 lucas»).
+- Endpoint: `POST /api/beli/air`; la decisión `air_loan` hace el préstamo.
+
+### Dividir un ticket
+Con foto o con el ticket de ejemplo. Anto pagó la cuenta del bar y Lu y Cami están en la mesa.
 - **El ticket**: una foto (sacada o subida) o el ticket de ejemplo de la demo (Cervecería del Puerto, $ 83.600).
 - **La indicación**, escrita o dictada: «yo pedí la milanesa, Lu la hamburguesa y Cami la ensalada; lo demás entre las tres». En la web hay un micrófono que usa el dictado del navegador; en el celular, el del teclado.
 - **Quién hace qué**:

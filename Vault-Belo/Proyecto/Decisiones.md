@@ -160,3 +160,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 - **Decisión:** sumar a Belo Air «Dividir un ticket con Beli», con foto (o el ticket de ejemplo) más una indicación escrita o dictada. Claude solo lee el ticket y la indicación; las cuentas (lo compartido, la propina proporcional, el redondeo) las hace el motor. Cada amiga aprueba su parte en su app.
 - **Por qué:** le da a Air un uso cotidiano («dividir la cuenta en la mesa»), muestra agentes que se hablan entre sí en un momento que todos entienden y mantiene el control humano. Separar lectura y cálculo evita que la IA invente montos.
 - **Sobre el audio:** la API de Claude no transcribe audio, así que en la web se usa el dictado del navegador y en el celular el micrófono del teclado. Lo dice la pantalla.
+
+## 2026-11-27 · Air: un solo pedido a Beli para dividir, vaquita y préstamo
+- **Decisión:** «Dividir un ticket» pasa a ser «Pedile algo a Beli», que entiende tres pedidos: dividir, vaquita y préstamo con cuotas. «Devolver lo que debés» queda afuera.
+- **Por qué:** muestran agentes que se hablan entre sí con el mismo patrón (vos pedís, sus Belis lo muestran, cada una aprueba). «Devolver lo que debés» obligaría a Beli a adivinar qué movimiento es, y no asumimos lo que no podemos verificar.
