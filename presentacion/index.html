@@ -593,6 +593,27 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 
 /* La persona es Anto, con su foto. */
 img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
+
+/* Belo Air: dos celus que se pasan energía verde (SVG animado). */
+.airband{position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:32px; align-items:center; margin-top:18px; padding:40px 44px; border-radius:32px; background:radial-gradient(70% 90% at 80% 50%, rgba(43,245,180,.14), transparent 70%), var(--card); border:1px solid var(--edge)}
+.airband::before{content:""; position:absolute; right:40px; top:30px; width:40px; height:12px; background:var(--smile) center/contain no-repeat}
+.airtext h3{font-size:clamp(1.6rem,3vw,2.6rem); font-weight:700; letter-spacing:-.035em; line-height:1.08; margin-top:8px}
+.airtext p{color:#BDBDBD; margin-top:12px; max-width:46ch}
+.airtext p b{color:var(--ink)}
+.airchips{display:grid; gap:8px; margin-top:20px}
+.airchips span{font-size:.9rem; color:#BDBDBD; padding:10px 14px; border-radius:14px; background:var(--card-2); transition:transform .3s, background .3s}
+.airchips span b{color:var(--mint); margin-right:6px}
+.airchips span:hover{transform:translateX(6px); background:#2a2a2a}
+.airart{width:100%; height:auto; overflow:visible}
+.airart .pl{animation:tiltL 3.6s ease-in-out infinite} .airart .pr{animation:tiltR 3.6s ease-in-out infinite}
+@keyframes tiltL{0%,100%{transform:translate(92px,150px) rotate(-14deg)} 50%{transform:translate(100px,146px) rotate(-9deg)}} @keyframes tiltR{0%,100%{transform:translate(328px,150px) rotate(14deg)} 50%{transform:translate(320px,146px) rotate(9deg)}}
+.airart .waves path{opacity:0; animation:wave 1.8s ease-out infinite} .airart .waves .w2{animation-delay:.4s}
+@keyframes wave{0%{opacity:0} 30%{opacity:.9} 100%{opacity:0}}
+.airart .spark{transform-origin:210px 150px; animation:spark 1.8s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.6) rotate(0); opacity:.5} 50%{transform:scale(1.15) rotate(45deg); opacity:1}}
+.airart .amt text{font-family:var(--ui)}
+@media (max-width:860px){ .airband{grid-template-columns:1fr; padding:30px 24px} .airart{order:-1; max-width:420px; justify-self:center} }
+@media (prefers-reduced-motion: reduce){ .airart *{animation:none !important} }
 </style>
 </head>
 <body class="locked">
@@ -874,7 +895,53 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
         <div class="card glass" data-r="3"><span class="mono">bills.list</span><h3 class="mid">Servicios que suben</h3><p>Si sube el internet, te dice cuánto pesa en tus ingresos y qué ajustar, como dar de baja lo que no usás.</p></div>
       </div>
       <div class="banner" data-r><div><span class="mono" style="color:#D9CCFF">agents.negotiate · pockets.shared</span><h3 style="margin-top:8px">Belis que negocian<br>entre países.</h3><p>Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman un viaje. Sus Belis negocian solas: pozo en dólar digital, cada una paga en su moneda y, si a una no le alcanza, otra le adelanta la diferencia. <b>Nada se mueve hasta que firman las tres.</b></p></div><img src="assets/ilus/tarjeta-global.webp" alt="" loading="lazy"><span class="arrow" aria-hidden="true"></span></div>
-      <div class="card glass" data-r style="margin-top:16px"><span class="mono">belo.air · air.split</span><h3 class="mid">Pedile algo a Beli, con quien tenés cerca</h3><p>Escrito o dictado, por Belo Air: <b>dividir</b> el ticket del bar con una foto («yo pedí la milanesa, lo demás entre las tres»), armar una <b>vaquita</b> («cobrales 15 lucas a cada una para el asado») o <b>prestar con cuotas</b> («le presto USD 20 a Cami y me los devuelve en 2 cuotas»: su Beli las paga sola el 1° de cada mes). La IA entiende el pedido; las cuentas las hace el motor. <b>Cada una aprueba lo suyo con Face ID</b> y paga en su moneda.</p></div>
+      <div class="airband" data-r>
+        <div class="airtext">
+          <span class="mono">belo.air · air.split</span>
+          <h3>Pedile algo a Beli,<br>con quien tenés cerca.</h3>
+          <p>Escrito o dictado, por Belo Air. La IA entiende el pedido, las cuentas las hace el motor y <b>cada una aprueba lo suyo con Face ID</b>, en su moneda.</p>
+          <div class="airchips">
+            <span><b>Dividir</b> «yo pedí la milanesa, lo demás entre las tres»</span>
+            <span><b>Vaquita</b> «cobrales 15 lucas a cada una para el asado»</span>
+            <span><b>Prestar</b> «le presto USD 20 a Cami en 2 cuotas»</span>
+          </div>
+        </div>
+        <svg class="airart" viewBox="0 0 420 300" role="img" aria-label="Dos celulares cerca que se pasan energía verde">
+          <defs>
+            <linearGradient id="airFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A2BF0"/><stop offset="1" stop-color="#4512C4"/></linearGradient>
+            <radialGradient id="airDot"><stop offset="0" stop-color="#E9FFF8"/><stop offset=".35" stop-color="#2BF5B4"/><stop offset="1" stop-color="#2BF5B4" stop-opacity="0"/></radialGradient>
+            <filter id="airGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <path id="airPath" d="M128 128 C 175 70, 245 70, 292 128"/>
+            <path id="airPath2" d="M292 168 C 245 222, 175 222, 128 168"/>
+          </defs>
+          <!-- Ondas que salen de cada celu -->
+          <g class="waves" fill="none" stroke="#2BF5B4" stroke-width="2.5" stroke-linecap="round">
+            <path class="w1" d="M196 120 q-10 30 0 60"/><path class="w2" d="M184 108 q-16 42 0 84"/>
+            <path class="w1" d="M224 120 q10 30 0 60"/><path class="w2" d="M236 108 q16 42 0 84"/>
+          </g>
+          <!-- Chispa central -->
+          <g class="spark" filter="url(#airGlow)"><path d="M210 132 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#2BF5B4"/></g>
+          <!-- Energía que va y viene -->
+          <g filter="url(#airGlow)">
+            <circle r="9" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="6" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.45s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="4" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="7" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.35s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="9" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="5" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.65s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="7" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="4" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.55s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle>
+          </g>
+          <!-- Montos que viajan -->
+          <g class="amt"><rect x="-30" y="-13" width="60" height="26" rx="13" fill="#fff"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#0F0F0F">$ 15.000</text><animateMotion dur="3.6s" repeatCount="indefinite" rotate="0"><mpath href="#airPath"/></animateMotion></g>
+          <g class="amt"><rect x="-26" y="-13" width="52" height="26" rx="13" fill="#2BF5B4"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#03140E">USD 20</text><animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" rotate="0"><mpath href="#airPath2"/></animateMotion></g>
+          <g transform="translate(92 150) rotate(-14)" class="aphone pl">
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="#0A0614" transform="translate(4 6)"/>
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="url(#airFace)" stroke="#2BF5B4" stroke-width="2.5"/>
+          <rect x="-16" y="-77" width="32" height="7" rx="3.5" fill="#0A0614" opacity=".7"/>
+          <path d="M-17 4q17 16 34 0" fill="none" stroke="#2BF5B4" stroke-width="7" stroke-linecap="round" filter="url(#airGlow)"/>
+        </g>
+          <g transform="translate(328 150) rotate(14)" class="aphone pr">
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="#0A0614" transform="translate(4 6)"/>
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="url(#airFace)" stroke="#2BF5B4" stroke-width="2.5"/>
+          <rect x="-16" y="-77" width="32" height="7" rx="3.5" fill="#0A0614" opacity=".7"/>
+          <path d="M-17 4q17 16 34 0" fill="none" stroke="#2BF5B4" stroke-width="7" stroke-linecap="round" filter="url(#airGlow)"/>
+        </g>
+        </svg>
+      </div>
     </div>
   </section>
 
