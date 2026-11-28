@@ -108,3 +108,17 @@ actualizado: 2026-11-26
 - **Vercel**: llegamos al límite de 100 publicaciones por día del plan gratis. Ahora cada proyecto se arma solo desde main y solo si cambiaron sus archivos.
 - **Face ID de verdad en el celular**: en la app web (instalada o en el navegador del teléfono), Face ID usa una passkey: la primera vez se crea y después el iPhone pide el Face ID real para entrar y aprobar pagos. La verificación la hace el teléfono, no un servidor de belo (es para mostrar la experiencia). En la compu sigue simulado para no pedir Touch ID en la presentación.
 - **La demo con tu nombre**: al entrar (Google, Apple o email) la persona pone su mail y confirma cómo se llama (se sugiere desde el mail). La home, Beli, Air y las metas compartidas la llaman por su nombre y su belotag; si entra otra persona, su demo arranca de cero. El mail queda solo en el teléfono; a Beli le llega el nombre. La cuenta y los movimientos siguen siendo de ejemplo.
+
+## 2026-11-28 (noche)
+- **Diapositivas como web pública** en `/diapositivas` (belohackathon30x.vercel.app/diapositivas): las 19 del artifact, con flechas, toque o deslizar, `f` para pantalla completa y link por diapositiva (`#wow`, `#gracias`). Las imágenes viven en el repo y el chequeo de CI también las revisa (#53).
+- **Beli más humana** (#54):
+  - **cartel «Beli te está conociendo»** mientras revisa los últimos 6 meses; al terminar abre la charla;
+  - **saludo** por el nombre, explicando que va a preguntar lo que belo no ve;
+  - **preguntas neutras:** la de objetivos es abierta y solo se pregunta por la notebook porque ya hay una alcancía;
+  - **la Beli Card** se explica antes de sumarla y se puede decir que no;
+  - **si no alcanza,** el plan deja la jubilación (y después las metas) para el mes que viene.
+- **Belo Air de verdad entre cuentas** (#55), sin personas inventadas:
+  - **la base:** Redis de Vercel (`beli-air`, variable `KV_REDIS_URL`; en local, memoria). Guarda quién usa Beli, quién está cerca (ubicación de los últimos 45 s, a menos de 200 m o dentro de la precisión del GPS, como los comercios cercanos de Mercado Pago) y los pedidos con su estado;
+  - **Pedile algo a Beli** es un chat con cámara, adjuntar y dictado; Beli entiende el pedido y la persona elige con quién: **Usar Beli Air** (radar con la gente cerca) o **Usar belotag** (plan B);
+  - **en cualquier pantalla** aparece el pedido de otra cuenta para aprobar con Face ID, y la plata se mueve sola en las dos cuentas;
+  - **Enviar dinero** es real y Solicitar ya no tiene pagos simulados (queda el QR con código).
