@@ -420,6 +420,9 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     run: (ctx, i) => {
       const r = proposeOperation(ctx.world, { payload: { kind: 'pay_monotributo' }, reason: str(i.reason) });
       ctx.cards.push(...r.cards);
+      // La tarjeta del monotributo se armó antes del pago: se actualiza para que diga «pagada este mes».
+      const status = monotributoStatus(ctx.world);
+      ctx.cards = ctx.cards.map((c) => (c.type === 'monotributo' && status ? { type: 'monotributo', status } : c));
       return opResult(r.operation);
     },
   },

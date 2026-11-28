@@ -451,7 +451,7 @@ function scriptedMonotributo(w: World): AgentResult {
   const ctx = newCtx(w);
   const s = monotributoStatus(w);
   if (!s) return finish(ctx, 'guion', reply('Para cuidarte el monotributo necesito saber tu categoría. ¿Sos monotributista? ¿En qué categoría estás?', 'piensa'));
-  ctx.cards.push({ type: 'monotributo', status: s });
+  const cardAt = ctx.cards.push({ type: 'monotributo', status: s }) - 1;
   trace(ctx, { tool: 'monotributo_status', mcp: 'tax.monotributo', mcpStatus: 'propuesta', label: 'Revisé tu monotributo: lo facturado contra el tope' });
   let paid = '';
   if (!s.paidThisMonth) {
@@ -464,6 +464,8 @@ function scriptedMonotributo(w: World): AgentResult {
       paid = e instanceof EngineError ? `${e.message} ` : '';
     }
   }
+  // La tarjeta se actualiza después del pago, para que diga «pagada este mes».
+  ctx.cards[cardAt] = { type: 'monotributo', status: monotributoStatus(w) ?? s };
   const pct = `Facturaste ${ars(s.billedArs)} en 12 meses: el ${s.usedPct}% del tope de la ${s.category}.`;
   const warn =
     s.level === 'over'
