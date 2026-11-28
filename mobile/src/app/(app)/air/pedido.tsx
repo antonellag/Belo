@@ -334,6 +334,23 @@ export default function AirPedido() {
                 </Pressable>
               </View>
             ) : null}
+            {/* El texto ocupa todo el ancho, arriba; los botones van abajo. */}
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              placeholder={listening ? 'Te escucho…' : 'Escribile a Beli'}
+              placeholderTextColor={colors.textDim}
+              multiline
+              style={[styles.input, noFocusRing]}
+              onKeyPress={(e) => {
+                const k = e.nativeEvent as unknown as { key: string; shiftKey?: boolean };
+                if (Platform.OS === 'web' && k.key === 'Enter' && !k.shiftKey) {
+                  (e as unknown as { preventDefault: () => void }).preventDefault();
+                  void ask(text);
+                }
+              }}
+              accessibilityLabel="Pedido para Beli"
+            />
             <View style={styles.bar}>
               <Pressable onPress={() => pick(true)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Sacar una foto">
                 <CameraIcon size={22} />
@@ -341,31 +358,13 @@ export default function AirPedido() {
               <Pressable onPress={() => pick(false)} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Adjuntar una foto">
                 <ClipIcon size={22} />
               </Pressable>
-              <TextInput
-                value={text}
-                onChangeText={setText}
-                placeholder={listening ? 'Te escucho…' : 'Escribile a Beli'}
-                placeholderTextColor={colors.textDim}
-                multiline
-                style={[styles.input, noFocusRing]}
-                onKeyPress={(e) => {
-                  const k = e.nativeEvent as unknown as { key: string; shiftKey?: boolean };
-                  if (Platform.OS === 'web' && k.key === 'Enter' && !k.shiftKey) {
-                    (e as unknown as { preventDefault: () => void }).preventDefault();
-                    void ask(text);
-                  }
-                }}
-                accessibilityLabel="Pedido para Beli"
-              />
-              {text.trim() || photo ? (
-                <Pressable onPress={() => ask(text)} style={[styles.iconBtn, styles.sendBtn]} accessibilityRole="button" accessibilityLabel="Mandar">
-                  <SendIcon size={20} color={colors.bg} />
-                </Pressable>
-              ) : (
-                <Pressable onPress={dictate} style={[styles.iconBtn, listening && styles.listening]} accessibilityRole="button" accessibilityLabel={listening ? 'Dejar de escuchar' : 'Dictar con la voz'}>
-                  <MicIcon size={22} color={listening ? colors.bg : colors.text} />
-                </Pressable>
-              )}
+              <View style={styles.flex} />
+              <Pressable onPress={dictate} style={[styles.iconBtn, listening && styles.listening]} accessibilityRole="button" accessibilityLabel={listening ? 'Dejar de escuchar' : 'Dictar con la voz'}>
+                <MicIcon size={22} color={listening ? colors.bg : colors.text} />
+              </Pressable>
+              <Pressable onPress={() => ask(text)} disabled={!text.trim() && !photo} style={[styles.iconBtn, styles.sendBtn, !text.trim() && !photo && styles.sendOff]} accessibilityRole="button" accessibilityLabel="Mandar">
+                <SendIcon size={20} color={colors.bg} />
+              </Pressable>
             </View>
           </View>
         ) : null}
@@ -412,9 +411,10 @@ const styles = StyleSheet.create({
   composer: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, paddingTop: spacing.xs, gap: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg },
   attached: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   thumb: { width: 44, height: 44, borderRadius: radius.sm },
-  bar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs },
-  input: { flex: 1, minHeight: sizes.iconButton, maxHeight: 120, paddingHorizontal: spacing.md, paddingVertical: 11, borderRadius: radius.lg, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  input: { minHeight: sizes.iconButton, maxHeight: 140, paddingHorizontal: spacing.md, paddingVertical: 11, borderRadius: radius.lg, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
   iconBtn: { width: sizes.iconButton, height: sizes.iconButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   sendBtn: { backgroundColor: colors.mint },
   listening: { backgroundColor: colors.mint },
+  sendOff: { opacity: 0.35 },
 });

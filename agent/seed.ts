@@ -65,8 +65,6 @@ function buildMovements(): Movement[] {
   // Compras grandes que explican meses de más gasto.
   add('2026-06-21', 'Mercado Libre · Silla ergonómica', 'compras', 'ARS', -310000);
   add('2026-09-20', 'Aerolíneas Argentinas', 'compras', 'ARS', -420000);
-  // Lo que separó para la notebook en la alcancía (antes de Beli).
-  for (const m of ['2026-06', '2026-08', '2026-09', '2026-10']) add(`${m}-28`, 'Alcancía Notebook nueva', 'ahorro', 'USD', -(m === '2026-09' ? 410 : 300));
 
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
@@ -124,7 +122,6 @@ export const SHARED_FRIENDS = [
 const POCKETS: Pocket[] = [
   // La Beli Card: la plata que administra el agente. Arranca con lo justo para las suscripciones del mes.
   { id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false },
-  { id: 'notebook', kind: 'goal', category: 'laptop', name: 'Notebook nueva', balanceUsd: 1310, targetUsd: 1420, dueDate: '2026-12-31', monthlyUsd: 110, filledThisMonthUsd: 0, status: 'active', productQuery: 'notebook' },
 ];
 
 const CATALOG: Product[] = [

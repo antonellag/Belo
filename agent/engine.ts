@@ -234,10 +234,6 @@ export function scriptedQuestions(w: World) {
       allowFreeText: true,
     });
   }
-  const nb = pocketById(w, 'notebook');
-  if (nb && nb.balanceUsd > 0 && !w.profile.facts.some((f) => /notebook/i.test(f.text))) {
-    qs.push({ id: 'q_pocket', text: `En tu alcancía venís juntando para «${nb.name}»: tenés ${usd(nb.balanceUsd)} de ${usd(nb.targetUsd ?? 0)}. ¿Seguimos con esa meta?`, options: ['Sí, sigamos', 'Ya no la necesito'], allowFreeText: false });
-  }
   qs.push(GOALS_QUESTION);
   qs.push(cardQuestion(w));
   return qs;
@@ -321,11 +317,9 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
   const salaryUsd = Math.round(needArs / w.fx.usdArsSell) - cardUsd;
   const mono = w.profile.monotributo;
   const taxesUsd = mono ? Math.ceil((mono.monthlyFeeArs / w.fx.usdArsSell) / 10) * 10 : 60;
-  const nb = pocketById(w, 'notebook');
   const facts = w.profile.facts.map((f) => f.text);
   const wantsCard = !facts.some((f) => /no quiere la beli card/i.test(f));
-  const keepsNotebook = !!nb && !facts.some((f) => /ya no quiere la notebook/i.test(f));
-  // La meta la cuenta la persona (q_goals). Si no contó ninguna, no le inventamos una.
+  // Las metas no se inventan: la persona las carga con «Nueva meta» (monto y si junta de a poco o para una fecha).
   const goalText = facts.find((f) => /^Quiere: /.test(f))?.replace(/^Quiere: /, '').trim() ?? '';
   const ownGoal = goalText && !/por ahora no|no tengo|sin algo puntual|^no$/i.test(goalText) ? goalText : '';
   const items: PlanItem[] = [
@@ -333,8 +327,6 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
     { id: 'emergencia', kind: 'base', category: 'emergency', name: 'Fondo de emergencia', detail: `3 meses de gastos · ${usd(Math.round(a.spendUsd * 3))}`, monthlyUsd: 150, targetUsd: Math.round(a.spendUsd * 3), recommended: true },
     { id: 'impuestos', kind: 'base', category: 'taxes', name: 'Impuestos', detail: mono ? `Cuota del monotributo (cat. ${mono.category}) y margen` : 'Cuota del monotributo y margen', monthlyUsd: taxesUsd, recommended: true },
     { id: 'jubilacion', kind: 'base', category: 'retirement', name: 'Jubilación', detail: 'Un 10% de lo que cobrás, para siempre', monthlyUsd: 150, recommended: true },
-    ...(keepsNotebook && nb ? [{ id: 'notebook', kind: 'goal' as const, category: 'laptop' as const, name: nb.name, detail: `${usd(nb.targetUsd ?? 1420)} · juntaste ${usd(nb.balanceUsd)}`, monthlyUsd: 110, targetUsd: nb.targetUsd ?? 1420, dueDate: nb.dueDate ?? '2026-12-31', productQuery: 'notebook' }] : []),
-    ...(ownGoal ? [{ id: 'meta', kind: 'goal' as const, category: 'other' as const, name: ownGoal.slice(0, 1).toUpperCase() + ownGoal.slice(1, 40), detail: 'Lo que me contaste. Ajustá el monto cuando quieras', monthlyUsd: 100 }] : []),
   ];
   const salary = wantsCard ? salaryUsd : salaryUsd + cardUsd;
   const plan = { avgIncomeUsd: a.avgIncomeUsd, salaryUsd: salary, items };
@@ -342,7 +334,7 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
   // Si no alcanza, no lo forzamos: lo esencial arranca ya y lo demás, el mes que viene (queda en el plan para activarlo).
   const next = monthNameEs(addMonths(w.today, 1));
   const deferred: string[] = [];
-  for (const id of ['jubilacion', 'meta', 'notebook', 'emergencia']) {
+  for (const id of ['jubilacion', 'emergencia']) {
     if (planHealth(plan, selectedIds).cushionUsd >= 80) break;
     const item = items.find((i) => i.id === id);
     if (!item) continue;
@@ -356,7 +348,7 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
     salaryUsd: salary,
     items,
     selectedIds,
-    rationale: `${parts.join(', ')} y separo lo básico.${deferred.length ? ` Con lo que entra hoy no llega para todo: ${listEs(deferred)} ${deferred.length === 1 ? 'arranca' : 'arrancan'} en ${next}.` : ' Lo que sobra va a tu colchón.'}`,
+    rationale: `${parts.join(', ')} y separo lo básico.${ownGoal ? ` Me contaste que querés ${ownGoal.slice(0, 60)}: cargalo en «Nueva meta» con el monto y si juntás de a poco o para una fecha.` : ''}${deferred.length ? ` Con lo que entra hoy no llega para todo: ${listEs(deferred)} ${deferred.length === 1 ? 'arranca' : 'arrancan'} en ${next}.` : ' Lo que sobra va a tu colchón.'}`,
   };
 }
 
@@ -413,10 +405,13 @@ export function activatePlan(w: World, selectedIds: string[]) {
 }
 
 /** Meta nueva (por ejemplo, después de cumplir una). */
-export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?: string; productQuery?: string }) {
+export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?: string; monthlyUsd?: number; productQuery?: string }) {
   const name = g.name.trim().slice(0, 60);
   if (!name || !(g.targetUsd > 0)) throw new EngineError('invalid_goal', 'La meta necesita un nombre y un monto.');
   const months = g.dueDate ? Math.max(1, monthsBetween(w.today, g.dueDate)) : 6;
+  // De a poco: lo que la persona eligió separar por mes, sin fecha. Para una fecha: se reparte en los meses que faltan.
+  const perMonth = Number(g.monthlyUsd);
+  const monthly = !g.dueDate && perMonth > 0 ? Math.round(Math.min(perMonth, g.targetUsd)) : Math.ceil(g.targetUsd / months / 10) * 10;
   const pocket: Pocket = {
     id: newId(w, 'meta'),
     kind: 'goal',
@@ -425,14 +420,14 @@ export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?
     balanceUsd: 0,
     targetUsd: Math.round(g.targetUsd),
     dueDate: g.dueDate,
-    monthlyUsd: Math.ceil(g.targetUsd / months / 10) * 10,
+    monthlyUsd: monthly,
     filledThisMonthUsd: 0,
     status: 'active',
     productQuery: g.productQuery,
   };
   w.pockets.push(pocket);
   // La meta nueva entra al plan, así se ve igual en Tu plan y en la Alcancía.
-  w.plan.items.push({ id: pocket.id, kind: 'goal', category: 'other', name, detail: `${usd(pocket.targetUsd!)}${g.dueDate ? ` · para ${g.dueDate.slice(5, 7)}/${g.dueDate.slice(0, 4)}` : ''}`, monthlyUsd: pocket.monthlyUsd, targetUsd: pocket.targetUsd, dueDate: g.dueDate, productQuery: g.productQuery });
+  w.plan.items.push({ id: pocket.id, kind: 'goal', category: 'other', name, detail: `${usd(pocket.targetUsd!)}${g.dueDate ? ` · para ${g.dueDate.slice(5, 7)}/${g.dueDate.slice(0, 4)}` : ' · de a poco'}`, monthlyUsd: pocket.monthlyUsd, targetUsd: pocket.targetUsd, dueDate: g.dueDate, productQuery: g.productQuery });
   if (!w.plan.selectedIds.includes(pocket.id)) w.plan.selectedIds.push(pocket.id);
   return pocket;
 }

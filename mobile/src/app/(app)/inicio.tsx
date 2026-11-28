@@ -85,11 +85,10 @@ export default function Inicio() {
         }
         setChecked(true);
         if (w.stage === 'onboarded' && !beli.pendingQuestions().length) {
-          // La primera vez: cartel «Beli te está conociendo» hasta que termina; después, a la charla con su mensaje.
+          // La primera vez: cartel «Beli te está conociendo» hasta que termina. Se queda en la home: la tarjeta de Beli lleva a su mensaje.
           setKnowing(true);
           beli
             .diagnose()
-            .then(() => router.push('/beli'))
             .catch(() => showToast('Beli no pudo analizar tu cuenta. Probá de nuevo.'))
             .finally(() => setKnowing(false));
         }
