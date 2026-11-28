@@ -128,6 +128,14 @@ function diagnosisReply(d: Diagnosis): BeliReply {
 export type Answer = { questionId: string; answer: string };
 
 /** Guarda las respuestas de las preguntas del diagnóstico de forma determinística. */
+/** Si la respuesta nombra la suscripción: el nombre entero o su primera palabra («Duolingo» por «Duolingo Super»). */
+function namesSub(answer: string, name: string) {
+  const a = answer.toLowerCase();
+  const n = name.toLowerCase();
+  const first = n.split(/\s+/)[0];
+  return a.includes(n) || (first.length >= 4 && new RegExp(`\\b${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(a));
+}
+
 function applyAnswers(w: World, answers: Answer[]) {
   for (const { questionId, answer } of answers.slice(0, 10)) {
     const a = answer.trim().slice(0, 200);
@@ -140,8 +148,9 @@ function applyAnswers(w: World, answers: Answer[]) {
         const cat = a.match(/\b([A-K])\b/)?.[1] ?? 'D';
         saveFact(w, `Es monotributista, categoría ${cat}`, 'pregunta');
       }
-    } else if (questionId === 'q_rent') {
-      saveFact(w, /^s[ií]/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
+    } else if (questionId === 'q_rent' || /rent|alquiler|martin|transfer/i.test(questionId)) {
+      // La IA a veces le pone otro id a la pregunta de Martín Gómez.
+      saveFact(w, /^s[ií]|alquiler/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
     } else if (questionId === 'q_need') {
       // Puede venir en pesos («$ 930.000») o en dólares, a veces como rango («USD 600 a 900» → el medio).
       const nums = (a.replace(/\./g, '').match(/\d+/g) ?? []).map(Number);
@@ -154,6 +163,12 @@ function applyAnswers(w: World, answers: Answer[]) {
       }
     } else if (questionId === 'q_goals') {
       saveFact(w, `Quiere: ${a}`, 'pregunta');
+    } else if (/sub|suscrip/i.test(questionId) || w.subscriptions.some((s) => namesSub(a, s.name)) || /uso todas/i.test(a)) {
+      // Qué suscripciones ya no usa: belo ve el cobro, no el uso. Lo que no nombra queda como que la usa.
+      const active = w.subscriptions.filter((s) => s.active);
+      const notUsed = /uso todas|ninguna/i.test(a) ? [] : active.filter((s) => namesSub(a, s.name));
+      for (const s of active) s.stillUsed = !notUsed.includes(s);
+      saveFact(w, notUsed.length ? `Ya no usa: ${notUsed.map((s) => s.name).join(', ')}` : 'Usa todas sus suscripciones', 'pregunta');
     } else {
       saveFact(w, a, 'pregunta');
     }

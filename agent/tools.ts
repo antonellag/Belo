@@ -95,7 +95,9 @@ function parseQuestion(v: unknown, i = 0): Question | undefined {
   const text = str(q.text, 200);
   if (!text) return undefined;
   const options = Array.isArray(q.options) ? q.options.map((o) => str(o, 60)).filter(Boolean).slice(0, 5) : [];
-  return { id: str(q.id, 40) || `q_${i}`, text, options, allowFreeText: q.allow_free_text !== false };
+  // «¿Cuáles…?» siempre admite varias respuestas, aunque la IA no lo marque.
+  const multiple = q.multiple === true || /^¿?\s*cu[aá]les\b/i.test(text);
+  return { id: str(q.id, 40) || `q_${i}`, text, options, allowFreeText: q.allow_free_text !== false, ...(multiple ? { multiple: true } : {}) };
 }
 
 const obj = (properties: Record<string, unknown>, required: string[]): Anthropic.Tool.InputSchema => ({ type: 'object', properties, required, additionalProperties: false });
@@ -475,6 +477,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
                 text: { type: 'string' },
                 options: { type: 'array', items: { type: 'string' } },
                 allow_free_text: { type: 'boolean' },
+                multiple: { type: 'boolean', description: 'true si puede elegir varias opciones a la vez (por ejemplo, qué suscripciones ya no usa).' },
               },
               ['id', 'text', 'options'],
             ),
@@ -582,7 +585,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
         {
           text: { type: 'string' },
           mood: { type: 'string', enum: MOODS },
-          question: obj({ id: { type: 'string' }, text: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, allow_free_text: { type: 'boolean' } }, ['id', 'text', 'options']),
+          question: obj({ id: { type: 'string' }, text: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, allow_free_text: { type: 'boolean' }, multiple: { type: 'boolean' } }, ['id', 'text', 'options']),
           quick_replies: { type: 'array', items: { type: 'string' } },
         },
         ['text', 'mood'],

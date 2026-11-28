@@ -491,7 +491,8 @@ export type World = {
 
 export type Mood = 'tranqui' | 'escucha' | 'piensa' | 'contento' | 'preocupado' | 'festeja';
 
-export type Question = { id: string; text: string; options: string[]; allowFreeText: boolean };
+/** multiple: se pueden elegir varias opciones (ej.: qué suscripciones ya no usa) y se confirma con un botón. */
+export type Question = { id: string; text: string; options: string[]; allowFreeText: boolean; multiple?: boolean };
 
 export type Finding = { id: string; figure: string; title: string; text: string; proposal?: string; severity: 'info' | 'attention' | 'opportunity' };
 
