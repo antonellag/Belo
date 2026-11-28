@@ -126,7 +126,7 @@ export function AlcanciaTab({ world: w }: { world: World }) {
                 <View style={styles.flex}>
                   <AppText variant="bodyStrong">{p.name}</AppText>
                   <AppText variant="caption" tone="muted">
-                    {usd(p.monthlyUsd)} por mes{p.dueDate ? ` · para ${monthYear(p.dueDate)}` : ''}
+                    {p.status === 'paused' ? 'Fuera de tu plan: Beli no le suma plata' : p.status === 'reached' ? '¡Juntaste todo!' : `${usd(p.monthlyUsd)} por mes${p.dueDate ? ` · para ${monthYear(p.dueDate)}` : ''}`}
                   </AppText>
                 </View>
                 <AppText variant="caption" tone="mint">
@@ -163,7 +163,7 @@ export function AlcanciaTab({ world: w }: { world: World }) {
             key={p.id}
             icon={<ShieldIcon size={sizes.icon} />}
             title={p.kind === 'cushion' ? 'Colchón' : p.name}
-            subtitle={p.kind === 'cushion' ? 'Lo que sobra cada mes, por si algo se complica' : `${usd(p.monthlyUsd)} por mes`}
+            subtitle={p.kind === 'cushion' ? 'Lo que sobra cada mes, por si algo se complica' : p.status === 'paused' ? 'Fuera de tu plan' : `${usd(p.monthlyUsd)} por mes`}
             value={usd(p.balanceUsd)}
           />
         ))}
