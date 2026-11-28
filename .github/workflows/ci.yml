@@ -37,6 +37,8 @@ jobs:
           BELI_MODE: guion
       - name: Presentación sin imágenes rotas
         run: npm run check:presentacion
+      - name: Interruptor de la fuente de datos (MCP de belo falso, sin red)
+        run: npm run check:belo
 
   app:
     name: App (tipos y lint)

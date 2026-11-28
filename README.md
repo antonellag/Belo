@@ -45,6 +45,19 @@ npm run test:agent           # recorre toda la demo en la consola
 
 La app busca el backend en `localhost:3001` (web) o en la IP de la compu (Expo Go). Para usar otro, definí `EXPO_PUBLIC_BELI_API_URL`. En la app, el panel **Demo para el jurado** del menú simula cobros, bajas de precio y aumentos de servicios.
 
+### Simulada o belo real: el interruptor
+Beli puede trabajar con dos fuentes de datos, y se elige con una variable del servidor (ver `agent/data-source.ts`):
+
+| `BELI_DATA_SOURCE` | Qué lee Beli | Para qué |
+|---|---|---|
+| `simulada` (por defecto) | La cuenta de ejemplo de `agent/seed.ts` | La demo: no depende de datos reales de nadie |
+| `belo` + `BELO_MCP_TOKEN` | La cuenta real por el [MCP de belo](https://b2b.belo.app/mcp), solo herramientas de lectura (`belo_get_balances`, `belo_list_transactions`) | Probar Beli con una cuenta de verdad |
+
+- En modo `belo`, las operaciones (repartir un cobro, comprar una meta) se calculan con el motor de reglas pero no salen a belo: para ejecutarlas hace falta el permiso de operar y aprobarlas con `transaction.approve`.
+- Si belo no responde o el token no sirve, Beli sigue con la cuenta simulada y lo avisa en Tu perfil → Datos de la cuenta.
+- `npm run check:belo` prueba el interruptor contra un MCP falso (sin red), y corre en cada PR.
+- Para mostrar la conexión real sin tocar la app, en Claude Code: `/belo-real` (lee la cuenta con el MCP autenticado, solo lectura).
+
 ## Cómo contribuir
 
 Trabajamos con ramas y PRs chicos (uno por sección o funcionalidad), commits en formato *Conventional Commits* en español y chequeos automáticos en cada PR. Todo está en [CONTRIBUTING.md](CONTRIBUTING.md).
