@@ -157,8 +157,9 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 .chapters a span{font-family:var(--mono); font-size:.72rem; color:var(--muted); padding-top:3px}
 
 /* ---------- Hero ---------- */
-.hero{min-height:100vh; display:grid; align-items:end; padding-block:120px 110px}
-.hero .wrap{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); gap:40px; align-items:end}
+/* El contenido va centrado: con align-items:end, en pantallas altas quedaba un hueco grande debajo del header. */
+.hero{min-height:82vh; min-height:82svh; display:grid; align-items:center; padding-block:104px 56px}
+.hero .wrap{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); gap:40px; align-items:center}
 .hero-beli{justify-self:center; filter:drop-shadow(0 40px 60px rgba(106,28,255,.55))}
 .hero .meta{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:34px}
 
