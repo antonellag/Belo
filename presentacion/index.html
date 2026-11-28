@@ -1422,7 +1422,8 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
   chartIO.observe($('#incomeChart'));
   let celebrated = false;
   const endIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !celebrated && !reduce){ celebrated = true; confetti(); } }), {threshold:.6});
-  endIO.observe($('#cierre'));
+  // Se mira el título y no toda la sección: con el QR (y el video) el cierre es más alto que la pantalla y nunca llegaba al 60%.
+  endIO.observe($('#cierre h2'));
   function confetti(){ const c = document.createElement('div'); c.className = 'confetti'; const cols = ['#6A1CFF','#2BF5B4','#A27BFF','#FFC15E','#F5F3FA'];
     c.innerHTML = Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%; background:${cols[i%5]}; animation-delay:${Math.random()*.8}s"></i>`).join(''); document.body.appendChild(c); setTimeout(()=>c.remove(), 3400); }
 
