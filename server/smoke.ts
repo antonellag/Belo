@@ -103,6 +103,25 @@ if (invest) {
   console.log('  Inversiones:', world.investRules.map((x: { assetName: string; amountUsd: number; boughtCount: number }) => `${x.assetName} USD ${x.amountUsd}/mes · ${x.boughtCount} compras`).join(' | '), '· tenencias:', world.holdings);
 }
 
+// Meta compartida entre países: las Belis de Anto, Lu (Brasil) y Cami (Colombia) negocian.
+r = await call('chat', { world, message: 'Organizá Floripa con Lu y Cami' });
+show('Meta compartida: negociación entre Belis', r);
+world = r.world;
+for (const m of (r.reply.cards.find((c: { type: string }) => c.type === 'shared_goal') as { goal: { log: { from: string; text: string }[] } } | undefined)?.goal.log ?? []) console.log(`  💬 ${m.from}: ${m.text}`);
+const shared = world.sharedGoals.find((g: { status: string }) => g.status === 'proposed');
+if (shared) {
+  r = await call('decide', { world, decision: { type: 'shared_approve', goalId: shared.id } });
+  show('Firmar el acuerdo', r);
+  world = r.world;
+  r = await call('event', { world, event: { type: 'month_start' } });
+  show('Mes nuevo (aporte al pozo)', r);
+  world = r.world;
+  r = await call('event', { world, event: { type: 'shared_trip_settle' } });
+  show('Volvieron de Floripa', r);
+  world = r.world;
+  for (const l of world.sharedGoals.at(-1).settlement.lines) console.log(`  · ${l}`);
+}
+
 console.log('\nSaldos:', world.balances, '· apartados:', world.pockets.map((p: { name: string; balanceUsd: number; status: string }) => `${p.name} ${p.balanceUsd} (${p.status})`).join(' | '));
 console.log(`Total: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

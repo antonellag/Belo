@@ -85,6 +85,7 @@ export function ensureWorld(): Promise<World> {
             // Cuentas guardadas antes de las inversiones automáticas.
             saved.world.investRules ??= [];
             saved.world.holdings ??= {};
+            saved.world.sharedGoals ??= [];
             saved.world.mandate.permissions.invest ??= 'ask';
             // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
             for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';

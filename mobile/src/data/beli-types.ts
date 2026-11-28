@@ -296,6 +296,57 @@ export type WeekSummary = {
   ideas: { id: string; text: string; amountUsd?: number }[];
 };
 
+// ── Metas compartidas entre países (agentes que negocian entre sí) ───────────
+
+/** Una persona del grupo, con su propia Beli. Solo se sabe lo que ella eligió compartir (cuánto puede poner), no sus saldos. */
+export type SharedMember = {
+  id: string;
+  name: string;
+  belotag: string;
+  country: string;
+  flag: string;
+  /** Moneda en la que vive y paga. */
+  currency: 'ARS' | 'BRL' | 'COP' | 'USD';
+  /** Cuánto puede poner por mes, según las reglas que su dueña le dio a su Beli (dato compartido, en dólares). */
+  monthlyCapUsd: number;
+  /** Lo que ya tiene separado para el viaje (dato compartido, en dólares). */
+  savedUsd: number;
+  approved: boolean;
+};
+
+/** Un gasto del viaje: quién lo paga, con qué y en qué moneda. */
+export type SharedCost = { id: string; label: string; payerId: string; method: string; amount: Money | { currency: 'BRL' | 'COP'; amount: number }; usd: number };
+
+/** Un mensaje de la negociación entre Belis (se muestra tal cual en la app). */
+export type AgentMessage = { from: string; text: string };
+
+export type SharedGoal = {
+  id: string;
+  name: string;
+  /** Fecha del viaje. */
+  date: IsoDate;
+  members: SharedMember[];
+  costs: SharedCost[];
+  /** Parte de cada una, en dólares (iguales). */
+  shareUsd: number;
+  /** Aporte por mes de cada una al pozo, hasta el viaje. */
+  monthlyUsd: Record<string, number>;
+  /** Adelanto entre amigas: quién le adelanta a quién y cómo se devuelve. */
+  advance?: { fromId: string; toId: string; amountUsd: number; repayMonths: string[] };
+  /** Lo que alguna pone después del viaje, en cuotas, si no le alcanzaba antes. */
+  postTrip?: { memberId: string; amountUsd: number }[];
+  log: AgentMessage[];
+  /** Pozo en dólar digital. */
+  potUsd: number;
+  /** Mes (AAAA-MM) en que firmaron: los aportes arrancan el mes siguiente. */
+  signedMonth?: string;
+  /** Meses (AAAA-MM) en que ya se aportó. */
+  contributedMonths: string[];
+  status: 'proposed' | 'active' | 'settled' | 'rejected';
+  /** Resultado de la compensación al volver. */
+  settlement?: { lines: string[]; feeBeloUsd: number; feeTraditionalUsd: number };
+};
+
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
 export type Offer = {
@@ -352,6 +403,8 @@ export type World = {
   investRules: InvestRule[];
   /** Lo que Beli compró en inversiones, en unidades de cada activo. */
   holdings: Record<string, number>;
+  /** Metas compartidas con otras personas, cada una con su Beli. */
+  sharedGoals: SharedGoal[];
   notices: Notice[];
   watchlist: WatchItem[];
   catalog: Product[];
@@ -381,7 +434,8 @@ export type Card =
   | { type: 'plan'; plan: Plan; health: PlanHealth }
   | { type: 'bill_impact'; bill: Bill; deltaArs: number; deltaPctOfIncome: number }
   | { type: 'monotributo'; status: MonotributoStatus }
-  | { type: 'weekly'; summary: WeekSummary };
+  | { type: 'weekly'; summary: WeekSummary }
+  | { type: 'shared_goal'; goal: SharedGoal };
 
 export type BeliReply = {
   text: string;
@@ -428,11 +482,15 @@ export type BeliEvent =
   | { type: 'month_start' }
   | { type: 'subscriptions_due' }
   | { type: 'monotributo_due' }
-  | { type: 'weekly_review' };
+  | { type: 'weekly_review' }
+  | { type: 'shared_trip_start' }
+  | { type: 'shared_trip_settle' };
 
 export type Decision =
   | { type: 'approve'; operationId: string }
   | { type: 'invest_pause'; ruleId: string; paused: boolean }
+  | { type: 'shared_approve'; goalId: string }
+  | { type: 'shared_reject'; goalId: string }
   | { type: 'reject'; operationId: string }
   | { type: 'undo'; operationId: string }
   | { type: 'activate_plan'; selectedIds: string[] }

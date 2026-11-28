@@ -109,6 +109,18 @@ export const INVEST_ASSETS: InvestAsset[] = [
   { id: 'xaut', symbol: 'XAUT', name: 'Oro digital', kind: 'gold', priceUsd: 2655, change24h: 0.6 },
 ];
 
+/** Cotizaciones para el viaje compartido (las mismas que usa Pagar con QR; de ejemplo). */
+export const FX_SHARED = { BRL: 5.45, COP: 4050 } as const;
+
+/**
+ * Amigas de Anto para la meta compartida, cada una con su Beli (simuladas en la demo).
+ * De cada una solo se sabe lo que eligió compartir con el grupo: cuánto puede poner por mes y lo que ya separó.
+ */
+export const SHARED_FRIENDS = [
+  { id: 'lu', name: 'Lu', belotag: '$lusantos', country: 'Brasil', flag: '🇧🇷', currency: 'BRL' as const, monthlyCapUsd: 100, savedUsd: 150 },
+  { id: 'cami', name: 'Cami', belotag: '$camirojas', country: 'Colombia', flag: '🇨🇴', currency: 'COP' as const, monthlyCapUsd: 90, savedUsd: 300 },
+];
+
 const POCKETS: Pocket[] = [
   // La Beli Card: la plata que administra el agente. Arranca con lo justo para las suscripciones del mes.
   { id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false },
@@ -213,6 +225,7 @@ export function seedWorld(): World {
     operations: [],
     investRules: [],
     holdings: {},
+    sharedGoals: [],
     notices: [],
     watchlist: [],
     catalog: structuredClone(CATALOG),

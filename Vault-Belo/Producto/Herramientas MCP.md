@@ -28,6 +28,8 @@ Marcadas como próximas por Belo: Pix desde el agente, límites de tarjeta, perm
 | `agent.mandate` | Límites de lo que el agente hace solo | Tarjeta, avisos, control |
 | `invest.profile` / `invest.order` | Perfil del inversor e inversión vía socio CNV | Tarjeta |
 | `doc.read` | Leer resúmenes de otras cuentas | Cuenta |
+| `agents.negotiate` | Que la Beli negocie con las Belis de otras personas (con firma de cada una) | Charla |
+| `pockets.shared` | Pozo compartido en dólar digital entre cuentas de distintos países | Charla, Alcancía |
 
 ## Parte real de la demo
 Hecha: el agente usa herramientas con estos nombres sobre datos simulados. Cuáles usa y su estado en [[Agente Beli]]. Sumamos además `account.pockets` (apartados) y `bills.list` / `bills.pay` (servicios).

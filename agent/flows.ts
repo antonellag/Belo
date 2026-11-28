@@ -44,6 +44,7 @@ import {
 } from './engine';
 import { TASKS } from './prompts';
 import { AgentUnavailable, agentAvailable, runAgent } from './runner';
+import { approveSharedTrip, sharedSignText, proposeSharedTrip, rejectSharedTrip, runSharedContributions, settleSharedTrip } from './shared';
 import type { RunContext, ToolName } from './tools';
 import type { AgentResult, BeliEvent, BeliReply, Card, Decision, Diagnosis, Mood, Plan, PlanHealth, TraceStep, World } from './types';
 
@@ -259,6 +260,7 @@ export async function chat(input: World, message: string, history: ChatTurn[] = 
   if (funding) return funding;
   const subsUse = answerSubscriptionUse(input, text);
   if (subsUse) return subsUse;
+  if (/(organiz|arm|plane)\w*.*(floripa|viaje).*(lu|cami)/i.test(text)) return onSharedTripStart(input);
   const recent = history.slice(-8).map((t) => `${t.role === 'user' ? 'Persona' : 'Beli'}: ${t.text.slice(0, 400)}`).join('\n');
   return withFallback(
     input,
@@ -389,7 +391,45 @@ export async function handleEvent(input: World, event: BeliEvent): Promise<Agent
       return onMonotributoDue(input);
     case 'weekly_review':
       return onWeeklyReview(input);
+    case 'shared_trip_start':
+      return onSharedTripStart(input);
+    case 'shared_trip_settle':
+      return onSharedTripSettle(input);
   }
+}
+
+/** «Organizá Floripa con Lu y Cami»: la Beli de Anto negocia con las Belis de Lu y Cami y trae el acuerdo para firmar. */
+function onSharedTripStart(input: World): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  const goal = proposeSharedTrip(w);
+  ctx.cards.push({ type: 'shared_goal', goal });
+  trace(ctx, { tool: 'pockets_shared', mcp: 'pockets.shared', mcpStatus: 'propuesta', label: 'Armé un pozo compartido en dólar digital' });
+  trace(ctx, { tool: 'agents_negotiate', mcp: 'agents.negotiate', mcpStatus: 'propuesta', label: 'Negocié con la Beli de Lu (Brasil) y la de Cami (Colombia)' });
+  const others = goal.members.filter((m) => m.id !== 'anto');
+  const text =
+    goal.status === 'proposed'
+      ? `Hablé con la Beli de ${others.map((m) => `${m.name} (${m.country})`).join(' y la de ')}. Llegamos a un acuerdo: ${usd(goal.shareUsd)} cada una, con un pozo en dólar digital, y cada una paga lo suyo en su moneda. Vos ponés ${usd(goal.monthlyUsd.anto ?? 0)} por mes${goal.advance?.fromId === 'anto' ? ` y le adelantás ${usd(goal.advance.amountUsd)} a ${goal.members.find((m) => m.id === goal.advance!.toId)!.name}, que te los devuelve en 2 cuotas` : ''}. Nada se mueve hasta que firmen las tres.`
+      : `Ya tenés un acuerdo con ${others.map((m) => m.name).join(' y ')} para ${goal.name}.`;
+  return finish(ctx, 'guion', reply(text, 'contento'));
+}
+
+/** Volvieron del viaje: cada una pagó lo suyo desde el pozo y las Belis compensan entre países. */
+function onSharedTripSettle(input: World): AgentResult {
+  const w = clone(input);
+  const ctx = newCtx(w);
+  const goal = settleSharedTrip(w);
+  ctx.cards.push({ type: 'shared_goal', goal });
+  trace(ctx, { tool: 'agents_negotiate', mcp: 'agents.negotiate', mcpStatus: 'propuesta', label: 'Cerré las cuentas del viaje con las Belis de Lu y Cami' });
+  const s = goal.settlement!;
+  return finish(
+    ctx,
+    'guion',
+    reply(
+      `¡Bienvenida! Cerramos las cuentas de ${goal.name} entre Argentina, Brasil y Colombia: cada una pagó lo suyo en su moneda, al instante, desde el pozo. Mover esa plata entre países costó alrededor de ${usd(s.feeBeloUsd)} en belo, contra unos ${usd(s.feeTraditionalUsd)} con transferencias internacionales tradicionales (estimado).`,
+      'festeja',
+    ),
+  );
 }
 
 /**
@@ -729,13 +769,19 @@ function onMonthStart(input: World): AgentResult {
   w.mandate.usedThisMonthUsd = 0;
   w.mandate.cardSpentThisMonthUsd = 0;
   trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Empecé el mes: reinicié tus límites' });
+  // El 1° de cada mes, los aportes a metas compartidas que firmaste.
+  const { operations: sharedOps, missed: sharedMissed } = runSharedContributions(w);
+  for (const op of sharedOps) {
+    ctx.cards.push({ type: 'operation', operation: op });
+    trace(ctx, { tool: 'pockets_shared', mcp: 'pockets.shared', mcpStatus: 'propuesta', label: op.title });
+  }
   // El 1° de cada mes, las inversiones automáticas que aprobaste.
   const invested = runInvestRules(w);
   ctx.cards.push(...invested.cards);
   for (const op of invested.operations) trace(ctx, { tool: 'invest_recurring', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: op.status === 'executed' ? op.title : `Te pedí aprobación para invertir en ${op.to}` });
   const done = invested.operations.filter((o) => o.status === 'executed');
-  const investText = done.length ? ` Hice tus inversiones automáticas: ${done.map((o) => o.title.replace(/^Compré /, '')).join(' y ')}.` : '';
-  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.${investText}`, done.length ? 'contento' : 'tranqui'));
+  const investText = (done.length ? ` Hice tus inversiones automáticas: ${done.map((o) => o.title.replace(/^Compré /, '')).join(' y ')}.` : '') + (sharedOps.length ? ` Aporté ${sharedOps.map((o) => usd(o.amountUsd)).join(' y ')} al pozo de Floripa, como acordamos con Lu y Cami.` : '') + sharedMissed.map((m) => ` ${m}`).join('');
+  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.${investText}`, done.length || sharedOps.length ? 'contento' : 'tranqui'));
 }
 
 // ── 6. Decisiones de la persona (sin IA: rápidas y predecibles) ──────────────
@@ -822,6 +868,17 @@ export function decide(input: World, d: Decision): AgentResult {
       const { operation } = userPayBill(w, d.billId);
       trace(ctx, { tool: 'bills_pay', mcp: 'bills.pay', mcpStatus: 'propuesta', label: operation.title });
       return finish(ctx, 'guion', reply(`Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)} (${money(operation.amount)}).`, 'contento'));
+    }
+    case 'shared_approve': {
+      const { goal, cards } = approveSharedTrip(w, d.goalId);
+      ctx.cards.push({ type: 'shared_goal', goal }, ...cards);
+      trace(ctx, { tool: 'transaction_approve', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Firmaste el acuerdo con Face ID' });
+      trace(ctx, { tool: 'agents_negotiate', mcp: 'agents.negotiate', mcpStatus: 'propuesta', label: 'Lu y Cami firmaron en sus apps' });
+      return finish(ctx, 'guion', reply(`¡Firmado por las tres! ${sharedSignText(goal)}Desde el 1° del mes que viene aporto sola ${usd(goal.monthlyUsd.anto ?? 0)} por mes hasta el viaje. El pozo tiene ${usd(goal.potUsd)}.`, 'festeja'));
+    }
+    case 'shared_reject': {
+      rejectSharedTrip(w, d.goalId);
+      return finish(ctx, 'guion', reply('Listo, no firmé nada. Si querés, le pido a las otras Belis que propongan de nuevo.', 'tranqui'));
     }
     case 'invest_pause': {
       const rule = w.investRules.find((r) => r.id === d.ruleId);

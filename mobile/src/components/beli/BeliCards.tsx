@@ -100,7 +100,176 @@ export function BeliCard({ card, world, onToast }: Props) {
       return <MonotributoCard status={card.status} />;
     case 'weekly':
       return <WeeklyCard summary={card.summary} />;
+    case 'shared_goal': {
+      const live = world.sharedGoals?.find((g) => g.id === card.goal.id) ?? card.goal;
+      return <SharedGoalCard goal={live} onToast={onToast} />;
+    }
   }
+}
+
+type SharedGoalT = Extract<Card, { type: 'shared_goal' }>['goal'];
+
+const LOCAL = (c: SharedGoalT['costs'][number]) =>
+  c.amount.currency === 'USD' ? usd(c.amount.amount) : c.amount.currency === 'BRL' ? `R$ ${formatNumber(c.amount.amount, 0)}` : c.amount.currency === 'COP' ? `COP ${formatNumber(c.amount.amount, 0)}` : money(c.amount as Money);
+
+/**
+ * Meta compartida entre países: las Belis de cada una negocian (se ve la charla), muestran el acuerdo,
+ * y nada se mueve hasta que firman las tres. Al volver, la compensación y lo que costó contra lo tradicional.
+ */
+function SharedGoalCard({ goal, onToast }: { goal: SharedGoalT; onToast: (msg: string) => void }) {
+  const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
+  const [showLog, setShowLog] = useState(goal.status === 'proposed');
+  const total = goal.costs.reduce((s, c) => s + c.usd, 0);
+  const name = (id: string) => goal.members.find((m) => m.id === id)?.name ?? id;
+  const tone = goal.status === 'proposed' ? colors.amber : goal.status === 'rejected' ? colors.textDim : colors.mint;
+  const label = goal.status === 'proposed' ? 'Espera tu firma' : goal.status === 'active' ? 'Firmado por las tres' : goal.status === 'settled' ? 'Cuentas cerradas' : 'Rechazado';
+  const date = `${Number(goal.date.slice(8, 10))} de ${MONTHS_ES[Number(goal.date.slice(5, 7)) - 1]}`;
+
+  const act = async (kind: 'approve' | 'reject') => {
+    if (kind === 'approve') {
+      const auth = await authenticate('Firmá el acuerdo con Lu y Cami');
+      if (!auth.ok) {
+        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        return;
+      }
+    }
+    setBusy(kind);
+    try {
+      await beli.decide(kind === 'approve' ? { type: 'shared_approve', goalId: goal.id } : { type: 'shared_reject', goalId: goal.id });
+    } catch {
+      onToast('No pude hacerlo. Probá de nuevo.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <View style={[styles.card, goal.status === 'proposed' && styles.pending]}>
+      <View style={styles.rowBetween}>
+        <View style={[styles.pill, { borderColor: tone }]}>
+          <AppText variant="caption" style={{ color: tone }}>
+            {label}
+          </AppText>
+        </View>
+        <AppText variant="bodyStrong">{usd(Math.round(total * 100) / 100)}</AppText>
+      </View>
+      <AppText variant="bodyStrong">
+        {goal.name} · {date}
+      </AppText>
+
+      <View style={styles.sharedMembers}>
+        {goal.members.map((m) => (
+          <View key={m.id} style={styles.sharedMember} accessible accessibilityLabel={`${m.name}, ${m.country}. ${m.approved ? 'Firmó' : 'Falta firmar'}.`}>
+            <AppText variant="title">{m.flag}</AppText>
+            <AppText variant="caption">{m.name}</AppText>
+            <AppText variant="caption" tone={m.approved ? 'mint' : 'dim'}>
+              {m.approved ? 'Firmó ✓' : 'Falta firmar'}
+            </AppText>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.weekGoals}>
+        {goal.costs.map((c) => (
+          <AppText key={c.id} variant="caption" tone="muted">
+            {name(c.payerId)} paga {c.label[0].toLowerCase() + c.label.slice(1)}: {LOCAL(c)} con {c.method}
+          </AppText>
+        ))}
+      </View>
+
+      {goal.status !== 'settled' ? (
+        <View style={styles.sharedDeal}>
+          <AppText variant="caption" tone="muted">
+            Acuerdo · {usd(goal.shareUsd)} cada una
+          </AppText>
+          {goal.members.map((m) => (
+            <AppText key={m.id} variant="caption">
+              {m.flag} {m.name}: {usd(goal.monthlyUsd[m.id] ?? 0)} por mes hasta el viaje
+            </AppText>
+          ))}
+          {goal.advance ? (
+            <AppText variant="caption" tone="mint">
+              {name(goal.advance.fromId)} le adelanta {usd(goal.advance.amountUsd)} a {name(goal.advance.toId)}, que lo devuelve en 2 cuotas sin interés.
+            </AppText>
+          ) : null}
+          {goal.status === 'active' ? (
+            <>
+              <AppText variant="caption" tone="muted">
+                Pozo en dólar digital: {usd(goal.potUsd)} de {usd(Math.round(total * 100) / 100)}
+              </AppText>
+              <View style={styles.meter}>
+                <View style={[styles.meterFill, { width: `${Math.min(100, (goal.potUsd / total) * 100)}%`, backgroundColor: colors.mint }]} />
+              </View>
+            </>
+          ) : null}
+        </View>
+      ) : null}
+
+      {goal.settlement ? (
+        <View style={styles.weekGoals}>
+          {goal.settlement.lines.map((l) => (
+            <AppText key={l} variant="caption">
+              · {l}
+            </AppText>
+          ))}
+          <View style={styles.weekRow}>
+            <View style={[styles.weekCell, styles.sharedFee, styles.offerBest]}>
+              <AppText variant="caption" tone="muted">
+                Con belo
+              </AppText>
+              <AppText variant="bodyStrong" tone="mint">
+                {usd(goal.settlement.feeBeloUsd)}
+              </AppText>
+            </View>
+            <View style={[styles.weekCell, styles.sharedFee]}>
+              <AppText variant="caption" tone="muted">
+                Transferencias tradicionales
+              </AppText>
+              <AppText variant="bodyStrong" style={styles.strike}>
+                {usd(goal.settlement.feeTraditionalUsd)}
+              </AppText>
+            </View>
+          </View>
+          <AppText variant="caption" tone="dim">
+            Costos estimados de mover la plata entre países. Los de las transferencias tradicionales varían según el banco.
+          </AppText>
+        </View>
+      ) : null}
+
+      <Button variant="link" label={showLog ? 'Ocultar la charla entre Belis' : 'Ver cómo negociaron las Belis'} onPress={() => setShowLog((v) => !v)} />
+      {showLog ? (
+        <View style={styles.weekGoals}>
+          {goal.log.map((m, i) => {
+            const mine = m.from.endsWith('Anto');
+            return (
+              <View key={i} style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther]}>
+                <AppText variant="caption" tone={mine ? 'mint' : 'muted'}>
+                  {m.from}
+                </AppText>
+                <AppText variant="caption">{m.text}</AppText>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {goal.status === 'proposed' ? (
+        <>
+          <AppText variant="caption" tone="dim">
+            Lu y Cami firman en sus apps. Nada se mueve hasta que firmen las tres.
+          </AppText>
+          <View style={styles.actions}>
+            <View style={styles.flex}>
+              <Button label="Firmar" onPress={() => act('approve')} loading={busy === 'approve'} disabled={!!busy} accessibilityHint="Se confirma con Face ID" />
+            </View>
+            <View style={styles.flex}>
+              <Button label="Rechazar" variant="secondary" onPress={() => act('reject')} loading={busy === 'reject'} disabled={!!busy} />
+            </View>
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
 }
 
 /** Resumen de la semana: lo que entró, lo que se gastó contra lo habitual, lo que hizo Beli, lo que viene y las metas. */
@@ -390,6 +559,13 @@ const styles = StyleSheet.create({
   weekGoal: { gap: spacing.xxs },
   meter: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfacePressed, overflow: 'hidden' },
   meterFill: { height: '100%', borderRadius: radius.pill },
+  sharedMembers: { flexDirection: 'row', gap: spacing.xs },
+  sharedMember: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.xs, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  sharedDeal: { gap: spacing.xxs, padding: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  sharedFee: { padding: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised },
+  bubble: { gap: 2, padding: spacing.sm, borderRadius: radius.sm, maxWidth: '88%' },
+  bubbleMine: { alignSelf: 'flex-end', backgroundColor: colors.mintSoft },
+  bubbleOther: { alignSelf: 'flex-start', backgroundColor: colors.surfaceRaised },
   card: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   pending: { borderColor: colors.amber },
   celebrate: { borderColor: colors.mint, backgroundColor: colors.mintSoft },
