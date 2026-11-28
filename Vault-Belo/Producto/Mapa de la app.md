@@ -45,7 +45,7 @@ Todas las pantallas de la app (`mobile/`), cómo se llega, qué hacen y qué fun
 |---|---|---|---|
 | **Beli** | `/beli` | Une al agente, las notificaciones y el soporte. Arriba, una barra fija con volver y **"?"** a la misma altura (hoja "¿Cómo funciona?": agente, notificaciones, soporte y dudas frecuentes que se le preguntan a Beli). Debajo, el título grande con la bajada, que sube al hacer scroll (queda "Beli" chico en la barra) mientras las pestañas quedan fijas. Pestañas: **Beli** (la charla, con separadores por día y la línea **"Nuevo"** donde arranca lo no leído; al entrar se abre ahí) y **Notificaciones** (arriba "Necesitan tu OK" con aprobar o rechazar, debajo los avisos de la cuenta con un puntito en los no leídos y "Marcar todas como leídas"). Cada pestaña muestra su contador | Funciona |
 | **Tu cuenta** | `/cuenta` | Pestañas **Cuenta** y **Alcancía**. Se entra desde el chevron de «Cuenta disponible» en la home. Ver abajo | Funciona |
-| Tu plan | `/plan` | Salud del plan, base y metas que se prenden y apagan, activar con Face ID | Funciona |
+| Tu plan | `/plan` | Salud del plan, base y metas que se prenden y apagan, activar con Face ID. Con el plan activo muestra la plata real de cada apartado (lo mismo que la Alcancía) y el botón pasa a «Guardar cambios» | Funciona |
 | **Beli Card** | `/beli-card` | Saldo que administra Beli, rendimiento estimado, cargar, congelar, presupuesto del mes, qué paga, metas, lo último que hizo | Funciona |
 
 ### Tu cuenta (`/cuenta`)

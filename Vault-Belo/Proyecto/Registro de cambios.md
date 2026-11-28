@@ -90,3 +90,4 @@ actualizado: 2026-11-26
 - **Inversiones automáticas** («Que Beli lo arme»): Beli arma una compra fija por mes, la primera vez pide tu OK y después compra sola el 1° de cada mes dentro de tus límites. Se pausan desde la Alcancía; lo comprado se ve en Portfolio y Alcancía.
 - **Resumen del domingo**: Beli repasa la semana sola, actúa dentro de sus reglas (bajas de suscripciones con OK, colchón que sobra a una meta) y deja el resumen en Notificaciones y en la charla.
 - **Ensayo completo con IA**: arreglado que las respuestas a las preguntas de la IA no se guardaban (ids distintos), los rangos en dólares de «cuánto necesitás» y la tarjeta del monotributo después de pagar. Guion de demo actualizado (monotributo, inversiones, mes nuevo y resumen del domingo).
+- **Plan y Alcancía coinciden**: Tu plan muestra la plata real de cada apartado; lo que queda fuera del plan se pausa («Fuera de tu plan», conserva su plata) y las metas nuevas entran al plan.
