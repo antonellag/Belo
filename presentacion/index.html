@@ -197,7 +197,9 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
 /* mercado: scroll horizontal */
 .hscroll{height:320vh}
-.hscroll .stick{position:sticky; top:0; height:100vh; overflow:hidden; display:grid; align-content:center; gap:40px}
+.hscroll .stick{position:sticky; top:0; height:100vh; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr); align-content:center; gap:40px}
+/* La columna mide lo que la pantalla: si no, la tira de tarjetas la estira y el título queda corrido a la derecha. */
+.hscroll .stick > .wrap{width:100%}
 .track{display:flex; gap:20px; padding-left:max(24px, calc((100vw - 1320px)/2 + 24px)); will-change:transform}
 .mcard{flex:none; width:min(340px,78vw); padding:26px; display:grid; gap:12px; align-content:start; min-height:330px}
 .mcard .who{display:flex; justify-content:space-between; align-items:center}
