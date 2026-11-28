@@ -45,7 +45,7 @@ export const CARDS: CardInfo[] = [
     network: 'Mastercard World Elite',
     formats: ['virtual'],
     description: 'La plata que administra Beli: rinde, paga tus suscripciones y tus metas.',
-    data: { virtual: { number: '5522 0410 9937 4821', expiry: '12/31', cvv: '506' } },
+    data: { virtual: { number: '5522 0410 9937 4822', expiry: '12/31', cvv: '506' } },
     benefits: ['Rinde mientras no la usás', 'Paga tus suscripciones y tus metas', 'Presupuesto mensual y la congelás cuando quieras'],
   },
 ];

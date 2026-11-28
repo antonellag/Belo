@@ -185,7 +185,7 @@ function BeliVip() {
         <View>
           <AppText style={styles.vipTitle}>Beli Card</AppText>
           <AppText variant="caption" style={styles.vipNumber}>
-            •••• 4821
+            •••• 4822
           </AppText>
         </View>
         <SilverMastercard />
