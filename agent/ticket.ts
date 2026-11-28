@@ -7,6 +7,7 @@
  *    en proporción a lo que consumió cada una, y se avisa si los renglones no suman el total.
  *  - Nada se mueve acá: la app manda la propuesta a las Belis de cada una y cada dueña la aprueba.
  */
+import { asOwner, forOwner } from './owner';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { round2 } from './engine';
@@ -168,8 +169,8 @@ export async function splitTicket(world: World, input: { image?: { data: string;
     const content: Anthropic.Beta.Messages.BetaContentBlockParam[] = [];
     if (input.image) content.push({ type: 'image', source: { type: 'base64', media_type: input.image.mediaType as 'image/jpeg', data: input.image.data } });
     else content.push({ type: 'text', text: `Ticket (texto):\n${SAMPLE_TICKET.items.map((i) => `${i.qty} x ${i.name} $ ${i.amountArs}`).join('\n')}\nServicio de mesa $ ${SAMPLE_TICKET.tipArs}\nTotal $ ${SAMPLE_TICKET.totalArs}` });
-    content.push({ type: 'text', text: `Indicación de Anto: «${instruction || 'Dividilo entre las tres.'}»` });
-    const r = await extract<Read>({ system: READ_SYSTEM, content, tool: READ_TOOL });
+    content.push({ type: 'text', text: forOwner(world, `Indicación de Anto: «${instruction || 'Dividilo entre las tres.'}»`) });
+    const r = await extract<Read>({ system: forOwner(world, READ_SYSTEM), content, tool: READ_TOOL });
     if (input.image && (!r.legible || !r.items?.length)) {
       notes.push('No pude leer bien la foto, así que usé el ticket de ejemplo. Probá con más luz y el ticket entero.');
       assign = assignByKeywords(SAMPLE_TICKET.items, instruction);
@@ -197,5 +198,5 @@ export async function splitTicket(world: World, input: { image?: { data: string;
   notes.push(...split.notes);
   if (ticket.source === 'foto') notes.push('Leí la foto con IA: revisá los renglones antes de mandar.');
   notes.push('Lu y Cami, sus Belis y la cercanía por Belo Air están simuladas en la demo.');
-  return { ticket, instruction, parts: split.parts, notes, log: negotiation(split.parts, ticket), engine };
+  return asOwner(world, { ticket, instruction, parts: split.parts, notes, log: negotiation(split.parts, ticket), engine });
 }

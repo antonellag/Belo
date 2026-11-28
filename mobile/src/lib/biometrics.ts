@@ -85,7 +85,7 @@ async function webPasskey(): Promise<BiometricResult | null> {
         publicKey: {
           challenge: random(32),
           rp: { name: 'Beli · belo' },
-          user: { id: random(16), name: 'anto@beli.demo', displayName: 'Anto' },
+          user: { id: random(16), name: 'beli.demo', displayName: 'Beli · belo' },
           pubKeyCredParams: [
             { type: 'public-key', alg: -7 },
             { type: 'public-key', alg: -257 },

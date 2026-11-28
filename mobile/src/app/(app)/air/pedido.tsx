@@ -510,7 +510,7 @@ function Log({ log }: { log: AgentMessage[] }) {
   return (
     <View style={styles.notes}>
       {log.map((m, i) => {
-        const mine = m.from.endsWith('Anto');
+        const mine = !/\b(Lu|Cami)$/.test(m.from); // la Beli de quien usa la demo
         return (
           <View key={i} style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther]}>
             <AppText variant="caption" tone={mine ? 'mint' : 'muted'}>
