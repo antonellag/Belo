@@ -122,14 +122,14 @@ const PRICES: Record<string, { in: number; out: number; read: number; write: num
 };
 
 async function main() {
-  const runner = await import('../agent/runner');
+  const runner = await import('../agent/runner.js');
   const ai = runner.agentAvailable();
   const model = ai ? runner.MODEL : 'sin IA (modo guion)';
 
   // Mundo de partida: cuenta con el plan activo y un cobro con el sueldo esperando tu OK (se arma sin IA).
   const mode = process.env.BELI_MODE;
   process.env.BELI_MODE = 'guion';
-  const base = (await (await import('../api/beli/world')).GET(new Request('http://local/api/beli/world')).then((r: Response) => r.json())).world;
+  const base = (await (await import('../api/beli/world.js')).GET(new Request('http://local/api/beli/world')).then((r: Response) => r.json())).world;
   let w = (await call('decide', { world: base, decision: { type: 'set_color', color: 'violeta' } })).world;
   w = (await call('diagnosis', { world: w })).world;
   w = (await call('plan', { world: w, answers: [{ questionId: 'q_mono', answer: 'Sí, categoría D' }, { questionId: 'q_rent', answer: 'Sí, es el alquiler' }, { questionId: 'q_need', answer: '$ 930.000' }, { questionId: 'q_goals', answer: 'Terminar la notebook y viajar a Floripa' }] })).world;
