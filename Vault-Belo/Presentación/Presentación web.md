@@ -14,18 +14,22 @@ Archivo: `presentacion/index.html` (abrir con doble clic en el navegador; necesi
 ## Capítulos
 0. Intro: contador, cubo con código del MCP, "Entrar al nuevo universo belo", el cubo se vuelve Beli.
 1. Belo hoy: números, las 8 herramientas del MCP y capturas actuales.
-2. El problema: frase que se enciende con el scroll, falencias, datos de la gente y Caro.
+2. El problema: frase que se enciende con el scroll, falencias, datos de la gente y Anto (la misma usuaria de la demo).
 3. El mercado: tarjetas en scroll horizontal (Mercado Pago, Ualá, Revolut, Nubank, Cleo, WeChat Pay, Alipay, belo).
-4. Cómo llegamos: investigación → v1 → v2 → v3, con el porqué de cada cambio.
+4. Cómo llegamos: investigación → v1 → v2 → v3 → **v4 · hoy, la app con Beli**, con el porqué de cada cambio.
 5. Beli: colores, 6 emociones y las 4 reglas de confianza.
 6. Así funciona: teléfono 3D fijo con 7 pantallas (te conoce, tu plan, trabaja con vos).
 7. Sueldo propio: gráfico animado y recibo.
-8. Tarjeta de Beli: tarjeta 3D que sigue al puntero y sus límites.
-9. Antes y después: comparador deslizable (inicio, alcancías → metas, bienvenida).
-10. Nueva identidad: paleta y tipografías.
-11. Cómo se construye: órbita con las 8 herramientas actuales y 6 propuestas.
-12. Impacto: métricas.
-13. Cierre: "Por primera vez, Caro tiene aguinaldo."
+8. Tarjeta de Beli: tarjeta 3D y sus límites reales (USD 200/mes; fuera de la tarjeta, USD 500 por operación y USD 2.500 por mes).
+9. **Beli funciona de verdad**: la IA propone, las reglas deciden, vos aprobás (4 pasos).
+10. **Agentes que trabajan por vos**: sueldo propio, monotributo, inversiones automáticas, resumen del domingo, compras y servicios que suben.
+11. Antes y después: comparador deslizable (inicio, alcancías → metas, bienvenida).
+12. Nueva identidad: paleta y tipografías.
+13. Cómo se construye: órbita con las 8 herramientas actuales y las propuestas (memoria, compras, límites, apartados, monotributo, inversiones automáticas, resumen semanal).
+14. Impacto: métricas.
+15. Cierre: "Por primera vez, Anto tiene aguinaldo."
+
+Para verla en la compu: `.claude/launch.json` tiene un servidor «presentacion» que sirve solo la carpeta `presentacion/` en 127.0.0.1.
 
 ## Notas
 - En la captura del inicio actual se tapa el usuario de Anto con un desenfoque.
