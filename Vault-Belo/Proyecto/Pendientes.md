@@ -5,22 +5,23 @@ actualizado: 2026-11-27
 
 # Pendientes
 
-## Ordenados por prioridad
-> [!important] Presentación: **domingo 29/11.** La clave de la API (`beli-demo`) vence el 4/12.
+## Para el domingo 29/11
+> [!important] Testeo completo del 27/11: todo anda en la compu (tipos, lint, 26 pasos sin IA, 25 con Sonnet, 20 pantallas, presentación). La clave de la API vence el 4/12.
 
-0. ~~Clave de la API de Claude en `.env.local` y probar el agente con IA.~~ Hecho el 27/11: la prueba de punta a punta corre con Claude (diagnóstico, plan, cobro de USD 1.500, licuadora y suba de servicios). Falta ponerla en Vercel. Ver [[Agente Beli]].
-0. Viernes 17 h: enchufar el MCP de belo a las herramientas.
-0. Repositorio público (lo pide la consigna): decidir qué se publica.
-0. Publicar la app web en Vercel y sacar la protección (o link para compartir).
-0. Cámara para el QR y ubicación para Belo Air en el teléfono (hoy simuladas).
-0. Pantallas en «próximo paso»: tus datos, seguridad, pedir física, billeteras, gift cards, recargas, ver un activo.
-1. Devolución sobre el prototipo v3.
-2. Identidad en Figma: tokens (color, tipografía, radios, vidrio) y componentes de la demo.
-3. Beli en Figma: forma final, paleta de colores y 6 emociones animadas. Ver [[Personaje Beli]].
-4. Confirmar el nombre del asistente ("Beli" es provisorio).
-5. ~~Elegir la parte real de la demo.~~ Hecho: el cobro de USD 1.500 repartido por el agente. Ver [[Agente Beli]].
-6. Verificar las cifras que van a la presentación. Ver [[Fuentes]].
-7. Armar la presentación.
+1. ~~Repositorio público.~~ Hecho el 27/11, después de revisarlo. Ver [[Repositorio y deploy]].
+2. **Dónde corre la demo:** en la compu (recomendado, probado). Para un link para el jurado: arreglar la API en Vercel (mirar los logs), publicar la app, cargar la clave y sacar la protección.
+3. **Antes de presentar:** borrar `BELI_MODEL` de `.env.local` (usa Opus), reiniciar el backend y ensayar. Opus es más lento: hablar mientras Beli trabaja.
+4. **Ensayo completo** con el [[Guion de demo]], con los extras: Floripa, ticket por Air y préstamo a Cami.
+5. **Probar subir una foto real de un ticket** desde la app (no se pudo probar automático; si falla, ticket de ejemplo).
+6. **Saldo en la API** de Claude para el domingo.
+
+## Si llega
+7. **MCP de belo:** Cloudflare bloquea el registro desde la terminal (les pasa a todos). Probar agregarlo como conector personalizado en la app de escritorio de Claude (`https://b2b.belo.app/mcp`). No conectarlo a la app antes del domingo.
+8. **Construye en Público:** redes y grupo de WhatsApp hasta el martes 1/12.
+9. Google Cloud: solo si se termina el saldo de Anthropic.
+
+## Fuera de alcance (no sumar)
+Pantallas en «próximo paso», Figma (identidad y Beli), cámara del QR y ubicación de Air reales en el teléfono (simuladas y la app lo dice).
 
 ## Preguntas para el viernes
 - ¿Hay sandbox o credenciales de prueba del MCP? ¿Qué herramientas están activas hoy? ¿Pix ya funciona?
