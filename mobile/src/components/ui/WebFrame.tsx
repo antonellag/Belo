@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { SafeAreaFrameContext, SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { useSession } from '@/state/session';
@@ -12,11 +12,15 @@ import { BELI_STATE_KEY } from '@/state/beli';
  * Simulador de celular para la versión web.
  * En pantallas grandes muestra la app dentro de un iPhone o un Android, con barra de estado,
  * cámara, indicador de inicio y áreas seguras reales, y se achica si la ventana es baja.
- * En el teléfono (y en la web angosta) no hace nada: la app ocupa toda la pantalla.
+ * En el teléfono (y en la web angosta) la app ocupa toda la pantalla y respeta las áreas seguras reales.
  */
 export function WebFrame({ children }: { children: ReactNode }) {
   const { width, height } = useWindowDimensions();
-  if (Platform.OS !== 'web' || width < simulator.minWindowWidth) return <>{children}</>;
+  if (Platform.OS !== 'web') return <>{children}</>;
+  // Web a pantalla completa (el celular, o la app instalada en el inicio): Expo Router en la web
+  // deja las áreas seguras en cero, así que la app quedaba debajo de la hora y la batería del iPhone.
+  // Este proveedor lee las áreas reales del navegador (env(safe-area-inset-*)).
+  if (width < simulator.minWindowWidth) return <SafeAreaProvider>{children}</SafeAreaProvider>;
   return (
     <Simulator windowHeight={height} windowWidth={width}>
       {children}
