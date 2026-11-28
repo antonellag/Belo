@@ -60,7 +60,23 @@ function getVertex() {
 /** Vertex no tiene el respaldo automático del lado del servidor (fallbacks); si rechaza el nivel de esfuerzo, se reintenta sin él. */
 let vertexEffort = true;
 
+/** Tokens usados desde que arrancó el proceso (para medir costos en las evals). */
+export const usageTotals = { calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
+function track(r: Anthropic.Beta.Messages.BetaMessage) {
+  usageTotals.calls++;
+  usageTotals.input += r.usage.input_tokens ?? 0;
+  usageTotals.output += r.usage.output_tokens ?? 0;
+  usageTotals.cacheRead += r.usage.cache_read_input_tokens ?? 0;
+  usageTotals.cacheWrite += r.usage.cache_creation_input_tokens ?? 0;
+  return r;
+}
+
 async function create(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high') {
+  return track(await createRaw(params, effort));
+}
+
+async function createRaw(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high') {
   if (PROVIDER === 'anthropic') {
     return getClient().beta.messages.create({
       ...params,

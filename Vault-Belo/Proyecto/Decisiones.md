@@ -164,3 +164,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-27 · Air: un solo pedido a Beli para dividir, vaquita y préstamo
 - **Decisión:** «Dividir un ticket» pasa a ser «Pedile algo a Beli», que entiende tres pedidos: dividir, vaquita y préstamo con cuotas. «Devolver lo que debés» queda afuera.
 - **Por qué:** muestran agentes que se hablan entre sí con el mismo patrón (vos pedís, sus Belis lo muestran, cada una aprueba). «Devolver lo que debés» obligaría a Beli a adivinar qué movimiento es, y no asumimos lo que no podemos verificar.
+
+## 2026-11-28 · Evals con casos difíciles y costo por usuario
+- **Decisión:** medir a Beli con 20 casos difíciles y verificables (`npm run evals`), mostrar el resultado en la presentación («20 de 20») y el costo medido por interacción. Contar la arquitectura con los roles de la preparación: Claude orquesta y explora, el motor de reglas es el juez, la persona firma.
+- **Por qué:** en la preparación de la hackatón pidieron evidencia medible en vez de adjetivos («8 de 10 casos funcionan»), un minuto de viabilidad (quién paga y cuánto cuesta) y control humano en lo crítico. Ver el artículo de Anto sobre la semana de preparación.
