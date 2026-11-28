@@ -15,6 +15,7 @@ import {
   checkMandate,
   EngineError,
   monotributoStatus,
+  weekSummary,
   investPortfolio,
   offersCard,
   planHealth,
@@ -46,6 +47,7 @@ export type ToolName =
   | 'commerce_search'
   | 'commerce_watch'
   | 'card_purchase'
+  | 'week_summary'
   | 'invest_assets'
   | 'invest_setup'
   | 'monotributo_status'
@@ -339,6 +341,22 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       const r = proposeOperation(ctx.world, { payload: { kind: 'card_purchase', offerId: str(i.offer_id, 40), pocketId: str(i.pocket_id, 40) || undefined }, reason: str(i.reason) });
       ctx.cards.push(...r.cards);
       return opResult(r.operation);
+    },
+  },
+  week_summary: {
+    mcp: 'agent.weekly',
+    mcpStatus: 'propuesta',
+    label: () => 'Repasé tu semana: lo que entró, lo que gastaste y lo que hice',
+    definition: {
+      name: 'week_summary',
+      description:
+        'Resumen de los últimos 7 días: lo que entró, lo que gastó contra su semana habitual (y en qué categorías), lo que Beli hizo sola, lo que espera su OK, lo que viene en los próximos 7 días (vencimientos, monotributo, inversiones), cómo van las metas e ideas concretas (suscripciones sin uso, colchón que sobra). Muestra una tarjeta con el resumen.',
+      input_schema: obj({}, []),
+    },
+    run: (ctx) => {
+      const summary = weekSummary(ctx.world);
+      if (!ctx.cards.some((c) => c.type === 'weekly')) ctx.cards.push({ type: 'weekly', summary });
+      return summary;
     },
   },
   invest_assets: {

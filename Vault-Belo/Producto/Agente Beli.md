@@ -116,3 +116,12 @@ Desde Finanzas → Mercado → «Lo que te conviene», «Que Beli lo arme» le p
 - **Recorrido de demo**: Finanzas → Mercado → «Que Beli lo arme» en Bitcoin → aprobar en la charla → perfil → «Empieza un mes nuevo» → Beli compra sola y lo cuenta.
 - Precios de ejemplo. Beli aclara que es información para decidir, no asesoramiento.
 
+## Resumen del domingo (proactivo)
+Cada domingo Beli repasa la semana **sin que se lo pidan** y deja el resumen en Notificaciones.
+
+- **Herramienta** `week_summary` (`agent.weekly`, propuesta): lo que entró, lo que se gastó en el día a día contra la semana habitual (y en qué), las compras pagadas con una meta (aparte, no son gasto), lo que Beli hizo sola, lo que espera OK, lo que viene en 7 días (vencimientos, monotributo, inversiones del 1°), cómo van las metas e ideas para aprobar.
+- **Qué hace dentro de sus reglas**: propone dar de baja suscripciones sin uso (siempre con OK) y, si sobra colchón, lo pasa a la meta más avanzada (se puede deshacer por 24 h).
+- **Evento** `weekly_review` («Resumen del domingo» en el panel de demo), con IA y con modo guion. La charla también puede usar `week_summary` («¿cómo vino mi semana?»).
+- **En la app**: tarjeta de la semana en la charla (entró, gastaste contra lo habitual, lo que hizo sola, metas con barra y lo que viene) y aviso «Tu resumen de la semana» en Notificaciones.
+- Con IA, en la demo: «Entraron USD 1.500 y gastaste USD 197 (lo habitual: USD 146)… Pagué el monotributo y las suscripciones, y pasé USD 119 del colchón a Floripa (se puede deshacer por 24 h). Esperan tu OK dar de baja Duolingo y Headspace…».
+
