@@ -17,6 +17,7 @@ import {
   monotributoStatus,
   monthNameEs,
   itemLabel,
+  inPesos,
   listEs,
   runInvestRules,
   setInvestFunding,
@@ -228,8 +229,11 @@ function planReply(w: World): BeliReply {
   const h = planHealth(w.plan, w.plan.selectedIds);
   const sep = w.plan.items.filter((i) => w.plan.selectedIds.includes(i.id)).reduce((s, i) => s + i.monthlyUsd, 0);
   const later = w.plan.items.filter((i) => !w.plan.selectedIds.includes(i.id) && /^Arranca en/i.test(i.detail));
+  const card = w.plan.items.find((i) => i.id === 'beli_card' && w.plan.selectedIds.includes(i.id));
+  // Si eligió $ 1.000.000 y el sueldo dice menos, es porque las suscripciones ya las paga la Beli Card.
+  const cardText = card ? ` (tus suscripciones las paga la Beli Card, ${inPesos(w, card.monthlyUsd)})` : '';
   const laterText = later.length ? ` Para que te alcance, ${listEs(later.map(itemLabel))} ${later.length === 1 ? 'arranca' : 'arrancan'} el mes que viene.` : '';
-  return reply(`Te armé un plan: ${usd(w.plan.salaryUsd)} de sueldo en pesos el 1° de cada mes y ${usd(sep)} por mes para tu base y tus metas.${laterText} Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
+  return reply(`Te armé un plan: ${inPesos(w, w.plan.salaryUsd)} de sueldo el 1° de cada mes${cardText} y ${usd(sep)} por mes que separo en dólares para tu base y tus metas.${laterText} Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
     quickReplies: ['Ver mi plan'],
   });
 }
@@ -856,7 +860,7 @@ export function decide(input: World, d: Decision): AgentResult {
     case 'activate_plan': {
       const { monthlyUsd } = activatePlan(w, d.selectedIds);
       trace(ctx, { tool: 'agent_mandate', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Firmaste mis reglas con Face ID' });
-      return finish(ctx, 'guion', reply(`¡Plan activo! Cada vez que cobres separo ${usd(monthlyUsd)} por mes para tu base y tus metas, y te pago ${usd(w.plan.salaryUsd)} de sueldo en pesos. Todo lo que haga te lo cuento.`, 'festeja'));
+      return finish(ctx, 'guion', reply(`¡Plan activo! Cada vez que cobres separo ${usd(monthlyUsd)} por mes para tu base y tus metas, y te pago ${inPesos(w, w.plan.salaryUsd)} de sueldo. Todo lo que haga te lo cuento.`, 'festeja'));
     }
     case 'set_mandate': {
       const m = d.mandate;
