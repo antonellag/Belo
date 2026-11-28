@@ -148,7 +148,7 @@ function applyAnswers(w: World, answers: Answer[]) {
         const cat = a.match(/\b([A-K])\b/)?.[1] ?? 'D';
         saveFact(w, `Es monotributista, categoría ${cat}`, 'pregunta');
       }
-    } else if (questionId === 'q_rent' || /rent|alquiler|martin|transfer/i.test(questionId)) {
+    } else if (questionId === 'q_rent' || /(^|[^a-z])rent([^a-z]|$)|alquiler|martin|transfer/i.test(questionId)) {
       // La IA a veces le pone otro id a la pregunta de Martín Gómez.
       saveFact(w, /^s[ií]|alquiler/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
     } else if (questionId === 'q_need') {

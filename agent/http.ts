@@ -65,6 +65,12 @@ function migrate(w: World) {
   w.mandate.permissions.invest ??= 'ask';
   // Mundos guardados antes de dejar de asumir el uso de las suscripciones.
   for (const sub of w.subscriptions) sub.since ??= '2026-01-01';
+  // Lo que la persona escribe va a las instrucciones de la IA: con tope, para que nadie infle el costo.
+  if (w.profile) {
+    w.profile.name = String(w.profile.name ?? '').slice(0, 24);
+    w.profile.handle = String(w.profile.handle ?? '').slice(0, 32);
+    if (Array.isArray(w.profile.facts)) w.profile.facts = w.profile.facts.slice(-30).map((f) => ({ ...f, text: String(f.text ?? '').slice(0, 300) }));
+  }
 }
 
 function isWorld(w: unknown): w is World {

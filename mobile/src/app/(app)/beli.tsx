@@ -258,6 +258,13 @@ export default function BeliScreen() {
         <QuestionChips key={current.id} question={current} onAnswer={(o) => answer(o)} />
       </View>
     ) : null,
+    // Si armar el plan falló con todas las respuestas guardadas, se puede reintentar (antes quedaba trabado).
+    !current && questions.length > 0 && answers.length >= questions.length && !busy ? (
+      <View key="retry-plan" style={styles.question}>
+        <AppText tone="muted">Ya tengo tus respuestas. No pude armar el plan esta vez.</AppText>
+        <Button label="Armar mi plan" onPress={() => beli.proposePlan(answers.slice(0, questions.length)).catch(fail)} />
+      </View>
+    ) : null,
     goalForm ? (
       <View key="goal" style={styles.question}>
         <AppText variant="bodyStrong">Tu próxima meta</AppText>

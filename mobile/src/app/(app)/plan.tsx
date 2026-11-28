@@ -93,7 +93,7 @@ export default function Plan() {
     const auth = await authenticate('Firmá las reglas de Beli');
     if (!auth.ok) {
       setActivating(false);
-      if (auth.reason !== 'cancelled') toast.show('No pude confirmar con Face ID. Probá de nuevo.');
+      toast.show(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID. Probá de nuevo.');
       return;
     }
     try {

@@ -25,7 +25,8 @@ export default function Nombre() {
   if (session) return null;
   if (!pending) return <Redirect href="/iniciar-sesion" />;
 
-  const clean = name.trim().replace(/\s+/g, ' ').slice(0, 24);
+  // Sin comillas ni símbolos: el nombre viaja en textos y en la cuenta.
+  const clean = name.replace(/["\\$`<>{}]/g, '').trim().replace(/\s+/g, ' ').slice(0, 24);
 
   const submit = async () => {
     if (!clean || saving) return;

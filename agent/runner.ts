@@ -72,11 +72,15 @@ function track(r: Anthropic.Beta.Messages.BetaMessage) {
   return r;
 }
 
-async function create(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high') {
-  return track(await createRaw(params, effort));
+/** timeoutMs: lo que queda del plazo del bucle; sin reintentos para no pasarse de los 60 s de Vercel. */
+type ReqOpts = { timeout: number; maxRetries: number } | undefined;
+
+async function create(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high', timeoutMs?: number) {
+  const opts: ReqOpts = timeoutMs ? { timeout: timeoutMs, maxRetries: 0 } : undefined;
+  return track(await createRaw(params, effort, opts));
 }
 
-async function createRaw(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high') {
+async function createRaw(params: Anthropic.Beta.Messages.MessageCreateParamsNonStreaming, effort: 'low' | 'medium' | 'high', opts: ReqOpts) {
   if (PROVIDER === 'anthropic') {
     return getClient().beta.messages.create({
       ...params,
@@ -84,17 +88,17 @@ async function createRaw(params: Anthropic.Beta.Messages.MessageCreateParamsNonS
       // Si el modelo declina por un falso positivo de seguridad, la API reintenta con otro modelo.
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-    });
+    }, opts);
   }
   if (vertexEffort) {
     try {
-      return await getVertex().beta.messages.create({ ...params, output_config: { effort } });
+      return await getVertex().beta.messages.create({ ...params, output_config: { effort } }, opts);
     } catch (e) {
       if (!(e instanceof Anthropic.BadRequestError)) throw e;
       vertexEffort = false;
     }
   }
-  return getVertex().beta.messages.create(params);
+  return getVertex().beta.messages.create(params, opts);
 }
 
 type RunOptions = {
@@ -117,7 +121,12 @@ export async function runAgent({ tools, prompt, ctx, effort = 'low', maxTurns = 
   let lastText = '';
 
   for (let turn = 0; turn < maxTurns; turn++) {
-    if (Date.now() - started > DEADLINE_MS) break;
+    // Cada pedido usa solo lo que queda del plazo: si se pasa, cae al modo guion en vez de cortar en Vercel (504).
+    const left = DEADLINE_MS - (Date.now() - started);
+    if (left < 4_000) {
+      if (!ctx.reply && !lastText) throw new AgentUnavailable('Se terminó el tiempo para responder.');
+      break;
+    }
     let response: Anthropic.Beta.Messages.BetaMessage;
     try {
       response = await create(
@@ -129,6 +138,7 @@ export async function runAgent({ tools, prompt, ctx, effort = 'low', maxTurns = 
           messages,
         },
         effort,
+        left,
       );
     } catch (e) {
       if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new AgentUnavailable(`Las credenciales de ${PROVIDER_NAME} no son válidas o no tienen permiso.`);

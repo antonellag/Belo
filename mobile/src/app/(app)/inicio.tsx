@@ -72,6 +72,8 @@ export default function Inicio() {
   }, [world, load]);
 
   // Paso 2 y 4 del flujo: primero la novedad de Beli; después, Beli analiza la cuenta y deja su mensaje.
+  // Depende de toast.show (estable) y no de toast: si no, cada aviso volvía a disparar el diagnóstico.
+  const showToast = toast.show;
   useEffect(() => {
     ensureWorld()
       .then((w) => {
@@ -80,14 +82,14 @@ export default function Inicio() {
           return;
         }
         setChecked(true);
-        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => toast.show('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
+        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => showToast('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
       })
       .catch(() => {
         setChecked(true);
         setSummary({ status: 'error' });
         setMoves({ status: 'error' });
       });
-  }, [router, toast]);
+  }, [router, showToast]);
 
   const planActive = world?.plan.status === 'active';
   const pendingCount = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
