@@ -4,7 +4,7 @@
  *
  * Los movimientos se generan con una semilla fija: siempre salen iguales.
  */
-import type { Bill, Monotributo, Movement, MovementCategory, Pocket, Product, SaleEvent, Subscription, World } from './types';
+import type { Bill, InvestAsset, Monotributo, Movement, MovementCategory, Pocket, Product, SaleEvent, Subscription, World } from './types';
 
 const TODAY = '2026-11-26';
 
@@ -96,6 +96,18 @@ export const MONOTRIBUTO_TABLE: Record<string, Monotributo> = {
   F: { category: 'F', monthlyFeeArs: 142000, annualCapArs: 45500000, billedLast12Ars: 0 },
   G: { category: 'G', monthlyFeeArs: 176000, annualCapArs: 54500000, billedLast12Ars: 0 },
 };
+
+/** Activos para invertir (precios de ejemplo, los mismos que muestra Mercado en la app). */
+export const INVEST_ASSETS: InvestAsset[] = [
+  { id: 'btc', symbol: 'BTC', name: 'Bitcoin', kind: 'crypto', priceUsd: 96420, change24h: 2.4 },
+  { id: 'eth', symbol: 'ETH', name: 'Ethereum', kind: 'crypto', priceUsd: 3380, change24h: -1.2 },
+  { id: 'sol', symbol: 'SOL', name: 'Solana', kind: 'crypto', priceUsd: 241, change24h: 5.8 },
+  { id: 'spy', symbol: 'SPY', name: 'S&P 500', kind: 'stock', priceUsd: 29.7, change24h: 0.4 },
+  { id: 'meli', symbol: 'MELI', name: 'Mercado Libre', kind: 'stock', priceUsd: 20.1, change24h: 1.9 },
+  { id: 'aapl', symbol: 'AAPL', name: 'Apple', kind: 'stock', priceUsd: 15.8, change24h: 0.7 },
+  { id: 'nvda', symbol: 'NVDA', name: 'Nvidia', kind: 'stock', priceUsd: 6.9, change24h: 3.6 },
+  { id: 'xaut', symbol: 'XAUT', name: 'Oro digital', kind: 'gold', priceUsd: 2655, change24h: 0.6 },
+];
 
 const POCKETS: Pocket[] = [
   // La Beli Card: la plata que administra el agente. Arranca con lo justo para las suscripciones del mes.
@@ -195,9 +207,12 @@ export function seedWorld(): World {
         card_purchase: 'auto',
         transfer_to_person: 'ask',
         cancel_subscription: 'ask',
+        invest: 'ask',
       },
     },
     operations: [],
+    investRules: [],
+    holdings: {},
     notices: [],
     watchlist: [],
     catalog: structuredClone(CATALOG),

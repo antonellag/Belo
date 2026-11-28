@@ -22,6 +22,7 @@ export type MovementCategory =
   | 'servicios'
   | 'suscripciones'
   | 'monotributo'
+  | 'inversion'
   | 'salidas'
   | 'salud'
   | 'compras'
@@ -187,7 +188,7 @@ export type Plan = {
 /** Lo que Beli puede hacer: 'auto' lo hace solo dentro de los límites, 'ask' siempre pregunta, 'off' no lo hace. */
 export type Permission = 'auto' | 'ask' | 'off';
 
-export type ActionType = 'move_to_pocket' | 'convert' | 'pay_bill' | 'pay_subscription' | 'card_purchase' | 'transfer_to_person' | 'cancel_subscription';
+export type ActionType = 'move_to_pocket' | 'convert' | 'pay_bill' | 'pay_subscription' | 'card_purchase' | 'transfer_to_person' | 'cancel_subscription' | 'invest';
 
 /** Las reglas de Beli (el mandato que firma la persona). */
 export type Mandate = {
@@ -238,10 +239,31 @@ export type OperationPayload =
   | { kind: 'convert'; from: Currency; to: Currency; amount: number; fromPocketId?: string }
   | { kind: 'pay_bill'; billId: string }
   | { kind: 'pay_monotributo' }
+  /** Crear una inversión automática: siempre pide aprobación; al aprobarla hace la primera compra. */
+  | { kind: 'invest_setup'; assetId: string; amountUsd: number }
+  /** Compra de una inversión automática ya aprobada (ruleId) o una compra suelta (sin ruleId, pide aprobación). */
+  | { kind: 'invest_buy'; assetId: string; amountUsd: number; ruleId?: string }
   | { kind: 'pay_subscription'; subscriptionId: string }
   | { kind: 'cancel_subscription'; subscriptionId: string }
   | { kind: 'card_purchase'; offerId: string; pocketId?: string }
   | { kind: 'transfer_to_person'; to: string; amount: Money; /** Por dónde sale: belotag, CBU/CVU/alias, wallet, Airtm o Payoneer. */ via?: string; destination?: string };
+
+/** Activo en el que Beli puede invertir (precios de ejemplo; con el MCP de belo vendrían en vivo). */
+export type InvestAsset = { id: string; symbol: string; name: string; kind: 'crypto' | 'stock' | 'gold'; priceUsd: number; change24h: number };
+
+/** Inversión automática: un monto fijo por mes en un activo. La persona la aprueba una vez; después Beli la ejecuta sola el 1° de cada mes. */
+export type InvestRule = {
+  id: string;
+  assetId: string;
+  assetName: string;
+  amountUsd: number;
+  status: 'active' | 'paused';
+  createdAt: IsoDate;
+  /** Mes (AAAA-MM) de la última compra: una por mes. */
+  lastBoughtMonth?: string;
+  boughtCount: number;
+  investedUsd: number;
+};
 
 export type Notice = { id: string; date: IsoDate; title: string; body: string; tone: 'info' | 'attention' | 'success'; read: boolean };
 
@@ -295,6 +317,10 @@ export type World = {
   plan: Plan;
   mandate: Mandate;
   operations: Operation[];
+  /** Inversiones automáticas que la persona aprobó. */
+  investRules: InvestRule[];
+  /** Lo que Beli compró en inversiones, en unidades de cada activo. */
+  holdings: Record<string, number>;
   notices: Notice[];
   watchlist: WatchItem[];
   catalog: Product[];
@@ -373,6 +399,7 @@ export type BeliEvent =
 
 export type Decision =
   | { type: 'approve'; operationId: string }
+  | { type: 'invest_pause'; ruleId: string; paused: boolean }
   | { type: 'reject'; operationId: string }
   | { type: 'undo'; operationId: string }
   | { type: 'activate_plan'; selectedIds: string[] }

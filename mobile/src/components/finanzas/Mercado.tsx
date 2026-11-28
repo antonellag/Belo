@@ -9,8 +9,9 @@ import { Illustration, type IllustrationName } from '@/components/brand/Illustra
 import { AssetLogo, BlobPattern, CategoryArt, type CategoryArtKind } from '@/components/finanzas/Art';
 import { AppText } from '@/components/ui/AppText';
 import { Carousel } from '@/components/ui/Carousel';
-import { CLASS_LABEL, COMMUNITY, CROWD, HOLDINGS, MARKET, marketById, type AssetClass, type MarketAsset } from '@/data/market';
+import { CLASS_LABEL, COMMUNITY, CROWD, holdingsWith, MARKET, marketById, type AssetClass, type MarketAsset } from '@/data/market';
 import { formatNumber } from '@/lib/format';
+import { useBeli } from '@/state/beli';
 import { colors, noFocusRing, radius, spacing, type BeliColor } from '@/theme/tokens';
 
 const usd = (n: number, d = 0) => `USD ${formatNumber(n, d)}`;
@@ -113,7 +114,9 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
   const rootRef = useRef<ViewInstance>(null);
   const listRef = useRef<ViewInstance>(null);
 
-  const holdings: Holding[] = HOLDINGS.map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
+  const { world } = useBeli();
+  const rules = world?.investRules ?? [];
+  const holdings: Holding[] = holdingsWith(world?.holdings).map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
   const held = new Map(holdings.map((h) => [h.assetId, h.value]));
   const total = holdings.reduce((s, h) => s + h.value, 0);
   const change = holdings.reduce((s, h) => s + (h.value * h.asset.change24h) / 100, 0);
@@ -201,12 +204,18 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
                   <AppText variant="caption" tone="dim">
                     {CROWD[p.asset.id].similarPct}% de los perfiles como el tuyo lo tiene · {p.asset.symbol} {pct(p.asset.change24h)} hoy
                   </AppText>
-                  <Pressable onPress={guard(() => onAskBeli(p.ask))} accessibilityRole="button" style={styles.pickAction}>
-                    <AppText variant="caption" tone="violet">
-                      {p.verdict === 'mantener' ? 'Preguntale a Beli por qué' : 'Que Beli lo arme'}
+                  {rules.some((r) => r.assetId === p.asset.id && r.status === 'active') ? (
+                    <AppText variant="caption" tone="mint">
+                      Ya lo comprás todos los meses con Beli · USD {formatNumber(rules.find((r) => r.assetId === p.asset.id)!.amountUsd, 0)} por mes
                     </AppText>
-                    <ChevronRightIcon size={16} color={VIOLET_TEXT} />
-                  </Pressable>
+                  ) : (
+                    <Pressable onPress={guard(() => onAskBeli(p.ask))} accessibilityRole="button" style={styles.pickAction}>
+                      <AppText variant="caption" tone="violet">
+                        {p.verdict === 'mantener' ? 'Preguntale a Beli por qué' : 'Que Beli lo arme'}
+                      </AppText>
+                      <ChevronRightIcon size={16} color={VIOLET_TEXT} />
+                    </Pressable>
+                  )}
                 </View>
               );
             }}

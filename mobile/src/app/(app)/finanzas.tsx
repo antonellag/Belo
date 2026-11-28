@@ -9,7 +9,7 @@ import { BottomNav } from '@/components/home/BottomNav';
 import { AppText } from '@/components/ui/AppText';
 import { useToast } from '@/components/ui/Toast';
 import type { World } from '@/data/beli-types';
-import { CLASS_LABEL, HOLDINGS, marketById, type AssetClass } from '@/data/market';
+import { CLASS_LABEL, holdingsWith, marketById, type AssetClass } from '@/data/market';
 import { formatNumber } from '@/lib/format';
 import { beli, ensureWorld, useBeli } from '@/state/beli';
 import { colors, radius, sizes, spacing, type BeliColor } from '@/theme/tokens';
@@ -80,7 +80,7 @@ export default function Finanzas() {
 function Portfolio({ world: w, onAsset }: { world: World; onAsset: (s: string) => void }) {
   const sell = w.fx.usdArsSell;
   const pocketsUsd = w.pockets.filter((p) => p.status !== 'done').reduce((s, p) => s + p.balanceUsd, 0);
-  const holdings = HOLDINGS.map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
+  const holdings = holdingsWith(w.holdings).map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
   const byClass = (c: AssetClass) => holdings.filter((h) => h.asset.cls === c).reduce((s, h) => s + h.value, 0);
   const groups = [
     { key: 'ars', label: 'Pesos', value: w.balances.ARS / sell, color: '#7FB2FF' },

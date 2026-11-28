@@ -19,7 +19,7 @@ function kindOf(m: WorldMovement): MovementKind {
   if (m.amount.amount > 0) return 'income';
   if (m.category === 'suscripciones') return 'subscription';
   if (m.category === 'compras' || m.category === 'servicios') return 'purchase';
-  if (m.category === 'ahorro') return 'saving';
+  if (m.category === 'ahorro' || m.category === 'inversion') return 'saving';
   if (m.category === 'alquiler' || m.category === 'otros') return 'transfer';
   return 'withdrawal';
 }

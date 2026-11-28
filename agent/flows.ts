@@ -16,6 +16,7 @@ import {
   money,
   monotributoStatus,
   monthNameEs,
+  runInvestRules,
   offersCard,
   planHealth,
   pocketById,
@@ -195,6 +196,8 @@ function planReply(w: World): BeliReply {
 // ── 4. Charla libre (texto o audio transcripto) ──────────────────────────────
 
 const CHAT_TOOLS: ToolName[] = [
+  'invest_assets',
+  'invest_setup',
   'monotributo_status',
   'account_balances',
   'account_yields',
@@ -266,6 +269,22 @@ function scriptedSupport(w: World, ctx: RunContext, text: string): BeliReply | n
   if (/deshac|deshago|volver atr[aá]s/.test(t)) {
     const undoable = w.operations.filter((o) => o.status === 'executed' && o.undoUntil).length;
     return reply(`Lo que hago sola (separar plata, cambiar de moneda, dar de baja algo) se puede deshacer durante ${w.mandate.undoHours} horas: tocá «Deshacer» en esa operación, acá en la charla.${undoable ? ` Ahora tenés ${undoable} que podés deshacer.` : ''} Los pagos y las compras no se deshacen: por eso, si son grandes, te pido tu OK antes.`, 'tranqui');
+  }
+  // «Que Beli lo arme» desde Finanzas: una compra fija por mes en un activo → inversión automática (siempre con tu OK).
+  const recurring = t.match(/(bitcoin|ethereum|solana|s&p ?500|mercado libre|apple|nvidia|oro)[^\d]*usd\s*(\d+(?:[.,]\d+)?)\s*por mes/) ?? t.match(/usd\s*(\d+(?:[.,]\d+)?)\s*por mes[^a-z]*(?:en|de)\s*(bitcoin|ethereum|solana|s&p ?500|mercado libre|apple|nvidia|oro)/);
+  if (recurring) {
+    const [name, amount] = /\d/.test(recurring[1]) ? [recurring[2], recurring[1]] : [recurring[1], recurring[2]];
+    const ids: Record<string, string> = { bitcoin: 'btc', ethereum: 'eth', solana: 'sol', 'mercado libre': 'meli', apple: 'aapl', nvidia: 'nvda', oro: 'xaut' };
+    const assetId = /s&p/.test(name) ? 'spy' : ids[name];
+    try {
+      const r = proposeOperation(w, { payload: { kind: 'invest_setup', assetId, amountUsd: Number(amount.replace(',', '.')) }, reason: 'Comprar un monto fijo cada mes suaviza las subas y bajas.' });
+      ctx.cards.push(...r.cards);
+      trace(ctx, { tool: 'invest_setup', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: `Te pedí aprobación para ${r.operation.title.charAt(0).toLowerCase()}${r.operation.title.slice(1)}` });
+      return reply(`Te la armé: ${r.operation.title.charAt(0).toLowerCase()}${r.operation.title.slice(1)}. Invertir siempre te lo pregunto: si la aprobás, hago la primera compra ahora y después compro sola el 1° de cada mes, dentro de tus límites. La podés pausar cuando quieras desde tu Alcancía. Es información para decidir, no asesoramiento.`, 'contento');
+    } catch (e) {
+      if (e instanceof EngineError) return reply(e.message, 'piensa');
+      throw e;
+    }
   }
   // Lo que llega desde "Lo que te conviene", en Finanzas.
   if (/bitcoin|s&p|invert|inversi[oó]n|seguir comprando|equilibrar/.test(t)) {
@@ -560,7 +579,13 @@ function onMonthStart(input: World): AgentResult {
   w.mandate.usedThisMonthUsd = 0;
   w.mandate.cardSpentThisMonthUsd = 0;
   trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Empecé el mes: reinicié tus límites' });
-  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.`, 'tranqui'));
+  // El 1° de cada mes, las inversiones automáticas que aprobaste.
+  const invested = runInvestRules(w);
+  ctx.cards.push(...invested.cards);
+  for (const op of invested.operations) trace(ctx, { tool: 'invest_recurring', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: op.status === 'executed' ? op.title : `Te pedí aprobación para invertir en ${op.to}` });
+  const done = invested.operations.filter((o) => o.status === 'executed');
+  const investText = done.length ? ` Hice tus inversiones automáticas: ${done.map((o) => o.title.replace(/^Compré /, '')).join(' y ')}.` : '';
+  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.${investText}`, done.length ? 'contento' : 'tranqui'));
 }
 
 // ── 6. Decisiones de la persona (sin IA: rápidas y predecibles) ──────────────
@@ -579,6 +604,9 @@ export function decide(input: World, d: Decision): AgentResult {
           question: { id: 'q_new_goal', text: '¿Cuál es tu próxima meta?', options: ['Un viaje', 'Algo para la casa', 'Un curso', 'Ahorrar más'], allowFreeText: true },
           quickReplies: ['Cargar una meta nueva', 'Más tarde'],
         }));
+      }
+      if (operation.payload.kind === 'invest_setup') {
+        return finish(ctx, 'guion', reply(`¡Listo! Activé tu inversión automática e hice la primera compra: ${usd(operation.amountUsd)} de ${operation.to}. Desde ahora compro sola el 1° de cada mes, dentro de tus límites. La pausás cuando quieras desde tu Alcancía.`, 'festeja'));
       }
       const text = operation.type === 'convert' && operation.received ? `Listo, ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}: te entraron ${money(operation.received)} en pesos.` : `Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}.`;
       return finish(ctx, 'guion', reply(text, 'contento'));
@@ -644,6 +672,13 @@ export function decide(input: World, d: Decision): AgentResult {
       const { operation } = userPayBill(w, d.billId);
       trace(ctx, { tool: 'bills_pay', mcp: 'bills.pay', mcpStatus: 'propuesta', label: operation.title });
       return finish(ctx, 'guion', reply(`Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)} (${money(operation.amount)}).`, 'contento'));
+    }
+    case 'invest_pause': {
+      const rule = w.investRules.find((r) => r.id === d.ruleId);
+      if (!rule) throw new EngineError('unknown_rule', 'No encontré esa inversión automática.');
+      rule.status = d.paused ? 'paused' : 'active';
+      trace(ctx, { tool: 'invest_recurring', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: d.paused ? `Pausaste tu inversión en ${rule.assetName}` : `Reactivaste tu inversión en ${rule.assetName}` });
+      return finish(ctx, 'guion', reply(d.paused ? `Listo, pausé tu inversión automática en ${rule.assetName}. Lo que ya compraste sigue siendo tuyo.` : `Listo, tu inversión de ${usd(rule.amountUsd)} por mes en ${rule.assetName} vuelve a estar activa.`, 'tranqui'));
     }
     case 'card_freeze': {
       const card = setCardFrozen(w, d.frozen);

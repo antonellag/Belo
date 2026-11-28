@@ -7,7 +7,7 @@
  *
  * Todas las funciones que reciben un World lo modifican en el lugar (el llamador trabaja sobre una copia).
  */
-import { MONOTRIBUTO_TABLE } from './seed';
+import { INVEST_ASSETS, MONOTRIBUTO_TABLE } from './seed';
 import type {
   ActionType,
   Card,
@@ -26,6 +26,8 @@ import type {
   Pocket,
   Product,
   SaleEvent,
+  InvestAsset,
+  InvestRule,
   World,
 } from './types';
 
@@ -415,12 +417,20 @@ const ACTION_NAMES: Record<ActionType, string> = {
   card_purchase: 'comprar con la tarjeta de Beli',
   transfer_to_person: 'mandarle plata a otra persona',
   cancel_subscription: 'dar de baja una suscripción',
+  invest: 'invertir',
 };
 
-export function checkMandate(w: World, type: ActionType, amountUsd: number, opts: { fromGoalPocket?: boolean } = {}): { decision: 'execute' | 'pending' | 'blocked'; rule: string } {
+export function checkMandate(w: World, type: ActionType, amountUsd: number, opts: { fromGoalPocket?: boolean; fromRule?: boolean } = {}): { decision: 'execute' | 'pending' | 'blocked'; rule: string } {
   const m = w.mandate;
-  const perm = m.permissions[type];
+  const perm = m.permissions[type] ?? 'ask';
   if (perm === 'off') return { decision: 'blocked', rule: `Apagaste el permiso para ${ACTION_NAMES[type]}.` };
+  // Invertir: siempre te lo pregunto, salvo las compras de una inversión automática que ya aprobaste.
+  if (type === 'invest' && !opts.fromRule) return { decision: 'pending', rule: 'Invertir siempre te lo pregunto. Si lo aprobás como inversión automática, después la hago sola cada mes dentro de tus límites.' };
+  if (type === 'invest' && opts.fromRule && m.signed) {
+    if (amountUsd > m.perOperationLimitUsd) return { decision: 'pending', rule: `Supera tu límite de ${usd(m.perOperationLimitUsd)} por operación.` };
+    if (m.usedThisMonthUsd + amountUsd > m.monthlyLimitUsd) return { decision: 'pending', rule: `Me pasaría de los ${usd(m.monthlyLimitUsd)} que puedo mover sola este mes.` };
+    return { decision: 'execute', rule: 'Es la inversión automática que aprobaste, dentro de tus límites.' };
+  }
   if (!m.signed) return { decision: 'pending', rule: 'Todavía no firmaste mis reglas: te pregunto todo antes de hacerlo.' };
   if (perm === 'ask') return { decision: 'pending', rule: `Siempre te pregunto antes de ${ACTION_NAMES[type]}.` };
   // Mover entre apartados no saca plata de la cuenta: solo la ordena.
@@ -452,7 +462,8 @@ type Draft = { payload: OperationPayload; reason: string };
 export function proposeOperation(w: World, draft: Draft): { operation: Operation; cards: Card[] } {
   const base = describe(w, draft.payload);
   const fromGoalPocket = draft.payload.kind === 'card_purchase' && !!draft.payload.pocketId;
-  const check = checkMandate(w, base.type, base.amountUsd, { fromGoalPocket });
+  const fromRule = draft.payload.kind === 'invest_buy' && !!draft.payload.ruleId;
+  const check = checkMandate(w, base.type, base.amountUsd, { fromGoalPocket, fromRule });
   const op: Operation = {
     id: newId(w, 'op'),
     status: check.decision === 'execute' ? 'executed' : check.decision,
@@ -510,6 +521,23 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
       if (bill.paidThisMonth) throw new EngineError('already_paid', `${bill.name} ya está pago este mes.`);
       if (bill.amount.amount > w.balances.ARS) throw new EngineError('insufficient_funds', `No hay pesos suficientes para pagar ${bill.name}.`);
       return { type: 'pay_bill', title: `Pagué ${bill.name} (${bill.provider})`, proposal: `Pagar ${bill.name} (${bill.provider})`, amount: bill.amount, amountUsd: toUsd(bill.amount, w), from: 'Tu cuenta en pesos', to: bill.provider };
+    }
+    case 'invest_setup':
+    case 'invest_buy': {
+      const asset = investAsset(p.assetId);
+      const amount = round2(p.amountUsd);
+      if (!(amount > 0)) throw new EngineError('invalid_amount', 'El monto tiene que ser mayor a cero.');
+      if (amount > w.balances.USD + 0.001) throw new EngineError('insufficient_funds', `No alcanzan tus dólares libres (${usd(w.balances.USD)}) para invertir ${usd(amount)}.`);
+      const setup = p.kind === 'invest_setup';
+      return {
+        type: 'invest',
+        title: setup ? `Invertir ${usd(amount)} por mes en ${asset.name}` : `Compré ${usd(amount)} de ${asset.name}`,
+        proposal: setup ? `Invertir ${usd(amount)} por mes en ${asset.name}` : `Comprar ${usd(amount)} de ${asset.name}`,
+        amount: { currency: 'USD', amount },
+        amountUsd: amount,
+        from: 'Tu cuenta en dólares',
+        to: asset.name,
+      };
     }
     case 'pay_monotributo': {
       const mono = w.profile.monotributo;
@@ -604,6 +632,19 @@ function execute(w: World, op: Operation): Card[] {
       w.balances.ARS = round2(w.balances.ARS - bill.amount.amount);
       bill.paidThisMonth = true;
       addMovement(w, { title: `${bill.provider} · ${bill.name}`, category: 'servicios', amount: { ...bill.amount, amount: -bill.amount.amount }, operationId: op.id });
+      break;
+    }
+    case 'invest_setup': {
+      // Aprobada la regla: queda activa y hace la primera compra.
+      const asset = investAsset(p.assetId);
+      const rule: InvestRule = { id: newId(w, 'ir'), assetId: asset.id, assetName: asset.name, amountUsd: round2(p.amountUsd), status: 'active', createdAt: w.today, boughtCount: 0, investedUsd: 0 };
+      w.investRules.push(rule);
+      buyAsset(w, rule, op.id);
+      break;
+    }
+    case 'invest_buy': {
+      const rule = p.ruleId ? w.investRules.find((r) => r.id === p.ruleId) : undefined;
+      buyAsset(w, rule ?? { assetId: p.assetId, amountUsd: p.amountUsd }, op.id);
       break;
     }
     case 'pay_monotributo': {
@@ -788,6 +829,50 @@ export function undo(w: World, operationId: string) {
   op.status = 'undone';
   w.movements = w.movements.filter((m) => m.operationId !== op.id);
   return op;
+}
+
+// ── Inversiones automáticas (invest.recurring, propuesta) ────────────────────
+
+export function investAsset(id: string): InvestAsset {
+  const a = INVEST_ASSETS.find((x) => x.id === id.toLowerCase());
+  if (!a) throw new EngineError('unknown_asset', `No conozco el activo "${id}". Opciones: ${INVEST_ASSETS.map((x) => x.id).join(', ')}.`);
+  return a;
+}
+
+/** Compra el activo con dólares libres y lo suma a lo que tiene la persona. */
+function buyAsset(w: World, rule: Pick<InvestRule, 'assetId' | 'amountUsd'> & Partial<InvestRule>, operationId: string) {
+  const asset = investAsset(rule.assetId);
+  const amount = round2(rule.amountUsd);
+  w.balances.USD = round2(w.balances.USD - amount);
+  w.holdings[asset.id] = (w.holdings[asset.id] ?? 0) + amount / asset.priceUsd;
+  if (rule.id) {
+    rule.boughtCount = (rule.boughtCount ?? 0) + 1;
+    rule.investedUsd = round2((rule.investedUsd ?? 0) + amount);
+    rule.lastBoughtMonth = w.today.slice(0, 7);
+  }
+  addMovement(w, { title: `${asset.name} · ${rule.id ? 'inversión automática' : 'compra'}`, category: 'inversion', amount: { currency: 'USD', amount: -amount }, operationId });
+}
+
+/** Ejecuta las inversiones automáticas que todavía no se compraron este mes. */
+export function runInvestRules(w: World): { operations: Operation[]; cards: Card[] } {
+  const month = w.today.slice(0, 7);
+  const operations: Operation[] = [];
+  const cards: Card[] = [];
+  for (const rule of w.investRules.filter((r) => r.status === 'active' && r.lastBoughtMonth !== month)) {
+    try {
+      const r = proposeOperation(w, { payload: { kind: 'invest_buy', assetId: rule.assetId, amountUsd: rule.amountUsd, ruleId: rule.id }, reason: `Tu inversión automática: ${usd(rule.amountUsd)} por mes en ${rule.assetName}.` });
+      operations.push(r.operation);
+      cards.push(...r.cards);
+    } catch {
+      // Si no alcanza la plata, ese mes no se compra; se vuelve a intentar con el próximo cobro.
+    }
+  }
+  return { operations, cards };
+}
+
+/** Lo que Beli compró en cada activo, valuado a precio de hoy. */
+export function investPortfolio(w: World) {
+  return INVEST_ASSETS.filter((a) => (w.holdings?.[a.id] ?? 0) > 0).map((a) => ({ assetId: a.id, name: a.name, units: w.holdings[a.id], valueUsd: round2(w.holdings[a.id] * a.priceUsd) }));
 }
 
 // ── Monotributo (tax.monotributo, propuesta) ────────────────────────────────
