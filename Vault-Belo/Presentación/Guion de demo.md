@@ -129,8 +129,9 @@ Pitch de 5 minutos: la mitad es la demo en vivo. Lo que va entre comillas es lo 
 | Invertir | Finanzas → Mercado → **Que Beli lo arme** → aprobar | «Lo aprobás una vez y Beli compra sola el 1° de cada mes.» |
 | Agente proactivo | Demo → **Resumen del domingo** | «Repasa la semana sin que se lo pidas.» |
 | Belis que negocian | Demo → **Organizar Floripa con Lu y Cami** → abrir la novedad → **Firmar** | «Las Belis de tres amigas en tres países negocian solas. Nada se mueve hasta que firman las tres.» |
-| Dividir un ticket | Air → **Pedile algo a Beli** → **Dividir el ticket del bar** (o subir una foto) → **Pedírselo a Beli** | «La IA lee el ticket, el motor hace las cuentas y cada una aprueba su parte en su moneda.» |
-| Prestar | Air → Pedile algo a Beli → **Prestarle a Cami** → Face ID | «Su Beli le devuelve las cuotas sola.» |
+| Dividir una cuenta, de verdad | Celu 1: Air → **Pedile algo a Beli** → «Dividí la cena de $ 60.000 entre los que estamos» (o foto del ticket) → **Usar Beli Air** → elegir a la otra persona → **Mandar el pedido**. Celu 2 (con Beli abierta): **Pagar con Face ID** | «No hay nadie simulado: son dos cuentas. Beli Air encuentra a quien tiene la app abierta cerca, con la ubicación, como hace Mercado Pago con los comercios. Su Beli le avisa, aprueba con Face ID y la plata se mueve sola en las dos cuentas.» |
+| Plan B: belotag | En la pantalla de con quién → **Por belotag** → escribir el belotag | «Si no aparece cerca, lo buscás por su belotag. A su Beli le llega igual.» |
+| Enviar o prestar | Air → **Enviar dinero** (o «Le presto USD 20…» en Pedile algo a Beli) → elegir a quién → Face ID | «Cuando la otra persona lo acepta, sale de tu cuenta y le llega al instante.» |
 
 ## Conexión real con belo (el «interruptor»)
 La demo corre sobre una cuenta simulada, a propósito: no hace falta poner plata real. Para mostrar que Beli ya habla con el MCP real de belo:
@@ -143,7 +144,7 @@ La demo corre sobre una cuenta simulada, a propósito: no hace falta poner plata
 - **¿Qué pasa si la IA se equivoca?** «El motor de reglas la frena igual: la IA no puede mover plata por fuera de los límites. Y lo que Beli hace sola se deshace durante 24 horas.»
 - **¿Esto usa datos reales?** «No. Es una cuenta simulada que imita los productos de belo, como pide la consigna. Las herramientas tienen los nombres del MCP de belo, así que conectarlo es cambiar lo que hay detrás.»
 - **¿Por qué no invierte sola?** «Que un agente invierta sin preguntar es administración de carteras y necesita un agente registrado en la CNV. Por eso lo aprobás una vez, el rendimiento siempre es "estimado" y las inversiones van con socio CNV.»
-- **¿Belo Air conecta celulares de verdad?** «En la web está simulado y la app lo dice: los navegadores no pueden usar Bluetooth para eso. En la app nativa de belo sería con la conexión entre celulares.»
+- **¿Belo Air conecta celulares de verdad?** «Sí, entre cuentas de verdad. Como el navegador no puede usar Bluetooth, Beli Air usa la ubicación: junta a los que tienen la app abierta a pocos metros en los mismos segundos, igual que Mercado Pago con los comercios cercanos. Si no te encuentra, está el belotag. En la app nativa de belo se sumaría la conexión directa entre celulares.»
 - **¿Está conectado a belo de verdad?** «Sí, al MCP real, con permisos de solo lectura: se los muestro con `/belo-real`. La demo usa una cuenta simulada para no mover plata real; los nombres de las herramientas son los mismos».
 - **¿El Face ID es real?** «En el celular sí, con una passkey. En la demo lo verifica el teléfono; en producción lo verificaría el backend de belo.»
 - **¿Cuánto tardaste?** «Cuatro días, del 25 al 28 de noviembre, con una investigación previa.»
