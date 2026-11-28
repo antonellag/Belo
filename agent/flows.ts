@@ -140,7 +140,11 @@ function applyAnswers(w: World, answers: Answer[]) {
     } else if (questionId === 'q_rent') {
       saveFact(w, /^s[ií]/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
     } else if (questionId === 'q_need') {
-      const n = Number(a.replace(/[^\d]/g, ''));
+      // Puede venir en pesos («$ 930.000») o en dólares, a veces como rango («USD 600 a 900» → el medio).
+      const nums = (a.replace(/\./g, '').match(/\d+/g) ?? []).map(Number);
+      const inUsd = /usd|u\$s|d[oó]lar/i.test(a);
+      const usdNeed = nums.length > 1 ? (nums[0] + nums[1]) / 2 : /m[aá]s de/i.test(a) ? (nums[0] ?? 0) * 1.15 : (nums[0] ?? 0);
+      const n = inUsd ? Math.round((usdNeed * w.fx.usdArsSell) / 1000) * 1000 : Number(a.replace(/[^\d]/g, ''));
       if (n >= 100000 && n <= 20000000) {
         w.profile.monthlyNeedArs = n;
         saveFact(w, `Necesita ${ars(n)} por mes para vivir`, 'pregunta');
