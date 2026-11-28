@@ -49,6 +49,9 @@ export default function Inicio() {
   const [ccy, setCcy] = useState<Currency>('ARS');
   const [sheet, setSheet] = useState(false);
   const { world, latest, unread: unreadChat, unreadNotices, busy, diagnosis } = useBeli();
+  // La home no se muestra hasta saber si ya conociste a Beli: si no, se va directo a la novedad
+  // (antes se veía la home un instante y después saltaba a «Conocé a Beli»).
+  const [checked, setChecked] = useState(!!world && world.stage !== 'new');
   // El globito suma los mensajes de Beli y las notificaciones sin leer.
   const unread = unreadChat + unreadNotices;
   const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
@@ -71,10 +74,15 @@ export default function Inicio() {
   useEffect(() => {
     ensureWorld()
       .then((w) => {
-        if (w.stage === 'new') router.replace('/novedad');
-        else if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => toast.show('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
+        if (w.stage === 'new') {
+          router.replace('/novedad');
+          return;
+        }
+        setChecked(true);
+        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => toast.show('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
       })
       .catch(() => {
+        setChecked(true);
         setSummary({ status: 'error' });
         setMoves({ status: 'error' });
       });
@@ -113,6 +121,8 @@ export default function Inicio() {
   if (!notes.length) notes.push({ key: 'hello', title: 'Beli', text: 'Estoy mirando tu cuenta…', happy: false, to: '/beli' });
 
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
+
+  if (!checked) return <View style={styles.root} />;
 
   return (
     <View style={styles.root}>
