@@ -23,7 +23,6 @@ const CCY: Record<Ccy, { code: string; symbol: string; name: string; dec: number
 const fmt = (c: Ccy, n: number) => `${CCY[c].symbol} ${formatNumber(n, CCY[c].dec)}`;
 
 /** Personas de la demo que "acercan su celular" y pagan la solicitud. */
-const PAYERS = ['Lucía Fernández', 'Martín Gómez', 'Carolina Ríos', 'Juli Benítez', 'Tomás Acosta', 'Sofi Herrera', 'Nico Paz', 'Vale Castro', 'Fede Luna', 'Agus Ríos'];
 /** En monto abierto, lo que elige pagar cada persona en la demo. */
 const OPEN_AMOUNT: Record<Ccy, number> = { ARS: 15000, USD: 20 };
 
@@ -76,7 +75,8 @@ export default function AirSolicitar() {
 
   // Con monto cerrado, el pedido sale como QR para que otro celular lo pague de verdad.
   const start = () => {
-    if (mode === 'open') return simulate();
+    // Monto abierto: lo arma Beli con la gente cerca o por belotag.
+    if (mode === 'open') return router.push({ pathname: '/air/pedido', params: { texto: 'Quiero cobrarles a los que están conmigo.' } });
     setPaid([]);
     setCode('');
     setCodeError(null);
@@ -109,32 +109,7 @@ export default function AirSolicitar() {
     }
   };
 
-  // Simulación de la demo (un solo celular): cada tanto alguien acerca su celular y paga.
-  const simulate = () => {
-    setSimulating(true);
-    setStep('waiting');
-    setPaid([]);
-    const pay = (i: number) => {
-      const t = setTimeout(async () => {
-        setFound(true);
-        const value = Math.round(each * 100) / 100;
-        try {
-          await beli.airReceive(ccy, value, PAYERS[i]);
-          setPaid((p) => [...p, { name: PAYERS[i], amount: value }]);
-        } catch {
-          // Si el backend no responde, la solicitud sigue esperando.
-        }
-        const t2 = setTimeout(() => {
-          setFound(false);
-          if (i + 1 < payers) pay(i + 1);
-          else setStep('done');
-        }, 1400);
-        timers.current.push(t2);
-      }, i === 0 ? 5000 : 3000);
-      timers.current.push(t);
-    };
-    pay(0);
-  };
+
 
   const cancel = () => {
     timers.current.forEach(clearTimeout);
@@ -200,7 +175,7 @@ export default function AirSolicitar() {
                   {codeError}
                 </AppText>
               ) : null}
-              <Button variant="link" label="Simular que alguien paga (demo con un solo celular)" onPress={() => { setRequest(null); simulate(); }} />
+              <Button variant="link" label="Cobrar con Beli Air o por belotag" onPress={() => router.push({ pathname: '/air/pedido', params: { texto: `Cobrales ${fmt(ccy, request.amount)} a cada uno.` } })} />
             </View>
           ) : null}
           {paid.length ? (

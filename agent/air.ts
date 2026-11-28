@@ -54,7 +54,7 @@ Si pide algo que no sea dividir, hacer una vaquita o prestar plata, es unclear.`
 /** Sin IA: palabras clave y el primer monto que aparezca. */
 export function intentByKeywords(text: string): Intent {
   const t = norm(text);
-  const kind: Intent['kind'] = /prest/.test(t) ? 'loan' : /(vaquita|cobrales|cobrale|juntemos|pongan|ponga cada|cada una pone|pozo)/.test(t) ? 'pool' : /(divid|ticket|cuenta|entre (las|nosotras|lu|cami)|a medias)/.test(t) ? 'split' : 'unclear';
+  const kind: Intent['kind'] = /prest/.test(t) ? 'loan' : /(vaquita|cobrales|cobrale|juntemos|pongan|ponga cada|cada un[oa] pone|pozo)/.test(t) ? 'pool' : /(divid|ticket|cuenta|entre (las|los|nosotr[oa]s|todos|todas|lu|cami)|a medias)/.test(t) ? 'split' : 'unclear';
   const currency: Currency = /(usd|u\$s|dolar)/.test(t) ? 'USD' : 'ARS';
   const m = t.match(/(\d[\d.]*(?:,\d+)?)\s*(mil|lucas|k)?/);
   let amount = m ? Number(m[1].replace(/\./g, '').replace(',', '.')) : 0;
@@ -189,4 +189,57 @@ export function collectLoanInstallments(w: World): string[] {
     out.push(`La Beli de ${loan.name} te devolvió la cuota ${n} de ${loan.installments.length} del préstamo (${fmt(loan.currency, next.amount)}).`);
   }
   return out;
+}
+
+// ── Belo Air de verdad: entender el pedido sin suponer quiénes están ─────────
+
+/** Lo que Beli entendió de un pedido. Las personas las elige quien pide (cerca por Air o por belotag). */
+export type AirIntent =
+  | { kind: 'unclear'; question: string; engine: 'claude' | 'guion' }
+  | { kind: 'split' | 'pool' | 'loan'; purpose: string; currency: Currency; amount: number; installments: number; ticket?: { store: string; totalArs: number; items: { name: string; amountArs: number }[] }; engine: 'claude' | 'guion' };
+
+const OPEN_INTENT_TOOL: Anthropic.Beta.Messages.BetaTool = {
+  name: 'entender_pedido',
+  description: 'Devuelve qué pidió la persona por Belo Air.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      kind: { type: 'string', enum: ['split', 'pool', 'loan', 'unclear'], description: 'split: dividir un gasto entre los que están. pool: vaquita, cada uno pone un monto. loan: la persona le presta plata a alguien. unclear: no se entiende o es otra cosa.' },
+      purpose: { type: 'string', description: 'Para qué es, en pocas palabras (ej.: "la cena", "el asado del sábado"). Vacío si no lo dice.' },
+      currency: { type: 'string', enum: ['ARS', 'USD'] },
+      amount: { type: 'number', description: 'split: el total a dividir. pool: lo que pone CADA uno. loan: lo que presta. 0 si no lo dice. En números, sin separadores.' },
+      installments: { type: 'number', description: 'Solo loan: en cuántas cuotas se lo devuelven (1 si no lo dice).' },
+      question: { type: 'string', description: 'Solo unclear: una pregunta corta para entender el pedido.' },
+    },
+    required: ['kind', 'purpose', 'currency', 'amount', 'installments'],
+  },
+};
+
+const OPEN_INTENT_SYSTEM = `Sos Beli, el asistente de belo. La persona te hace un pedido para hacer con gente que tiene cerca (o que va a buscar por su belotag): dividir un gasto, armar una vaquita o prestar plata.
+Entendé el pedido. No inventes montos: si no dice un monto, poné 0. "mil" o "lucas" son miles de pesos (ej.: "15 lucas" = 15000). Los nombres de las personas no importan: las elige después en la app.
+Si pide algo que no sea dividir, hacer una vaquita o prestar plata, es unclear.`;
+
+export async function understandAir(world: World, input: { instruction: string; image?: { data: string; mediaType: string }; sampleTicket?: boolean }): Promise<AirIntent> {
+  const instruction = input.instruction.trim().slice(0, 400);
+  if (input.image || input.sampleTicket) {
+    const s = await splitTicket(world, { instruction, image: input.image });
+    if (!(s.ticket.totalArs > 0)) return { kind: 'unclear', question: 'No pude leer el total del ticket. ¿Me decís cuánto fue?', engine: s.engine };
+    const purpose = s.ticket.store && s.ticket.store !== 'Ticket' ? s.ticket.store : 'el ticket';
+    return { kind: 'split', purpose, currency: 'ARS', amount: s.ticket.totalArs, installments: 1, ticket: { store: s.ticket.store, totalArs: s.ticket.totalArs, items: s.ticket.items.map((i) => ({ name: i.name, amountArs: i.amountArs })) }, engine: s.engine };
+  }
+  if (!instruction) return { kind: 'unclear', question: 'Contame qué querés hacer: dividir un gasto, una vaquita o prestar plata.', engine: 'guion' };
+  let it: Omit<Intent, 'who'>;
+  let engine: 'claude' | 'guion' = 'guion';
+  try {
+    const r = await extract<Omit<Intent, 'who'>>({ system: OPEN_INTENT_SYSTEM, content: [{ type: 'text', text: `Pedido: «${instruction}»` }], tool: OPEN_INTENT_TOOL });
+    it = { ...r, currency: r.currency === 'USD' ? 'USD' : 'ARS', amount: Number(r.amount) || 0, purpose: String(r.purpose ?? '').slice(0, 40) };
+    engine = 'claude';
+  } catch (e) {
+    if (!(e instanceof AgentUnavailable)) throw e;
+    it = intentByKeywords(instruction);
+  }
+  if (it.kind === 'unclear') return { kind: 'unclear', question: it.question || '¿Querés dividir un gasto, hacer una vaquita o prestarle plata a alguien?', engine };
+  if (!(it.amount > 0)) return { kind: 'unclear', question: it.kind === 'split' ? '¿Cuánto fue? Decime el total, o sacale una foto al ticket.' : it.kind === 'loan' ? '¿Cuánto querés prestar?' : '¿Cuánto pone cada uno?', engine };
+  if (it.amount > MAX[it.currency]) return { kind: 'unclear', question: `Entendí ${fmt(it.currency, it.amount)}: es mucho para un pedido así. ¿Me decís el monto de nuevo?`, engine };
+  return { kind: it.kind, purpose: it.purpose, currency: it.currency, amount: it.amount, installments: it.kind === 'loan' ? Math.min(12, Math.max(1, Math.round(it.installments || 1))) : 1, engine };
 }

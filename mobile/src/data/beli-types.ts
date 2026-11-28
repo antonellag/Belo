@@ -584,3 +584,8 @@ export type Decision =
   | { type: 'card_top_up'; amountUsd: number }
   | { type: 'watch_product'; productId: string; targetUsd: number; pocketId?: string }
   | { type: 'set_color'; color: string };
+
+/** Belo Air de verdad: lo que Beli entendió de un pedido (igual que AirIntent en agent/air.ts). */
+export type AirIntent =
+  | { kind: 'unclear'; question: string; engine: 'claude' | 'guion' }
+  | { kind: 'split' | 'pool' | 'loan'; purpose: string; currency: Currency; amount: number; installments: number; ticket?: { store: string; totalArs: number; items: { name: string; amountArs: number }[] }; engine: 'claude' | 'guion' };
