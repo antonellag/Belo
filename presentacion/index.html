@@ -6,7 +6,7 @@
 <title>Belo, la app que te conoce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&family=Figtree:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* Presentación narrativa: intro con cubo de vidrio líquido que se convierte en Beli, después capítulos con scroll (texto gigante fino, teléfono 3D fijo, reveals). */
 :root{
@@ -356,7 +356,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 /* tarjeta */
 .cardwrap{perspective:1200px; display:grid; place-items:center}
 .bcard{position:relative; width:min(460px,86vw); aspect-ratio:1.586; border-radius:32px; padding:28px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; transition:transform .2s ease-out;
-  background:radial-gradient(120% 90% at 0% 0%, rgba(162,123,255,.6), transparent 55%), radial-gradient(90% 80% at 100% 100%, rgba(43,245,180,.38), transparent 60%), linear-gradient(135deg,#1C1830,#0C0A14);
+  background:radial-gradient(120% 90% at 0% 0%, rgba(162,123,255,.55), transparent 55%), radial-gradient(110% 95% at 100% 100%, rgba(43,245,180,.62), transparent 64%), radial-gradient(60% 60% at 20% 110%, rgba(43,245,180,.22), transparent 70%), linear-gradient(135deg,#1C1830,#0C0A14);
   border:1px solid var(--edge-2); box-shadow:0 50px 90px -40px rgba(106,28,255,.9)}
 .bcard::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%); animation:sheen 4.5s ease-in-out infinite}
 @keyframes sheen{0%,100%{transform:translateX(-60%)} 50%{transform:translateX(60%)}}
@@ -442,6 +442,191 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
 }
+
+/* ================= Tema belo =================
+   Alineado con belo.app: Inter en negrita, fondo negro liso, tarjetas grises lisas y muy redondeadas,
+   botones en pastilla (blanco o violeta), la sonrisa de belo arriba de los títulos y nada de vidrio ni brillos. */
+:root{
+  --bg:#0F0F0F; --bg-2:#151515; --card:#1A1A1A; --card-2:#222222; --ink:#F2F2F2; --muted:#A3A3A3; --dim:#6B6B6B;
+  --glass:var(--card); --glass-2:#262626; --edge:rgba(255,255,255,.06); --edge-2:rgba(255,255,255,.12);
+  --violet:#5818D7; --violet-2:#9B7BFF; --belo-violet:#5818D7;
+  --display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --smile:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 18'><path d='M4 4c7 9 45 9 52 0' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>");
+}
+body{background:var(--bg); font-size:16px; letter-spacing:-.01em}
+.beam{display:none}
+.lead{color:#BDBDBD; font-weight:500}
+.giant{font-weight:700; letter-spacing:-.045em; line-height:1}
+.big{font-weight:700; letter-spacing:-.04em; line-height:1.04; font-size:clamp(2.1rem,4.8vw,4.6rem)}
+.mid{font-weight:700; letter-spacing:-.03em; line-height:1.12}
+.vio{color:var(--violet-2)}
+.hero-title{font-weight:500; letter-spacing:-.05em; font-size:clamp(2.2rem, 14.8cqi, 9rem)}
+/* Con Inter, «que te conoce.» mide ~6,5 veces la letra: 14,8 % del ancho de la columna deja un margen. */
+.hero-title b{font-weight:700}
+/* Etiquetas: sin letra de código ni mayúsculas, como belo. */
+.mono{font-family:var(--ui); font-size:.88rem; letter-spacing:0; text-transform:none; font-weight:600; color:var(--muted)}
+.chap-head{gap:14px}
+.split > div > .mono:first-child::before, .hscroll .stick > .wrap > .mono::before{content:""; display:block; width:46px; height:14px; background:var(--smile) left center/contain no-repeat; margin-bottom:18px}
+.chap-head::before{content:""; width:46px; height:14px; background:var(--smile) center/contain no-repeat; margin-bottom:6px}
+/* Tarjetas lisas. */
+.glass{background:var(--card); border:1px solid var(--edge); backdrop-filter:none; -webkit-backdrop-filter:none; border-radius:28px}
+.card p, .mcard p, .persona ul{color:#BDBDBD}
+.chip{background:var(--card-2); border:0}
+/* Botones en pastilla. */
+.btn{padding:16px 30px; font-weight:600}
+.btn.pri{background:#fff; color:#000}
+.btn.sec{background:var(--belo-violet); color:#fff; border:0}
+.enter{background:#fff; color:#000; font-weight:600}
+/* Números y títulos de tarjetas en negrita. */
+.stat b, .metric b{font-weight:700; letter-spacing:-.04em}
+.mcard h3, .tl h3{font-weight:700; letter-spacing:-.03em}
+.fstep h3{font-weight:700; letter-spacing:-.045em; line-height:1}
+.words p{font-weight:700; letter-spacing:-.04em}
+.receipt .net b{font-weight:700}
+.hello{font-weight:600}
+#pre .count{font-weight:700}
+.fstep .act, .lvl, .sev, .tool, .flag, .tl .why b, .diff div b, .chapters a span, .compare .tagL, .compare .tagR, .receipt .h b, .bcard .r{font-family:var(--ui); letter-spacing:0; text-transform:none; font-weight:600}
+.tool{background:rgba(91,31,230,.22); border:0; color:#C9B8FF}
+.tool.new{background:rgba(43,245,180,.14); border:0}
+/* Sin brillos de colores alrededor. */
+.hero-beli, .beli-big{filter:none}
+.mcard.cn{background:var(--card)}
+.mcard.us{background:linear-gradient(160deg, #5818D7, #2A0E7A); border-color:transparent}
+.phone{box-shadow:0 0 0 1px #2A2A2A, 0 40px 80px -40px rgba(0,0,0,.8)}
+.compare{box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.bcard{box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.pill{background:var(--card); border:1px solid var(--edge-2); backdrop-filter:none}
+.chapters{background:var(--card); backdrop-filter:none}
+/* Banner violeta con ilustración de belo (como los de belo.app). */
+.banner{position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center; padding:44px 48px; border-radius:32px; overflow:hidden; background:radial-gradient(90% 120% at 15% 110%, #7B3DFF 0%, transparent 60%), linear-gradient(160deg,#5818D7 0%,#2A0E7A 100%); margin-top:56px}
+.banner::before{content:""; position:absolute; right:48px; top:34px; width:40px; height:12px; background:var(--smile) center/contain no-repeat}
+.banner h3{font-size:clamp(1.6rem,3vw,2.6rem); font-weight:700; letter-spacing:-.035em; line-height:1.08}
+.banner p{color:#E4DDFF; margin-top:10px; max-width:48ch}
+.banner img{width:min(280px,30vw); height:auto; display:block; margin-block:-30px}
+@media (max-width:760px){ .banner{grid-template-columns:1fr; padding:32px 26px} .banner img{justify-self:center; width:min(240px,60vw); margin:0} }
+
+/* Intro: el cubo pasa a ser un ícono violeta liso, como el de la app de belo (sin vidrio ni aura). */
+#intro{background:var(--bg)}
+.aura, .halo, .gloss, .light, .spec, .rim, .arc, .frost{display:none}
+.cube{background:linear-gradient(160deg,#5818D7,#3A10B8); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.cube .blobs{opacity:.25}
+.cube.morph{box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.runbar{background:var(--card); border:1px solid var(--edge)}
+.seg{background:var(--card); border:1px solid var(--edge)}
+
+/* ================= Toques de mowa.studio, con los colores de belo =================
+   Líneas de columnas de fondo, cinta de texto, títulos que suben desde una máscara,
+   listas numeradas con flecha en círculo y efectos suaves al pasar el mouse. */
+.gridlines{position:fixed; inset:0; z-index:0; pointer-events:none; display:flex; justify-content:center}
+.gridlines i{flex:1; max-width:calc(1320px/6); border-left:1px solid rgba(255,255,255,.035)}
+.gridlines i:last-child{border-right:1px solid rgba(255,255,255,.035)}
+/* Cinta que se desliza sola. */
+.marquee{position:relative; z-index:1; overflow:hidden; border-block:1px solid var(--edge-2); padding-block:22px; margin-top:24px}
+.marquee .tr{display:flex; width:max-content; gap:56px; animation:marq 38s linear infinite}
+.marquee span{font-size:clamp(1.6rem,3.4vw,3.2rem); font-weight:700; letter-spacing:-.04em; white-space:nowrap; display:inline-flex; align-items:center; gap:56px}
+.marquee span::after{content:""; width:46px; height:14px; background:var(--smile) center/contain no-repeat; opacity:.9}
+.marquee span.o{-webkit-text-stroke:1.2px rgba(255,255,255,.55); color:transparent}
+@keyframes marq{to{transform:translateX(-50%)}}
+/* Títulos: suben desde una máscara, línea por línea. */
+html.js .big[data-r], html.js .giant[data-r]{opacity:1; transform:none; clip-path:inset(0 0 100% 0); translate:0 .35em; transition:clip-path 1.1s cubic-bezier(.7,0,.2,1), translate 1.1s cubic-bezier(.7,0,.2,1)}
+html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -.25em -.2em); translate:0 0}
+/* Flecha en círculo. */
+.arrow{display:inline-grid; place-items:center; width:46px; height:46px; border-radius:50%; border:1px solid var(--edge-2); font-size:1.1rem; transition:background .3s, color .3s, transform .4s cubic-bezier(.2,.8,.2,1), border-color .3s; flex:none}
+.arrow::before{content:"↗"}
+.banner .arrow{position:absolute; right:28px; bottom:28px; border-color:rgba(255,255,255,.35)}
+.banner:hover .arrow{background:#fff; color:#000; transform:rotate(45deg)}
+.me::after{content:"↗"; font-size:.9rem; color:var(--muted); transition:transform .3s}
+.me:hover::after{transform:translate(2px,-2px); color:var(--ink)}
+/* Lista numerada (agentes): filas con línea fina, número, título, texto, etiqueta y flecha. */
+.agents.rows{display:block; counter-reset:row; border-top:1px solid var(--edge-2); margin-top:28px}
+.agents.rows .card{counter-increment:row; display:grid; grid-template-columns:70px minmax(0,1.1fr) minmax(0,1fr) 46px; grid-template-areas:"n t p a" "n t tag a"; gap:6px 28px; align-items:center; padding:30px 8px; background:none; border:0; border-bottom:1px solid var(--edge-2); border-radius:0; transition:background .35s, padding .35s}
+.agents.rows .card::before{content:counter(row, decimal-leading-zero); grid-area:n; color:var(--muted); font-weight:600; font-size:.95rem}
+.agents.rows .card h3{grid-area:t; font-size:clamp(1.5rem,2.6vw,2.4rem)}
+.agents.rows .card p{grid-area:p; align-self:end}
+.agents.rows .card .mono{grid-area:tag; justify-self:start; align-self:start; font-size:.78rem; padding:5px 11px; border-radius:999px; background:var(--card-2); color:var(--ink)}
+.agents.rows .card::after{content:"↗"; grid-area:a; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; border:1px solid var(--edge-2); transition:background .3s, color .3s, transform .4s cubic-bezier(.2,.8,.2,1)}
+.agents.rows .card:hover{background:rgba(255,255,255,.025); padding-inline:20px}
+.agents.rows .card:hover::after{background:var(--violet); border-color:var(--violet); color:#fff; transform:rotate(45deg)}
+@media (max-width:760px){ .agents.rows .card{grid-template-columns:44px minmax(0,1fr) 40px; grid-template-areas:"n t a" "n p a" "n tag a"} .agents.rows .card::after{width:40px; height:40px} }
+/* Tarjetas: se elevan un poco al pasar el mouse. */
+.card.glass, .stat.glass, .metric.glass, .mcard{transition:transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s}
+.card.glass:hover, .stat.glass:hover, .metric.glass:hover, .mcard:hover{transform:translateY(-6px); border-color:rgba(255,255,255,.16)}
+/* Botones magnéticos (se mueven un poco hacia el cursor; ver el script). */
+.btn, .me, .enter{will-change:transform; transition:transform .35s cubic-bezier(.2,.8,.2,1), background .3s, color .3s}
+.btn.pri:hover{background:var(--mint); color:#03140E}
+.btn.sec:hover{background:#6A2BF0}
+/* Barra de arriba en pastillas, como mowa, con un fondo que se funde para que no se pise con el contenido. */
+.top{background:linear-gradient(var(--bg) 55%, rgba(15,15,15,0))}
+.top-right .mono{padding:8px 14px; border-radius:999px; border:1px solid var(--edge-2); background:rgba(15,15,15,.7)}
+.me{background:rgba(15,15,15,.7)}
+@media (prefers-reduced-motion: reduce){ .marquee .tr{animation:none} html.js .big[data-r], html.js .giant[data-r]{clip-path:none; translate:none} }
+
+/* Capturas reales dentro del teléfono: debajo de la isla, para que no tape el encabezado. */
+.shotimg{position:absolute; left:0; right:0; top:38px; width:100%; height:calc(100% - 38px); object-fit:cover; object-position:top; display:block}
+.scr, .compare .after{background:#0F0F0F}
+
+/* Intro: una bola 3D oscura que se deforma sola y reacciona al mouse (como mowa.studio), con un borde violeta belo.
+   El código va chiquito al costado. Al entrar, la bola se achica y aparece Beli. */
+.cubewrap[hidden]{display:none}
+.introrow{display:flex; align-items:center; justify-content:center; gap:clamp(24px,5vw,72px)}
+.blobwrap{position:relative; width:min(560px,72vw); aspect-ratio:1; display:grid; place-items:center}
+/* El lienzo es más grande que la bola (y transparente) para que las puntas no se corten al tocarla. */
+#blob{position:absolute; left:-40%; top:-40%; width:180%; height:180%; display:block; pointer-events:none; transition:opacity .8s ease, transform 1.2s cubic-bezier(.7,0,.2,1)}
+.blob-fallback{position:absolute; inset:14%; border-radius:50%; background:radial-gradient(circle at 62% 38%, #3a3a44 0%, #121216 38%, #050507 70%); box-shadow:0 0 80px -20px #5818D7; display:none}
+.no-webgl .blob-fallback{display:block} .no-webgl #blob{display:none}
+.beli-intro{position:relative; z-index:2; opacity:0; transition:opacity .55s ease}
+.blobwrap.beli .beli-intro{opacity:1}
+.no-webgl .blobwrap.beli .blob-fallback{opacity:0; transition:opacity .5s}
+.term.mini{position:relative; inset:auto; width:260px; padding:0; font-size:.74rem; line-height:1.8; color:rgba(255,255,255,.6); text-shadow:none; opacity:.95; transition:opacity .5s}
+.term.mini .dots{display:none}
+.term.mini .k{color:var(--mint)}
+.term.mini{transition:opacity .5s, width .8s cubic-bezier(.7,0,.2,1), margin .8s}
+.entered .term.mini{opacity:0; width:0; margin-right:calc(-1 * clamp(24px,5vw,72px)); overflow:hidden; white-space:nowrap}
+@media (max-width:760px){ .introrow{flex-direction:column-reverse; gap:8px} .term.mini{width:auto; text-align:center; font-size:.66rem} .blobwrap{width:min(420px,86vw)} }
+
+/* Ilustración del banner más grande, saliéndose de la tarjeta (como en la app). */
+.banner{overflow:visible}
+.banner img{width:min(470px,38vw); margin-block:-150px -70px; margin-right:-10px; filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)); transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.banner:hover img{transform:translateY(-8px) rotate(-2deg)}
+.banner::before{z-index:2}
+@media (max-width:760px){ .banner img{width:min(300px,72vw); margin:-70px auto -10px} }
+
+/* La persona es Anto, con su foto. */
+img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
+
+/* Belo Air: dos celus que se pasan energía verde (SVG animado). */
+.airband{position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:32px; align-items:center; margin-top:18px; padding:40px 44px; border-radius:32px; background:radial-gradient(70% 90% at 80% 50%, rgba(43,245,180,.14), transparent 70%), var(--card); border:1px solid var(--edge)}
+.airband::before{content:""; position:absolute; right:40px; top:30px; width:40px; height:12px; background:var(--smile) center/contain no-repeat}
+.airtext h3{font-size:clamp(1.6rem,3vw,2.6rem); font-weight:700; letter-spacing:-.035em; line-height:1.08; margin-top:8px}
+.airtext p{color:#BDBDBD; margin-top:12px; max-width:46ch}
+.airtext p b{color:var(--ink)}
+.airchips{display:grid; gap:8px; margin-top:20px}
+.airchips span{font-size:.9rem; color:#BDBDBD; padding:10px 14px; border-radius:14px; background:var(--card-2); transition:transform .3s, background .3s}
+.airchips span b{color:var(--mint); margin-right:6px}
+.airchips span:hover{transform:translateX(6px); background:#2a2a2a}
+.airart{width:100%; height:auto; overflow:visible}
+.airart .pl{animation:tiltL 3.6s ease-in-out infinite} .airart .pr{animation:tiltR 3.6s ease-in-out infinite}
+@keyframes tiltL{0%,100%{transform:translate(92px,150px) rotate(-14deg)} 50%{transform:translate(100px,146px) rotate(-9deg)}} @keyframes tiltR{0%,100%{transform:translate(328px,150px) rotate(14deg)} 50%{transform:translate(320px,146px) rotate(9deg)}}
+.airart .waves path{opacity:0; animation:wave 1.8s ease-out infinite} .airart .waves .w2{animation-delay:.4s}
+@keyframes wave{0%{opacity:0} 30%{opacity:.9} 100%{opacity:0}}
+.airart .spark{transform-origin:210px 150px; animation:spark 1.8s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.6) rotate(0); opacity:.5} 50%{transform:scale(1.15) rotate(45deg); opacity:1}}
+.airart .amt text{font-family:var(--ui)}
+@media (max-width:860px){ .airband{grid-template-columns:1fr; padding:30px 24px} .airart{order:-1; max-width:420px; justify-self:center} }
+@media (prefers-reduced-motion: reduce){ .airart *{animation:none !important} }
+
+/* Antes y después: la captura nueva va debajo de una barra de estado, como la de belo, y así las esquinas
+   redondeadas del celu no tapan el encabezado. Las etiquetas «Hoy» y «Con Beli» van en esa barra. */
+.compare .after .shotimg{top:48px; height:calc(100% - 48px)}
+.compare .after::before{content:"9:41"; position:absolute; z-index:2; top:15px; left:30px; font:600 .8rem var(--ui); color:#fff}
+.compare .after::after{content:""; position:absolute; z-index:2; top:18px; right:28px; width:44px; height:11px; border-radius:3px;
+  background:linear-gradient(90deg,#fff 0 5px,transparent 5px 8px,#fff 8px 13px,transparent 13px 16px,#fff 16px 21px,transparent 21px 26px); opacity:.85}
+.compare .tagL, .compare .tagR{top:12px}
+.compare .tagL{left:50%; translate:-110% 0} .compare .tagR{right:auto; left:50%; translate:10% 0}
+
+/* Las capturas entran enteras (con el menú de abajo): se ajustan al alto y el fondo es el mismo negro de la app. */
+.shotimg{object-fit:contain; object-position:center top}
+.scr, .compare .after{background:#050507}
 </style>
 </head>
 <body class="locked">
@@ -456,11 +641,14 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 <!-- Intro -->
 <div id="intro" role="dialog" aria-label="Intro">
   <div class="stagefx">
-    <div class="cubewrap" id="cubewrap">
+    <div class="introrow">
+    <div class="term mini" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
+    <div class="blobwrap" id="blobwrap"><canvas id="blob" aria-hidden="true"></canvas><div class="blob-fallback" aria-hidden="true"></div><div class="beli-intro" id="beliIntro"></div></div>
+    </div>
+    <div class="cubewrap" id="cubewrap" hidden>
     <div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cube" id="cube">
       <div class="bodyfill"></div>
-      <div class="term" id="term"><div class="dots"><i></i><i></i><i></i></div><div id="typed"></div></div>
       <div class="face" aria-hidden="true"><svg viewBox="0 0 100 100">
         <defs><filter id="introGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <g class="eo" fill="#fff" filter="url(#introGlow)"><rect x="32" y="37" width="9.5" height="16" rx="4.75"/><rect x="58.5" y="37" width="9.5" height="16" rx="4.75"/></g>
@@ -484,6 +672,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
 <header class="top"><div class="wrap"><img class="logo" src="assets/belo-logo.png" alt="belo"><div class="top-right"><span class="mono">Hackatón · agentic banking</span><a class="me glass" href="https://www.antonellagonzalez.com" target="_blank" rel="noopener" aria-label="Conoceme: la web de Antonella González (se abre en otra pestaña)"><img src="assets/anto.jpg" alt="" width="28" height="28"><span>Conoceme</span></a></div></div></header>
 
+<div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="main">
   <!-- Hero -->
   <section class="hero" id="inicio" data-chap="Inicio">
@@ -497,6 +686,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
       <div class="hero-beli" data-r="3" id="heroBeli"></div>
     </div>
   </section>
+  <div class="marquee" aria-hidden="true"><div class="tr"><span>Agentic banking</span><span class="o">Multimoneda</span><span>Freelancers</span><span class="o">MCP de belo</span><span>Sueldo propio</span><span class="o">Beli</span><span>Agentic banking</span><span class="o">Multimoneda</span><span>Freelancers</span><span class="o">MCP de belo</span><span>Sueldo propio</span><span class="o">Beli</span></div></div>
 
   <!-- 01 Belo hoy -->
   <section class="chap" id="hoy" data-chap="01 · Belo hoy">
@@ -554,7 +744,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <article class="card glass" data-r="3"><span class="sev m">La barrera</span><h3>77%</h3><p>teme darle permiso a un agente para mover su plata. El control tiene que estar a la vista.</p></article>
       </div>
       <div class="persona glass" data-r>
-        <div class="avatar">C</div>
+        <img class="avatar" src="assets/anto-lg.jpg" alt="Anto">
         <div><span class="mono">Para quién</span><h3 class="mid" style="margin-top:6px">Anto, diseñadora freelance</h3>
           <ul><li>Cobra en dólares de clientes de Miami, Madrid y Austin.</li><li>Un mes cobra 3 veces más que otro y nunca sabe cuánto va a entrar.</li><li>Es monotributista y no sabe cuánto separar ni cuándo se pasa de categoría.</li><li>No tiene aguinaldo, vacaciones pagas ni colchón.</li></ul></div>
       </div>
@@ -666,6 +856,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <p class="lead" data-r="4" style="font-size:.95rem">Siempre pregunta antes de mandar plata a otra persona, gastar fuera de límites o cambiar el plan.</p>
       </div>
     </div>
+    <div class="wrap"><div class="banner" data-r><div><h3>Tu plata separada,<br>trabajando sola.</h3><p>El sueldo, las metas y el colchón viven en las alcancías de belo. Beli llena cada una cuando cobrás y la Beli Card paga lo de todos los meses.</p></div><img src="assets/ilus/alcancia-holograma.webp" alt="" loading="lazy"><span class="arrow" aria-hidden="true"></span></div></div>
   </section>
 
   <!-- 09 Beli funciona de verdad -->
@@ -708,7 +899,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     <div class="wrap">
       <div class="chap-head"><span class="mono" data-r>10 · Agentes que trabajan por vos</span><h2 class="big" data-r="2">Beli no espera<br><span class="vio">a que le preguntes.</span></h2>
         <p class="lead" data-r="3">Cada uno resuelve un dolor real de quien cobra en dólares y no tiene jefe. Todos dentro de las mismas reglas.</p></div>
-      <div class="grid3 agents">
+      <div class="agents rows">
         <div class="card glass" data-r><span class="mono">plan · cobros</span><h3 class="mid">Sueldo propio</h3><p>Llega un cobro de USD 1.500 y Beli lo reparte sola: impuestos, reservas, metas y colchón. Tu sueldo en pesos espera tu OK.</p></div>
         <div class="card glass" data-r="2"><span class="mono">tax.monotributo</span><h3 class="mid">Monotributo</h3><p>Paga la cuota desde tu apartado Impuestos y vigila el tope: «estás al 99% de la D; en enero te conviene la E».</p></div>
         <div class="card glass" data-r="3"><span class="mono">invest.recurring</span><h3 class="mid">Inversiones automáticas</h3><p>«Que Beli lo arme»: USD 30 por mes en Bitcoin. Lo aprobás una vez y Beli compra sola el 1°, desde la Beli Card.</p></div>
@@ -716,8 +907,54 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <div class="card glass" data-r="2"><span class="mono">commerce.search</span><h3 class="mid">Compras al mejor precio</h3><p>Cuando juntás para una meta, busca dónde está más barato y te avisa si conviene esperar al Black Friday.</p></div>
         <div class="card glass" data-r="3"><span class="mono">bills.list</span><h3 class="mid">Servicios que suben</h3><p>Si sube el internet, te dice cuánto pesa en tus ingresos y qué ajustar, como dar de baja lo que no usás.</p></div>
       </div>
-      <div class="card glass" data-r style="margin-top:24px"><span class="mono">agents.negotiate · pockets.shared</span><h3 class="mid">Belis que negocian entre países</h3><p>Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman un viaje. Sus Belis negocian solas: pozo en dólar digital, cada una paga en su moneda (Pix, tarjeta belo en reales, dólares) y, si a una no le alcanza, otra le adelanta la diferencia desde su colchón. <b>Nada se mueve hasta que firman las tres.</b> Al volver, las cuentas quedan cerradas y Beli muestra cuánto costó contra transferencias internacionales tradicionales (estimado).</p></div>
-      <div class="card glass" data-r style="margin-top:16px"><span class="mono">belo.air · air.split</span><h3 class="mid">Pedile algo a Beli, con quien tenés cerca</h3><p>Escrito o dictado, por Belo Air: <b>dividir</b> el ticket del bar con una foto («yo pedí la milanesa, lo demás entre las tres»), armar una <b>vaquita</b> («cobrales 15 lucas a cada una para el asado») o <b>prestar con cuotas</b> («le presto USD 20 a Cami y me los devuelve en 2 cuotas»: su Beli las paga sola el 1° de cada mes). La IA entiende el pedido; las cuentas las hace el motor. <b>Cada una aprueba lo suyo con Face ID</b> y paga en su moneda.</p></div>
+      <div class="banner" data-r><div><span class="mono" style="color:#D9CCFF">agents.negotiate · pockets.shared</span><h3 style="margin-top:8px">Belis que negocian<br>entre países.</h3><p>Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman un viaje. Sus Belis negocian solas: pozo en dólar digital, cada una paga en su moneda y, si a una no le alcanza, otra le adelanta la diferencia. <b>Nada se mueve hasta que firman las tres.</b></p></div><img src="assets/ilus/tarjeta-global.webp" alt="" loading="lazy"><span class="arrow" aria-hidden="true"></span></div>
+      <div class="airband" data-r>
+        <div class="airtext">
+          <span class="mono">belo.air · air.split</span>
+          <h3>Pedile algo a Beli,<br>con quien tenés cerca.</h3>
+          <p>Escrito o dictado, por Belo Air. La IA entiende el pedido, las cuentas las hace el motor y <b>cada una aprueba lo suyo con Face ID</b>, en su moneda.</p>
+          <div class="airchips">
+            <span><b>Dividir</b> «yo pedí la milanesa, lo demás entre las tres»</span>
+            <span><b>Vaquita</b> «cobrales 15 lucas a cada una para el asado»</span>
+            <span><b>Prestar</b> «le presto USD 20 a Cami en 2 cuotas»</span>
+          </div>
+        </div>
+        <svg class="airart" viewBox="0 0 420 300" role="img" aria-label="Dos celulares cerca que se pasan energía verde">
+          <defs>
+            <linearGradient id="airFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A2BF0"/><stop offset="1" stop-color="#4512C4"/></linearGradient>
+            <radialGradient id="airDot"><stop offset="0" stop-color="#E9FFF8"/><stop offset=".35" stop-color="#2BF5B4"/><stop offset="1" stop-color="#2BF5B4" stop-opacity="0"/></radialGradient>
+            <filter id="airGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <path id="airPath" d="M128 128 C 175 70, 245 70, 292 128"/>
+            <path id="airPath2" d="M292 168 C 245 222, 175 222, 128 168"/>
+          </defs>
+          <!-- Ondas que salen de cada celu -->
+          <g class="waves" fill="none" stroke="#2BF5B4" stroke-width="2.5" stroke-linecap="round">
+            <path class="w1" d="M196 120 q-10 30 0 60"/><path class="w2" d="M184 108 q-16 42 0 84"/>
+            <path class="w1" d="M224 120 q10 30 0 60"/><path class="w2" d="M236 108 q16 42 0 84"/>
+          </g>
+          <!-- Chispa central -->
+          <g class="spark" filter="url(#airGlow)"><path d="M210 132 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#2BF5B4"/></g>
+          <!-- Energía que va y viene -->
+          <g filter="url(#airGlow)">
+            <circle r="9" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="6" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.45s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="4" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="7" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.35s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath"/></animateMotion></circle><circle r="9" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="5" fill="url(#airDot)"><animateMotion dur="1.8s" begin="0.65s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="7" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.1s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle><circle r="4" fill="url(#airDot)"><animateMotion dur="1.8s" begin="1.55s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#airPath2"/></animateMotion></circle>
+          </g>
+          <!-- Montos que viajan -->
+          <g class="amt"><rect x="-30" y="-13" width="60" height="26" rx="13" fill="#fff"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#0F0F0F">$ 15.000</text><animateMotion dur="3.6s" repeatCount="indefinite" rotate="0"><mpath href="#airPath"/></animateMotion></g>
+          <g class="amt"><rect x="-26" y="-13" width="52" height="26" rx="13" fill="#2BF5B4"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#03140E">USD 20</text><animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" rotate="0"><mpath href="#airPath2"/></animateMotion></g>
+          <g transform="translate(92 150) rotate(-14)" class="aphone pl">
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="#0A0614" transform="translate(4 6)"/>
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="url(#airFace)" stroke="#2BF5B4" stroke-width="2.5"/>
+          <rect x="-16" y="-77" width="32" height="7" rx="3.5" fill="#0A0614" opacity=".7"/>
+          <path d="M-17 4q17 16 34 0" fill="none" stroke="#2BF5B4" stroke-width="7" stroke-linecap="round" filter="url(#airGlow)"/>
+        </g>
+          <g transform="translate(328 150) rotate(14)" class="aphone pr">
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="#0A0614" transform="translate(4 6)"/>
+          <rect x="-46" y="-86" width="92" height="172" rx="22" fill="url(#airFace)" stroke="#2BF5B4" stroke-width="2.5"/>
+          <rect x="-16" y="-77" width="32" height="7" rx="3.5" fill="#0A0614" opacity=".7"/>
+          <path d="M-17 4q17 16 34 0" fill="none" stroke="#2BF5B4" stroke-width="7" stroke-linecap="round" filter="url(#airGlow)"/>
+        </g>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -725,7 +962,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   <section class="chap" id="antes" data-chap="11 · Antes y después">
     <div class="wrap">
       <div class="chap-head"><span class="mono" data-r>11 · Antes y después</span><h2 class="big" data-r="2">La misma belo.<br><span class="accent">Una nueva era.</span></h2>
-        <p class="lead" data-r="3">Arrastrá la línea para comparar. Los colores de belo pasan a ser acento de una versión más premium.</p></div>
+        <p class="lead" data-r="3">Arrastrá la línea para comparar la app de hoy con la app con Beli: la misma belo, con un agente adentro.</p></div>
       <div class="tabs" id="tabs" data-r></div>
       <div class="compare-wrap">
         <div class="compare" id="compare">
@@ -741,22 +978,22 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   </section>
 
   <!-- 12 Identidad -->
-  <section class="chap" id="identidad" data-chap="12 · Nueva identidad">
+  <section class="chap" id="identidad" data-chap="12 · La identidad de belo">
     <div class="wrap">
-      <div class="chap-head"><span class="mono" data-r>12 · Nueva identidad</span><h2 class="big" data-r="2">Negro, vidrio<br><span class="vio">y la sonrisa de siempre.</span></h2>
-        <p class="lead" data-r="3">No borramos la marca: el violeta y la sonrisa menta pasan a ser acentos sobre un negro elegante, con vidrio, bordes redondeados y movimiento. Dirección provisoria, a definir en Figma.</p></div>
+      <div class="chap-head"><span class="mono" data-r>12 · La identidad de belo</span><h2 class="big" data-r="2">Beli es belo.<br><span class="vio">Con su marca, tal como está.</span></h2>
+        <p class="lead" data-r="3">No inventamos una identidad nueva: Beli usa los colores, la letra, la sonrisa y las ilustraciones que belo ya usa en su web y en su app. Se siente parte de belo desde el primer día.</p></div>
       <div class="palette">
-        <div class="sw" style="background:#050507" data-r><b>Negro</b>#050507</div>
-        <div class="sw glass" data-r="2"><b>Vidrio</b>blanco 6–10%</div>
-        <div class="sw" style="background:#6A1CFF" data-r="3"><b>Violeta belo</b>#6A1CFF</div>
+        <div class="sw" style="background:#0F0F0F" data-r><b>Negro</b>#0F0F0F</div>
+        <div class="sw" style="background:#1A1A1A" data-r="2"><b>Tarjetas</b>#1A1A1A</div>
+        <div class="sw" style="background:#5818D7" data-r="3"><b>Violeta belo</b>#5818D7</div>
         <div class="sw" style="background:#2BF5B4; color:#03140E" data-r="4"><b>Sonrisa</b>#2BF5B4</div>
-        <div class="sw" style="background:#F4F2F8; color:#0B0A10" data-r><b>Papel</b>#F4F2F8</div>
-        <div class="sw" style="background:linear-gradient(160deg,#FFC15E,#FF7A6B); color:#1A0805" data-r="2"><b>Avisos</b>ámbar y coral</div>
+        <div class="sw" style="background:#FFFFFF; color:#0F0F0F" data-r><b>Botones</b>blanco</div>
+        <div class="sw" style="background:linear-gradient(160deg,#5818D7,#2A0E7A)" data-r="2"><b>Banners</b>violeta en degradé</div>
       </div>
       <div class="type">
-        <div class="card glass" data-r><span class="sp" style="font-family:var(--display); font-weight:200">Aa</span><b>Outfit</b><p>Títulos grandes y finos, para contar la historia.</p></div>
-        <div class="card glass" data-r="2"><span class="sp" style="font-family:var(--ui); font-weight:800">Aa</span><b>Figtree</b><p>La app: clara, amigable y juvenil.</p></div>
-        <div class="card glass" data-r="3"><span class="sp" style="font-family:var(--mono)">Aa</span><b>Geist Mono</b><p>Etiquetas y lo técnico, como las herramientas del MCP.</p></div>
+        <div class="card glass" data-r><span class="sp" style="font-weight:800; letter-spacing:-.04em">Aa</span><b>Inter, en negrita</b><p>Títulos grandes, cortos y directos, como en belo.app.</p></div>
+        <div class="card glass" data-r="2"><span class="sp" style="display:block; width:84px; height:52px; background:var(--smile) left center/contain no-repeat"></span><b>La sonrisa</b><p>La firma de belo: arriba de cada título y en la cara de Beli.</p></div>
+        <div class="card glass" data-r="3"><img src="assets/ilus/tarjeta-global.webp" alt="" style="height:52px; width:auto"><b>Ilustraciones 3D</b><p>Las de belo, en violeta y menta neón, para banners y novedades.</p></div>
       </div>
     </div>
   </section>
@@ -816,6 +1053,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 <nav class="pill glass hide" id="pill" aria-label="Capítulos"><span class="lbl" id="plbl">Inicio</span><span class="bar"><span id="pbar"></span></span><button class="menu" id="pmenu" aria-label="Ver capítulos">☰</button></nav>
 <div class="chapters glass" id="chapters"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
   document.documentElement.classList.add('js');
@@ -919,10 +1157,83 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   // vidrio líquido que se mueve
   const turb = $('#turb'); let tt = 0;
   (function liquid(){ if (!reduce){ tt += .007; turb.setAttribute('baseFrequency', (0.009 + Math.sin(tt)*0.004).toFixed(4) + ' ' + (0.012 + Math.cos(tt*.8)*0.004).toFixed(4)); } if (!$('#intro').classList.contains('gone')) requestAnimationFrame(liquid); })();
-  // el cubo sigue al puntero
-  const cube = $('#cube');
-  $('#intro').addEventListener('pointermove', e => { if (entered) return; const x = e.clientX/innerWidth - .5, y = e.clientY/innerHeight - .5; cube.style.transform = `rotateY(${x*24}deg) rotateX(${-y*24}deg)`;
-    const r = cube.getBoundingClientRect(); cube.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100).toFixed(1)+'%'); cube.style.setProperty('--my', ((e.clientY-r.top)/r.height*100).toFixed(1)+'%'); });
+  // Bola 3D: esfera con ruido que la deforma; el mouse la gira y, encima, la pone más inquieta.
+  const blobWrap = $('#blobwrap');
+  (function makeBlob(){
+    const canvas = $('#blob');
+    if (!window.THREE){ document.documentElement.classList.add('no-webgl'); return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); } catch(e){ document.documentElement.classList.add('no-webgl'); return; }
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.z = 9.4;
+    const NOISE = `vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;} vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;} vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+      float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
+      vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+      vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+    const uniforms = { uTime:{value:0}, uAmp:{value:.27}, uFreq:{value:1.35}, uSpike:{value:.0}, uMorph:{value:0} };
+    const mat = new THREE.ShaderMaterial({ uniforms,
+      vertexShader: NOISE + `uniform float uTime,uAmp,uFreq,uSpike,uMorph; varying vec3 vN; varying vec3 vP; varying vec3 vL;
+        float disp(vec3 p){ float n = snoise(p*uFreq + vec3(uTime*.22)); float r = snoise(p*uFreq*2.3 - vec3(uTime*.15)); return n*uAmp + abs(r)*uSpike; }
+        // Forma final: el cuerpo de Beli, un cuadrado de esquinas muy redondeadas y un poco aplanado.
+        vec3 bodyP(vec3 p){ vec3 q = normalize(p); float n = 3.4; float k = pow(pow(abs(q.x),n)+pow(abs(q.y),n)+pow(abs(q.z),n), 1./n); return q/k*1.25*vec3(.96,.9,.62); }
+        vec3 getP(vec3 p){ vec3 blob = p + normalize(p)*disp(p)*(1.-uMorph); return mix(blob, bodyP(p), smoothstep(0.,1.,uMorph)); }
+        void main(){ vec3 p = getP(position);
+          vec3 t = normalize(cross(normal, vec3(0.,1.,0.)+.001)); vec3 b = normalize(cross(normal,t)); float e=.02;
+          vec3 pt = getP(position + t*e); vec3 pb = getP(position + b*e);
+          vN = normalize(normalMatrix*normalize(cross(pt-p, pb-p))); vL = p; vec4 mv = modelViewMatrix*vec4(p,1.); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `uniform float uMorph; varying vec3 vN; varying vec3 vP; varying vec3 vL;
+        void main(){ vec3 n = normalize(vN); vec3 v = normalize(-vP); vec3 L = normalize(vec3(.55,.7,.9));
+          float dif = max(dot(n,L),0.); float spec = pow(max(dot(reflect(-L,n),v),0.), 38.); float fres = pow(1.-max(dot(n,v),0.), 2.6);
+          vec3 base = vec3(.035,.035,.045) + vec3(.16,.16,.19)*dif; vec3 dark = base + vec3(1.)*spec*.9 + vec3(.35,.1,.85)*fres*.9;
+          // Los colores de Beli: violeta, celeste arriba a la izquierda, lila arriba a la derecha y verde agua abajo.
+          vec3 beli = vec3(.353,.204,.941);
+          beli = mix(beli, vec3(.33,.83,1.), smoothstep(.2,1.2,-vL.x+vL.y)*.75);
+          beli = mix(beli, vec3(.78,.63,1.), smoothstep(.4,1.3,vL.x+vL.y)*.6);
+          beli = mix(beli, vec3(.25,.76,.78), smoothstep(.5,1.4,vL.x-vL.y)*.55);
+          beli = mix(beli, vec3(.26,.13,.84), smoothstep(.6,-.4,vL.y)*.35);
+          beli = beli*(.8+.25*dif) + vec3(1.)*spec*.25 + vec3(1.)*fres*.18;
+          gl_FragColor = vec4(mix(dark, beli, smoothstep(.15,.9,uMorph)),1.); }` });
+    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 64), mat); scene.add(mesh);
+    // Luces verdecitas que salen de la bola cuando se transforma.
+    const NP = 260, pPos = new Float32Array(NP*3), pCol = new Float32Array(NP*3), pVel = new Float32Array(NP*3), pLife = new Float32Array(NP);
+    const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 64; const dg = dot.getContext('2d'); const grd = dg.createRadialGradient(32,32,0,32,32,32); grd.addColorStop(0,'rgba(255,255,255,1)'); grd.addColorStop(.35,'rgba(255,255,255,.55)'); grd.addColorStop(1,'rgba(255,255,255,0)'); dg.fillStyle = grd; dg.fillRect(0,0,64,64);
+    const sparks = new THREE.Points(pGeo, new THREE.PointsMaterial({ size:.16, map:new THREE.CanvasTexture(dot), vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+    scene.add(sparks); let nextP = 0, emitting = 0;
+    function emit(k){ for (let j=0;j<k;j++){ const i = nextP++ % NP; const u = Math.random()*2-1, th = Math.random()*Math.PI*2, r = Math.sqrt(1-u*u), sc = mesh.scale.x;
+      const x = r*Math.cos(th), y = u, z = r*Math.sin(th) * .8 + .3; pPos.set([x*1.3*sc, y*1.3*sc, z*1.3*sc], i*3); const sp = 1.2 + Math.random()*2.4; pVel.set([x*sp, y*sp + .4, z*sp*.6], i*3); pLife[i] = .9 + Math.random()*.9; } }
+    function stepSparks(dt){ for (let i=0;i<NP;i++){ if (pLife[i] <= 0){ pCol.set([0,0,0], i*3); continue; } pLife[i] -= dt; const f = Math.max(0, Math.min(1, pLife[i]));
+      for (let k=0;k<3;k++){ pPos[i*3+k] += pVel[i*3+k]*dt; pVel[i*3+k] *= .985; } pVel[i*3+1] += .25*dt; pCol.set([.17*f*1.2, .96*f, .71*f], i*3); }
+      pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true; }
+    let morph = 0, morphT0 = 0;
+    let tx = 0, ty = 0, rx = 0, ry = 0, hover = 0, hoverT = 0, kick = 0, last = performance.now();
+    function size(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+    size(); addEventListener('resize', size);
+    $('#intro').addEventListener('pointermove', e => { if (entered) return; tx = (e.clientY/innerHeight - .5) * .9; ty = (e.clientX/innerWidth - .5) * 1.2; kick = Math.min(1, kick + Math.hypot(e.movementX||0, e.movementY||0) / 300);
+      const r = blobWrap.getBoundingClientRect(); hoverT = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2)) < r.width * .42 ? 1 : 0; });
+    $('#intro').addEventListener('pointerleave', () => hoverT = 0);
+    (function loop(now){
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!reduce){
+        uniforms.uTime.value += dt * (1 + hover * 1.6 + kick * 2);
+        hover += (hoverT - hover) * .06; kick *= .94;
+        uniforms.uAmp.value = .27 + Math.min(.16, hover * .1 + kick * .08); uniforms.uFreq.value = 1.35 + hover * .9; uniforms.uSpike.value = Math.min(.42, hover * .32 + kick * .12);
+        rx += (tx - rx) * .05; ry += (ty - ry) * .05;
+      }
+      // Transformación: en 1,6 s la bola se alisa, se pone de frente, se achica y toma los colores de Beli.
+      if (morphT0){ const k = Math.min(1, (now - morphT0) / (reduce ? 1 : 1600)); morph = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2; if (k < .75) emitting = 1; else emitting = 0; }
+      uniforms.uMorph.value = morph;
+      const spin = 1 - morph; mesh.rotation.x = (rx + now * .00008) * spin; mesh.rotation.y = (ry + now * .00012) * spin;
+      mesh.scale.setScalar(1 - .38 * morph);
+      if (emitting) emit(6); stepSparks(dt);
+      // Solo dibuja mientras se ve la intro (si se vuelve a ver, sigue sola).
+      if (!$('#intro').classList.contains('gone')) renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    })(performance.now());
+    // Tamaño en pantalla del cuerpo final, para que Beli aparezca exactamente encima.
+    const bodyPx = () => { const H = canvas.getBoundingClientRect().height; return 2 * 1.25 * .62 * (H / 2) / (Math.tan(17.5 * Math.PI / 180) * camera.position.z); };
+    window.__blobMorph = { start(){ morphT0 = performance.now(); }, reset(){ morphT0 = 0; morph = 0; mesh.visible = true; }, hide(){ mesh.visible = false; }, bodyPx };
+  })();
 
   function say(){
     if (!soundOn || !('speechSynthesis' in window)) return;
@@ -934,11 +1245,15 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   }
   function enter(){
     if (entered) return; entered = true;
-    cube.style.transform = '';
     $('#runbar').style.opacity = 0;
-    cube.classList.add('morph'); $('#cubewrap').classList.add('on');
-    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); cube.classList.add('alive'); }, reduce ? 0 : 1300);
-    setTimeout(finishIntro, reduce ? 300 : 3300);
+    $('#intro').classList.add('entered');
+    const bm = window.__blobMorph;
+    // Beli aparece justo encima del cuerpo en que se convirtió la bola (el cuerpo de Beli ocupa el 80 % de su dibujo).
+    $('#beliIntro').innerHTML = beli(Math.round(bm ? bm.bodyPx() / .78 : Math.min(220, innerWidth*.45)), 'happy');
+    if (bm){ bm.start(); setTimeout(()=> blobWrap.classList.add('beli'), reduce ? 0 : 1450); setTimeout(()=> bm.hide(), reduce ? 0 : 1850); }
+    else blobWrap.classList.add('beli');
+    setTimeout(()=>{ say(); typeHello('Hola, soy Beli.'); }, reduce ? 0 : 1700);
+    setTimeout(finishIntro, reduce ? 300 : 3800);
   }
   function typeHello(txt){ const h = $('#hello'); h.textContent = ''; [...txt].forEach((ch,i)=> setTimeout(()=>{ h.textContent += ch; }, reduce ? 0 : i*55)); }
   function finishIntro(){
@@ -954,7 +1269,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   $$('[data-sound]').forEach(b => b.addEventListener('click', ()=>{ soundOn = b.dataset.sound === '1'; $$('[data-sound]').forEach(x=>x.classList.toggle('on', x===b)); }));
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('#replay').addEventListener('click', ()=>{
-    entered = false; cube.classList.remove('morph','alive'); $('#cubewrap').classList.remove('on'); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
+    entered = false; blobWrap.classList.remove('beli'); $('#intro').classList.remove('entered'); window.__blobMorph?.reset(); $('#hello').textContent = ''; $('#typed').innerHTML = ''; $('#runbar').style.opacity = 1;
     $('#intro').classList.remove('gone'); document.body.classList.add('locked'); $('#pill').classList.add('hide'); typeLines();
   });
 
@@ -988,14 +1303,19 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   })();
 
   // así funciona
+  // Capturas de la app real (assets/app): el teléfono muestra el diseño actual, no una maqueta.
+  const SHOT = k => () => `<img class="shotimg" src="assets/app/${k}.jpg" alt="">`;
+  Object.assign(SCREENS, { hola: SHOT('hola'), inicio: SHOT('inicio'), base: SHOT('plan'), diag: SHOT('diagnostico'), preguntas: SHOT('preguntas'), plan: SHOT('plan'), cobro: SHOT('cobro'), aprobacion: SHOT('aprobacion'), alcancia: SHOT('alcancia'),
+    // Para «Antes y después», capturas en el mismo ancho que las de belo (iPhone de 430 puntos), así la escala coincide.
+    cmpInicio: SHOT('cmp-inicio'), cmpPlan: SHOT('cmp-plan'), cmpHola: SHOT('cmp-hola') });
   const STEPS = [
-    ['Te conoce','La home avisa sola','Saldo unificado que rinde a la vista y un aviso de diagnóstico, sin que Anto lo pida. Beli flota siempre a un toque y ahí viven la ayuda y las notificaciones.','inicio'],
-    ['Te conoce','Tocás el saldo y entendés tu plata','Ingresos que varían 3 veces, pesos que pierden contra la inflación y suscripciones sin uso. Cada hallazgo trae una acción.','cuenta'],
-    ['Te conoce','Le hablás como a un amigo','Un audio con el alquiler y qué fue una transferencia. Beli escucha, anota y te dice cuánto te queda libre.','charla'],
-    ['Tu plan','Base fija, metas libres','Fondo de emergencia, jubilación e impuestos como base. Metas sin límite, con un indicador de salud y Beli que cambia de ánimo.','base'],
-    ['Tu plan','Compra al mejor precio','Compara 14 tiendas con comprarla afuera en dólares, vigila el precio y la compra cuando baja.','compra'],
-    ['Tu plan','Tu sueldo propio','Un sueldo fijo en pesos el 1° de cada mes, colchón en dólares y aguinaldo propio.','sueldo'],
-    ['Trabaja con vos','Trabaja sola, con límites','Reparte el cobro, compra la notebook con su tarjeta y avisa del tope del monotributo. Todo se puede deshacer.','avisos']
+    ['Te conoce','La home avisa sola','Saldo que rinde a la vista y Beli con una novedad: analizó tu cuenta sin que se lo pidas.','inicio'],
+    ['Te conoce','Te muestra tu plata','Ingresos que suben y bajan 3 veces, pesos quietos y suscripciones: cada hallazgo con tus números y una acción.','diag'],
+    ['Te conoce','Lo que no ve, lo pregunta','Si sos monotributista, qué es una transferencia que se repite y qué suscripciones ya no usás. Con un toque.','preguntas'],
+    ['Tu plan','Base fija, metas libres','Beli Card, emergencia, jubilación e impuestos como base, tus metas encima y un indicador de salud. Se activa con Face ID.','plan'],
+    ['Trabaja con vos','Reparte cada cobro solo','Llega un cobro de USD 1.500 y Beli lo separa en tus apartados. Cada paso dice por qué y con qué regla.','cobro'],
+    ['Trabaja con vos','Lo grande espera tu OK','Tu sueldo de USD 570 supera tu límite por operación: queda arriba, esperando que lo apruebes.','aprobacion'],
+    ['Trabaja con vos','Tu plata separada, rindiendo','En la Alcancía ves tus objetivos, reservas e inversiones, y tu sueldo propio de cada mes.','alcancia']
   ];
   const texts = $('#texts');
   texts.insertAdjacentHTML('afterbegin', STEPS.map((s,i)=>`<div class="fstep ${i===0?'on':''}"><span class="act">${String(i+1).padStart(2,'0')} · ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join(''));
@@ -1013,9 +1333,9 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
   // antes y después
   const PAIRS = [
-    {k:'inicio', t:'Inicio', img:'antes/IMG_6852.jpg', after:'inicio', d:[['Hoy','Un saldo por moneda, banners de promoción y atajos.'],['Con Beli','Todo junto en una moneda, rindiendo a la vista, y un aviso que te explica tu plata.'],['Hoy','Ayuda (?) y notificaciones (campana) son tres botones sueltos arriba.'],['Con Beli','La ayuda y los avisos viven dentro de Beli: un solo lugar para preguntar y enterarte.']]},
-    {k:'metas', t:'Alcancías → Metas', img:'antes/IMG_6855.jpg', after:'base', d:[['Hoy','Elegís categoría y moneda solo, con “Sugerida” en la tasa más alta.'],['Con Beli','Base recomendada y metas con salud del plan. La moneda depende de cuándo vas a usar la plata.'],['Hoy','Rendimientos sin explicar el riesgo.'],['Con Beli','Siempre “estimado”, nunca “garantizado”.']]},
-    {k:'bienvenida', t:'Bienvenida', img:'antes/IMG_6842.jpg', after:'hola', d:[['Hoy','Fotos y frases generales: “una nueva forma de manejar tus finanzas”.'],['Con Beli','Te presenta a Beli, elegís su color y ves sus reglas de confianza.'],['Hoy','El valor se descubre después.'],['Con Beli','La primera pantalla ya dice qué hace por vos.']]}
+    {k:'inicio', t:'Inicio', img:'antes/IMG_6852.jpg', after:'cmpInicio', d:[['Hoy','Un saldo por moneda, banners de promoción y atajos.'],['Con Beli','Todo junto en una moneda, rindiendo a la vista, y un aviso que te explica tu plata.'],['Hoy','Ayuda (?) y notificaciones (campana) son tres botones sueltos arriba.'],['Con Beli','La ayuda y los avisos viven dentro de Beli: un solo lugar para preguntar y enterarte.']]},
+    {k:'metas', t:'Alcancías → Metas', img:'antes/IMG_6855.jpg', after:'cmpPlan', d:[['Hoy','Elegís categoría y moneda solo, con “Sugerida” en la tasa más alta.'],['Con Beli','Base recomendada y metas con salud del plan. La moneda depende de cuándo vas a usar la plata.'],['Hoy','Rendimientos sin explicar el riesgo.'],['Con Beli','Siempre “estimado”, nunca “garantizado”.']]},
+    {k:'bienvenida', t:'Bienvenida', img:'antes/IMG_6842.jpg', after:'cmpHola', d:[['Hoy','Fotos y frases generales: “una nueva forma de manejar tus finanzas”.'],['Con Beli','Te presenta a Beli, elegís su color y ves sus reglas de confianza.'],['Hoy','El valor se descubre después.'],['Con Beli','La primera pantalla ya dice qué hace por vos.']]}
   ];
   let pair = 0;
   function renderPair(){
@@ -1041,6 +1361,19 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   $('#chapters').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); $('#chapters').classList.remove('open'); document.getElementById(a.dataset.go).scrollIntoView({behavior: reduce?'auto':'smooth'}); });
 
   /* ---------- Scroll ---------- */
+
+  // Botones magnéticos: se acercan un poco al cursor (solo con mouse y sin "reducir movimiento").
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.querySelectorAll('.btn, .me, .enter').forEach(b => {
+      b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width/2) * .18}px, ${(e.clientY - r.top - r.height/2) * .28}px)`; });
+      b.addEventListener('mouseleave', () => { b.style.transform = ''; });
+    });
+  }
+
+  // Los títulos que suben desde una máscara están recortados (clip-path), y el observer no los ve:
+  // se mira el contenedor y se le avisa al título.
+  const headIO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; en.target.querySelectorAll(':scope > .big[data-r], :scope > .giant[data-r]').forEach(h => h.classList.add('in')); headIO.unobserve(en.target); }), {threshold:.1});
+  new Set([...document.querySelectorAll('.big[data-r], .giant[data-r]')].map(h => h.parentElement)).forEach(p => headIO.observe(p));
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold:.15});
   function revealCheck(){ $$('[data-r]').forEach(el => io.observe(el)); }
   const counters = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const el = en.target, to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'', t0 = performance.now();

@@ -168,3 +168,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-28 · Evals con casos difíciles y costo por usuario
 - **Decisión:** medir a Beli con 20 casos difíciles y verificables (`npm run evals`), mostrar el resultado en la presentación («20 de 20») y el costo medido por interacción. Contar la arquitectura con los roles de la preparación: Claude orquesta y explora, el motor de reglas es el juez, la persona firma.
 - **Por qué:** en la preparación de la hackatón pidieron evidencia medible en vez de adjetivos («8 de 10 casos funcionan»), un minuto de viabilidad (quién paga y cuánto cuesta) y control humano en lo crítico. Ver el artículo de Anto sobre la semana de preparación.
+
+## 2026-11-28 · La presentación con la estética de belo (y toques de mowa.studio)
+- **Decisión:** la presentación web deja el vidrio, los brillos, los títulos ultrafinos y las etiquetas de código, y pasa a la estética de belo.app: Inter en negrita, fondo #0F0F0F, tarjetas lisas #1A1A1A muy redondeadas, botones en pastilla blancos o violeta #5818D7, la sonrisa de belo arriba de cada título y banners violeta con sus ilustraciones 3D. Se suman toques de mowa.studio: líneas de columnas de fondo, una cinta de texto, títulos que suben desde una máscara, listas numeradas con flecha en círculo y botones que se acercan al cursor. La sección 12 pasa de proponer una identidad nueva a «Beli es belo».
+- **Por qué:** la presentación se alejaba de la marca. Beli tiene que sentirse parte de belo desde el primer día.
