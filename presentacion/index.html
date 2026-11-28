@@ -143,6 +143,13 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 /* ---------- Cabecera y navegación ---------- */
 .top{position:fixed; top:0; left:0; right:0; z-index:40; padding-top:env(safe-area-inset-top,0px)}
 .top .wrap{display:flex; justify-content:space-between; align-items:center; height:76px}
+.top-right{display:flex; align-items:center; gap:18px}
+/* Botón a la web de quien hizo la propuesta: foto + «Conoceme». */
+.me{display:inline-flex; align-items:center; gap:9px; padding:4px 14px 4px 4px; border-radius:999px; color:var(--ink); text-decoration:none; font-size:.86rem; font-weight:500; border:1px solid var(--edge-2); transition:border-color .2s, transform .2s}
+.me img{width:28px; height:28px; border-radius:50%; object-fit:cover; display:block}
+.me:hover{border-color:var(--mint); transform:translateY(-1px)}
+.me:focus-visible{outline:2px solid var(--mint); outline-offset:3px}
+@media (max-width:560px){ .top-right .mono{display:none} }
 .logo{height:40px; width:auto}
 .pill{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); translate:-50% 0; z-index:40; display:flex; align-items:center; gap:12px; padding:8px 10px 8px 16px; border-radius:999px; min-width:250px; transition:opacity .5s, translate .5s}
 .pill.hide{opacity:0; translate:-50% 30px; pointer-events:none}
@@ -159,7 +166,14 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 /* ---------- Hero ---------- */
 /* El contenido va centrado: con align-items:end, en pantallas altas quedaba un hueco grande debajo del header. */
 .hero{min-height:82vh; min-height:82svh; display:grid; align-items:center; padding-block:104px 56px}
-.hero .wrap{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); gap:40px; align-items:center}
+/* El texto se lleva todo el ancho que deja Beli, con aire entre los dos. */
+.hero .wrap{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(48px,6vw,112px); align-items:center}
+.hero .wrap{width:100%}
+.hero .wrap > div:first-child{container-type:inline-size}
+/* El título siempre en dos líneas: «que te conoce.» mide ~5,95 veces la letra, así que la letra se ajusta al ancho de la columna. */
+.hero-title{font-size:clamp(2.4rem, 16.4cqi, 9.5rem)}
+.hero-title .nowrap{white-space:nowrap}
+.hero-title b{font-weight:400}
 .hero-beli{justify-self:center; filter:drop-shadow(0 40px 60px rgba(106,28,255,.55))}
 .hero .meta{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:34px}
 
@@ -468,7 +482,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   </div>
 </div>
 
-<header class="top"><div class="wrap"><img class="logo" src="assets/belo-logo.png" alt="belo"><span class="mono">Hackatón · agentic banking</span></div></header>
+<header class="top"><div class="wrap"><img class="logo" src="assets/belo-logo.png" alt="belo"><div class="top-right"><span class="mono">Hackatón · agentic banking</span><a class="me glass" href="https://www.antonellagonzalez.com" target="_blank" rel="noopener" aria-label="Conoceme: la web de Antonella González (se abre en otra pestaña)"><img src="assets/anto.jpg" alt="" width="28" height="28"><span>Conoceme</span></a></div></div></header>
 
 <main id="main">
   <!-- Hero -->
@@ -476,7 +490,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     <div class="wrap">
       <div>
         <p class="mono" data-r>Propuesta para belo · noviembre 2026</p>
-        <h1 class="giant" data-r="2">La app<br>que te <span class="accent">conoce.</span></h1>
+        <h1 class="giant hero-title" data-r="2"><span class="nowrap"><b>Belo</b>, la app</span><br><span class="nowrap">que te <b class="accent">conoce.</b></span></h1>
         <p class="lead" data-r="3" style="margin-top:28px">Un asistente que entiende tu plata, te ayuda a decidir con conciencia y, con tu permiso, actúa por vos. Se llama Beli.</p>
         <div class="meta" data-r="4"><span class="mono">Agentic banking</span><span class="mono">Multimoneda</span><span class="mono">Freelancers</span><span class="mono">MCP de belo</span></div>
       </div>
@@ -945,7 +959,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   });
 
   /* ---------- Contenido dinámico ---------- */
-  $('#heroBeli').innerHTML = beli(Math.min(340, innerWidth*.6), 'happy');
+  $('#heroBeli').innerHTML = beli(innerWidth > 1000 ? Math.min(340, innerWidth*.22) : Math.min(340, innerWidth*.6), 'happy');
   $('#cardBeli').innerHTML = beli(64, 'happy');
   $('#orbitBeli').innerHTML = beli(120, 'think') + '<span class="mono">Beli</span>';
   $('#endBeli').innerHTML = beli(150, 'celebrate');
