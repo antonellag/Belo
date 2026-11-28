@@ -1,14 +1,16 @@
 ---
 tags: [belo, proyecto, tecnico]
-actualizado: 2026-11-25
+actualizado: 2026-11-27
 ---
 
 # Repositorio y deploy
 
-- **GitHub:** [antonellag/Belo](https://github.com/antonellag/Belo) (privado). Rama `main`.
+- **GitHub:** [antonellag/Belo](https://github.com/antonellag/Belo) (**público** desde el 27/11, lo pide la consigna). Rama `main`. Antes de abrirlo se revisó: sin claves ni credenciales en los archivos ni en el historial (incluida la etiqueta de respaldo), sin las capturas originales, datos de la demo inventados.
 - **Vercel:** proyecto [belo.hackathon.30x](https://vercel.com/antonellagisellegonzalez-1291s-projects/belo.hackathon.30x). Cada push a `main` se publica solo.
 - **Dominio:** https://belohackathon30x.vercel.app
 - **Acceso:** el proyecto tiene la protección de Vercel activada: solo entra quien tenga cuenta en el equipo. Para mostrarlo a los organizadores hay que desactivarla o usar un link para compartir.
+
+- **API en Vercel:** al 27/11 `/api/beli/world` responde `FUNCTION_INVOCATION_FAILED`. En la compu (y compilada como CommonJS) anda: hace falta mirar los logs de la función en Vercel. La app web no está publicada; la demo corre en la compu.
 
 ## Qué se publica
 | Ruta | Qué es |
