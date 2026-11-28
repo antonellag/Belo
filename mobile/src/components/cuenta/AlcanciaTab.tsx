@@ -192,7 +192,7 @@ export function AlcanciaTab({ world: w }: { world: World }) {
                   {usd(r.amountUsd)} por mes en {r.assetName}
                 </AppText>
                 <AppText variant="caption" tone="muted">
-                  {r.status === 'active' ? 'Beli compra sola el 1° de cada mes' : 'En pausa'} · llevás {usd(r.investedUsd)} en {r.boughtCount} {r.boughtCount === 1 ? 'compra' : 'compras'}
+                  {r.status === 'active' ? `Beli compra sola el 1° de cada mes${r.fundFrom === 'beli_card' ? ' con la Beli Card' : ''}` : 'En pausa'} · llevás {usd(r.investedUsd)} en {r.boughtCount} {r.boughtCount === 1 ? 'compra' : 'compras'}
                 </AppText>
               </View>
               <Pressable onPress={() => beli.investPause(r.id, r.status === 'active').catch(() => undefined)} accessibilityRole="button" accessibilityLabel={r.status === 'active' ? `Pausar la inversión en ${r.assetName}` : `Reactivar la inversión en ${r.assetName}`} style={styles.ruleBtn}>

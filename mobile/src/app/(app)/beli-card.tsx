@@ -118,6 +118,16 @@ export default function BeliCardScreen() {
               </AppText>
             </View>
           ))}
+          {(world.investRules ?? [])
+            .filter((r) => r.fundFrom === 'beli_card')
+            .map((r) => (
+              <View key={r.id} style={styles.rowBetween}>
+                <AppText tone={r.status === 'active' ? 'default' : 'dim'}>Inversión en {r.assetName}</AppText>
+                <AppText variant="caption" tone={r.status === 'active' ? 'muted' : 'dim'}>
+                  {r.status === 'active' ? `${usd(r.amountUsd)} · el 1°` : 'En pausa'}
+                </AppText>
+              </View>
+            ))}
         </Section>
 
         {goals.length ? (
