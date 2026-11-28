@@ -21,7 +21,21 @@ La demo se hace en la **app** (versión web en el marco de celular, o el teléfo
 | 2:45 | Meta cumplida | — | "¿Cuál es tu próxima meta?" → licuadora |
 | 3:00 | Beli recomienda | — | Dónde está más barata y "se viene Black Friday" |
 | 3:15 | Beli Card | Demo → "Llegan las suscripciones del mes" | Paga 4 sola con su presupuesto y propone dar de baja las 2 que no usás |
-| 3:35 | Cierre | Tarjetas | La vitrina 3D y la Beli Card: "lo que está en la Beli Card lo maneja Beli; lo de tu cuenta, no lo toca sin tu OK" |
+| 3:30 | Monotributo | Demo → "Vence el monotributo" | Paga la cuota desde Impuestos y avisa: "estás al 99% del tope de la D; en enero te conviene la E". La recategorización la hacés vos |
+| 3:50 | Invertir sin pensar | Finanzas → Mercado → "Que Beli lo arme" (Bitcoin) → aprobar | Arma USD 30 por mes, pide el OK una vez y hace la primera compra |
+| 4:10 | Agente que trabaja solo | Demo → "Empieza un mes nuevo" y "Resumen del domingo" | Compra sola el Bitcoin del mes ("es la inversión que aprobaste") y deja el resumen de la semana con propuestas |
+| 4:40 | Cierre | Tarjetas | La vitrina 3D y la Beli Card: "lo que está en la Beli Card lo maneja Beli; lo de tu cuenta, no lo toca sin tu OK" |
+
+## Ensayo del 27/11 (con IA, Claude Sonnet)
+Recorrido completo en el navegador, de «Reiniciar demo» al resumen del domingo. Funciona de punta a punta. Lo que apareció y se arregló:
+- **Las respuestas a las preguntas no se guardaban**: la IA nombraba las preguntas a su manera y el motor no las reconocía (monotributo, alquiler, cuánto necesita, metas). Ahora se reconocen por su tema y la del monotributo siempre ofrece las categorías.
+- **Rangos en dólares** en «¿cuánto necesitás para vivir?» se leían como pesos. Ahora «USD 600 a 900» queda como $ 1.088.000.
+- **La tarjeta del monotributo** decía «vence el 20» después de pagar. Ahora dice «pagada este mes».
+
+Tips para el domingo:
+- Manejar la demo una sola persona: dos clics a la vez cortan el login.
+- Cada respuesta con IA tarda 5 a 12 segundos: hablar mientras Beli trabaja ("Beli está mirando tu cuenta…").
+- Para presentar con Opus, borrar `BELI_MODEL` de `.env.local` y reiniciar el backend.
 
 ## Extras si hay tiempo
 - **Belo Air**: Enviar dinero (radar, brillo arriba, encuentra a Lucía, Face ID).
