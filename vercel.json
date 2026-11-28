@@ -2,5 +2,5 @@
   "functions": {
     "api/**/*.ts": { "maxDuration": 60 }
   },
-  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || git diff --quiet HEAD^ HEAD -- api agent package.json package-lock.json tsconfig.json vercel.json"
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || git diff --quiet HEAD^ HEAD -- api agent package.json package-lock.json tsconfig.json vercel.json index.html presentacion prototipos"
 }
