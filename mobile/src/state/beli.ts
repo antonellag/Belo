@@ -212,6 +212,7 @@ export const beli = {
   /** Plata que llega por Belo Air cuando la otra persona paga la solicitud. */
   /** Belo Air · pedile algo a Beli (dividir, vaquita, préstamo). Devuelve lo que entendió; no mueve plata. */
   airPlan: (instruction: string, opts: { image?: { data: string; mediaType: string }; sampleTicket?: boolean } = {}) => run(async (w) => (await beliApi.air(w, instruction, opts)).plan),
+  airIntent: (instruction: string, opts: { image?: { data: string; mediaType: string }; sampleTicket?: boolean } = {}) => run(async (w) => beliApi.airIntent(w, instruction, opts)),
   airReceive: (currency: 'ARS' | 'USD', amount: number, from: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'air_receive', currency, amount, from }), { silent: true })),
 
   /** Envío que hace la persona desde Enviar (ya confirmado con Face ID). */

@@ -32,7 +32,7 @@ export class HttpError extends Error {
 }
 
 /** Si BELI_DEMO_TOKEN está configurado, solo responde a quien lo mande (protege la clave de la API de Claude). */
-function checkToken(req: Request) {
+export function checkToken(req: Request) {
   const expected = process.env.BELI_DEMO_TOKEN;
   if (expected && req.headers.get('x-beli-demo-token') !== expected) throw new HttpError(401, 'unauthorized', 'Falta el token de la demo.');
 }

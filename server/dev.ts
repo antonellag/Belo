@@ -17,6 +17,7 @@ const ROUTES: Record<string, () => Promise<Partial<Record<'GET' | 'POST' | 'OPTI
   '/api/beli/decide': () => import('../api/beli/decide.js'),
   '/api/beli/ticket': () => import('../api/beli/ticket.js'),
   '/api/beli/air': () => import('../api/beli/air.js'),
+  '/api/air': () => import('../api/air.js'),
 };
 
 const PORT = Number(process.env.PORT ?? 3001);
