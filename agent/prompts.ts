@@ -47,6 +47,11 @@ export const TASKS = {
 
   price_drop: `TAREA: bajó el precio de un producto (abajo). Fijate con commerce_search cómo está ahora contra su historial y si hay una meta o un precio objetivo guardado (plan_get). Si conviene, proponé comprar con card_purchase (con el pocket_id de la meta si hay). Si no, avisá y recomendá esperar. Terminá con beli_reply.`,
 
+  weekly_review: `TAREA: es domingo y hacés el resumen de la semana sin que te lo pidan. Es lo primero que va a leer el lunes.
+1. Mirá week_summary.
+2. Si hay ideas para aprobar, actuá dentro de tus reglas: las suscripciones sin uso proponelas con subscription_cancel (siempre esperan su OK); si te sobra colchón para una meta, movelo con pocket_transfer (from_pocket_id del colchón) y decí que se puede deshacer.
+3. Terminá con beli_reply: en 3 o 4 frases cortas, lo que entró y lo que gastó contra lo habitual (y en qué se fue más), lo que hiciste sola, lo que espera su OK y lo que viene. Cerrá con una sola recomendación. Mood "tranqui", o "contento" si la semana vino bien.`,
+
   monotributo_due: `TAREA: se acerca el vencimiento de la cuota del monotributo (abajo). Sos su contadora de bolsillo.
 1. Mirá monotributo_status: cuánto facturó contra el tope, a qué ritmo y si el apartado Impuestos cubre la cuota.
 2. Si la cuota no está paga, pagala con monotributo_pay (el motor decide si va sola o con su OK).

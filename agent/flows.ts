@@ -17,6 +17,8 @@ import {
   monotributoStatus,
   monthNameEs,
   runInvestRules,
+  weekSummary,
+  addNotice,
   offersCard,
   planHealth,
   pocketById,
@@ -196,6 +198,7 @@ function planReply(w: World): BeliReply {
 // ── 4. Charla libre (texto o audio transcripto) ──────────────────────────────
 
 const CHAT_TOOLS: ToolName[] = [
+  'week_summary',
   'invest_assets',
   'invest_setup',
   'monotributo_status',
@@ -349,7 +352,74 @@ export async function handleEvent(input: World, event: BeliEvent): Promise<Agent
       return onSubscriptionsDue(input);
     case 'monotributo_due':
       return onMonotributoDue(input);
+    case 'weekly_review':
+      return onWeeklyReview(input);
   }
+}
+
+/**
+ * Resumen del domingo: Beli repasa la semana sola, actúa dentro de sus reglas (baja de suscripciones con tu OK,
+ * colchón que sobra a una meta, deshacible) y deja el resumen en Notificaciones.
+ */
+function onWeeklyReview(input: World): Promise<AgentResult> {
+  return withFallback(
+    input,
+    async (w) => {
+      const ctx = newCtx(w);
+      await runAgent({
+        ctx,
+        tools: ['week_summary', 'subscription_cancel', 'pocket_transfer', 'plan_get', 'beli_reply'],
+        prompt: `${TASKS.weekly_review}\n\nHOY: ${w.today} (domingo)\nCOLCHÓN: ${w.pockets.find((p) => p.kind === 'cushion')?.id ?? 'colchon'}`,
+      });
+      noticeWeek(w, ctx);
+      return finish(ctx, 'claude', reply('Te dejé el resumen de la semana.', 'tranqui'));
+    },
+    (w) => scriptedWeekly(w),
+  );
+}
+
+/** Deja el resumen en Notificaciones, para leerlo aunque no se abra la charla. */
+function noticeWeek(w: World, ctx: RunContext) {
+  const s = weekSummary(w);
+  addNotice(w, { tone: 'info', title: 'Tu resumen de la semana', body: `Entraron ${usd(s.inUsd)} y gastaste ${usd(s.spentUsd)} (solés gastar ${usd(s.usualSpentUsd)}). Hice ${s.beliDid.length} movimientos sola${s.pendingCount ? ` y ${s.pendingCount} esperan tu OK` : ''}.` });
+  if (!ctx.cards.some((c) => c.type === 'weekly')) ctx.cards.unshift({ type: 'weekly', summary: s });
+}
+
+function scriptedWeekly(w: World): AgentResult {
+  const ctx = newCtx(w);
+  const s = weekSummary(w);
+  trace(ctx, { tool: 'week_summary', mcp: 'agent.weekly', mcpStatus: 'propuesta', label: 'Repasé tu semana: lo que entró, lo que gastaste y lo que hice' });
+  ctx.cards.push({ type: 'weekly', summary: s });
+  const acted: string[] = [];
+  for (const idea of s.ideas) {
+    try {
+      if (idea.id.startsWith('cancel:')) {
+        const r = proposeOperation(w, { payload: { kind: 'cancel_subscription', subscriptionId: idea.id.slice(7) }, reason: idea.text });
+        ctx.cards.push(...r.cards);
+        trace(ctx, { tool: 'subscription_cancel', mcp: 'card.manage', mcpStatus: 'belo', label: `Te pedí aprobación: ${r.operation.title}` });
+      } else if (idea.id.startsWith('boost:')) {
+        const cushion = w.pockets.find((p) => p.kind === 'cushion')!;
+        const r = proposeOperation(w, { payload: { kind: 'move_to_pocket', pocketId: idea.id.slice(6), amountUsd: idea.amountUsd!, fromPocketId: cushion.id }, reason: idea.text });
+        ctx.cards.push(...r.cards);
+        trace(ctx, { tool: 'pocket_transfer', mcp: 'account.pockets', mcpStatus: 'propuesta', label: r.operation.title });
+        if (r.operation.status === 'executed') acted.push(`${r.operation.title.charAt(0).toLowerCase()}${r.operation.title.slice(1)} (lo podés deshacer)`);
+      }
+    } catch {
+      // Si una idea ya no aplica, se saltea.
+    }
+  }
+  const pending = w.operations.filter((o) => o.status === 'pending').length;
+  const vs = s.spentUsd > s.usualSpentUsd * 1.15 ? `más que lo habitual (${usd(s.usualSpentUsd)})` : s.spentUsd < s.usualSpentUsd * 0.85 ? `menos que lo habitual (${usd(s.usualSpentUsd)})` : 'como siempre';
+  const top = s.topCategories[0] ? ` Lo que más se llevó: ${s.topCategories[0].category} (${usd(s.topCategories[0].spentUsd)}).` : '';
+  const goalBuy = s.goalPurchases.length ? ` Aparte, usaste tu meta: ${s.goalPurchases.map((g) => `${g.title} (${usd(g.amountUsd)})`).join(', ')}.` : '';
+  const parts = [
+    `Tu semana: entraron ${usd(s.inUsd)} y gastaste ${usd(s.spentUsd)} en el día a día, ${vs}.${top}${goalBuy}`,
+    `Hice ${s.beliDid.length} movimientos sola${acted.length ? `; además, ${acted.join(' y ')}` : ''}.`,
+    pending ? `${pending === 1 ? 'Una cosa espera' : `${pending} cosas esperan`} tu OK en Notificaciones.` : '',
+    s.upcoming.length ? `Lo que viene: ${s.upcoming.slice(0, 2).join('; ')}.` : '',
+  ].filter(Boolean);
+  noticeWeek(w, ctx);
+  return finish(ctx, 'guion', reply(parts.join(' '), 'tranqui'));
 }
 
 /**

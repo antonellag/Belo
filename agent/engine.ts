@@ -28,6 +28,7 @@ import type {
   SaleEvent,
   InvestAsset,
   InvestRule,
+  WeekSummary,
   World,
 } from './types';
 
@@ -56,7 +57,7 @@ function addMovement(w: World, mv: Omit<Movement, 'id' | 'date'>) {
   w.movements.unshift({ id: newId(w, 'mv'), date: w.today, ...mv });
 }
 
-function addNotice(w: World, n: Omit<Notice, 'id' | 'date' | 'read'>) {
+export function addNotice(w: World, n: Omit<Notice, 'id' | 'date' | 'read'>) {
   w.notices.unshift({ id: newId(w, 'nt'), date: w.today, read: false, ...n });
 }
 
@@ -873,6 +874,70 @@ export function runInvestRules(w: World): { operations: Operation[]; cards: Card
 /** Lo que Beli compró en cada activo, valuado a precio de hoy. */
 export function investPortfolio(w: World) {
   return INVEST_ASSETS.filter((a) => (w.holdings?.[a.id] ?? 0) > 0).map((a) => ({ assetId: a.id, name: a.name, units: w.holdings[a.id], valueUsd: round2(w.holdings[a.id] * a.priceUsd) }));
+}
+
+// ── Resumen de la semana (agent.weekly, propuesta) ──────────────────────────
+
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const CATEGORY_ES: Record<string, string> = { supermercado: 'supermercado', delivery: 'delivery', transporte: 'transporte', salidas: 'salidas', salud: 'salud', compras: 'compras', servicios: 'servicios', suscripciones: 'suscripciones', alquiler: 'alquiler', monotributo: 'monotributo', otros: 'otros' };
+
+/**
+ * La semana en limpio: lo que entró, lo que gastó contra su semana habitual, lo que Beli hizo sola,
+ * lo que espera su OK, lo que viene en los próximos 7 días, cómo van las metas e ideas para aprobar.
+ */
+export function weekSummary(w: World): WeekSummary {
+  const from = addDays(w.today, -6);
+  const week = w.movements.filter((m) => m.date >= from && m.date <= w.today);
+  const inUsd = round2(week.filter((m) => m.category === 'clientes').reduce((s, m) => s + toUsd(m.amount, w), 0));
+  // Lo que se pagó con una meta ahorrada no es gasto del día a día: va aparte.
+  const goalOps = w.operations.filter((o) => o.status === 'executed' && o.payload.kind === 'card_purchase' && !!o.payload.pocketId);
+  const goalOpIds = new Set(goalOps.map((o) => o.id));
+  const goalPurchases = week.filter((m) => m.operationId && goalOpIds.has(m.operationId)).map((m) => ({ title: m.title, amountUsd: round2(-toUsd(m.amount, w)) }));
+  const spentMoves = week.filter((m) => m.amount.amount < 0 && !['ahorro', 'cambio', 'inversion'].includes(m.category) && !(m.operationId && goalOpIds.has(m.operationId)));
+  const spentUsd = round2(spentMoves.reduce((s, m) => s - toUsd(m.amount, w), 0));
+  const usual = activitySummary(w, '2026-05', '2026-10');
+  const WEEKS_PER_MONTH = 4.33;
+  const byCat: Record<string, number> = {};
+  for (const m of spentMoves) byCat[m.category] = (byCat[m.category] ?? 0) - toUsd(m.amount, w);
+  const topCategories = Object.entries(byCat)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([c, v]) => ({ category: CATEGORY_ES[c] ?? c, spentUsd: round2(v), usualUsd: round2((usual.spendByCategoryUsd[c] ?? 0) / WEEKS_PER_MONTH) }));
+  const weekAgo = Date.now() - 7 * 86_400_000;
+  const beliDid = w.operations
+    .filter((o) => o.status === 'executed' && Date.parse(o.createdAt) >= weekAgo && !o.rule.startsWith('La hiciste') && !o.rule.startsWith('Lo confirmaste') && !o.rule.startsWith('La aprobaste'))
+    .map((o) => ({ title: o.title, amountUsd: o.amountUsd }));
+  const day = Number(w.today.slice(8, 10));
+  const upcoming: string[] = [];
+  for (const b of w.bills.filter((x) => !x.paidThisMonth && x.dueDay >= day && x.dueDay <= day + 7)) upcoming.push(`${b.name}: vence el ${b.dueDay} (${ars(b.amount.amount)})`);
+  const mono = monotributoStatus(w);
+  if (mono && !mono.paidThisMonth && mono.nextDue <= addDays(w.today, 7)) upcoming.push(`Monotributo: vence el ${Number(mono.nextDue.slice(8, 10))} (${ars(mono.monthlyFeeArs)})`);
+  if (mono && mono.level !== 'ok') upcoming.push(`Monotributo: vas por el ${mono.usedPct}% del tope de la ${mono.category}`);
+  const nextMonth = addDays(w.today, 7).slice(0, 7) !== w.today.slice(0, 7);
+  for (const r of w.investRules.filter((x) => x.status === 'active' && nextMonth)) upcoming.push(`El 1° compro ${usd(r.amountUsd)} de ${r.assetName}`);
+  const goals = w.pockets.filter((p) => p.kind === 'goal' && p.status !== 'done' && p.targetUsd).map((p) => ({ name: p.name, pct: Math.min(100, Math.round((p.balanceUsd / p.targetUsd!) * 100)) }));
+  const ideas: WeekSummary['ideas'] = [];
+  for (const sub of w.subscriptions.filter((x) => x.active && x.lastUsedDays > 60)) ideas.push({ id: `cancel:${sub.id}`, text: `Dar de baja ${sub.name}: no la usás hace ${sub.lastUsedDays} días (${money(sub.amount)} por mes)`, amountUsd: round2(toUsd(sub.amount, w)) });
+  const cushion = w.pockets.find((p) => p.kind === 'cushion' && p.status !== 'done');
+  const goal = w.pockets.filter((p) => p.kind === 'goal' && p.status === 'active' && p.targetUsd).sort((a, b) => b.balanceUsd / b.targetUsd! - a.balanceUsd / a.targetUsd!)[0];
+  if (cushion && goal && cushion.balanceUsd > 250) {
+    const extra = round2(Math.min(cushion.balanceUsd - 150, goal.targetUsd! - goal.balanceUsd));
+    if (extra >= 20) ideas.push({ id: `boost:${goal.id}`, text: `Pasar ${usd(extra)} del colchón a ${goal.name}: te sobra colchón y llegás antes`, amountUsd: extra });
+  }
+  return {
+    from,
+    to: w.today,
+    inUsd,
+    spentUsd,
+    usualSpentUsd: round2(usual.spendUsd / WEEKS_PER_MONTH),
+    topCategories,
+    goalPurchases,
+    beliDid,
+    pendingCount: w.operations.filter((o) => o.status === 'pending').length,
+    upcoming,
+    goals,
+    ideas,
+  };
 }
 
 // ── Monotributo (tax.monotributo, propuesta) ────────────────────────────────
