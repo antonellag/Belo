@@ -21,6 +21,7 @@ const DEMO_EVENTS: { label: string; event: BeliEvent; needsPlan?: boolean }[] = 
   { label: 'Sube el internet 18%', event: { type: 'bill_increase', billId: 'bill_internet', newAmountArs: 37800 } },
   { label: 'Vencen las expensas', event: { type: 'bill_due', billId: 'bill_expensas' }, needsPlan: true },
   { label: 'Llegan las suscripciones del mes', event: { type: 'subscriptions_due' }, needsPlan: true },
+  { label: 'Vence el monotributo', event: { type: 'monotributo_due' }, needsPlan: true },
 ];
 
 /** Tu perfil (se abre tocando tu foto en la home): cuenta, seguridad, lo que Beli sabe, permisos y la demo. */

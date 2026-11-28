@@ -69,6 +69,10 @@ r = await call('event', { world, event: { type: 'subscriptions_due' } });
 show('Suscripciones del mes', r);
 world = r.world;
 
+r = await call('event', { world, event: { type: 'monotributo_due' } });
+show('Vence el monotributo', r);
+world = r.world;
+
 r = await call('event', { world, event: { type: 'bill_increase', billId: 'bill_internet', newAmountArs: 37800 } });
 show('Sube internet', r);
 world = r.world;

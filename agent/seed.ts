@@ -93,6 +93,8 @@ export const MONOTRIBUTO_TABLE: Record<string, Monotributo> = {
   C: { category: 'C', monthlyFeeArs: 64000, annualCapArs: 21500000, billedLast12Ars: 0 },
   D: { category: 'D', monthlyFeeArs: 82000, annualCapArs: 30000000, billedLast12Ars: 0 },
   E: { category: 'E', monthlyFeeArs: 118000, annualCapArs: 36500000, billedLast12Ars: 0 },
+  F: { category: 'F', monthlyFeeArs: 142000, annualCapArs: 45500000, billedLast12Ars: 0 },
+  G: { category: 'G', monthlyFeeArs: 176000, annualCapArs: 54500000, billedLast12Ars: 0 },
 };
 
 const POCKETS: Pocket[] = [

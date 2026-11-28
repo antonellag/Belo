@@ -94,3 +94,15 @@ Claude Opus 5.5 (`claude-opus-5-5`), con esfuerzo bajo en la charla y los evento
 - **Latencia**: con IA, cada respuesta tarda varios segundos. La app muestra "Beli está pensando".
 
 Relacionado: [[Herramientas MCP]], [[Confianza y límites]], [[Arquitectura de la app]], [[Decisiones]].
+
+## Agente de monotributo
+Beli cuida el monotributo de la persona como una contadora de bolsillo.
+
+- **Herramientas nuevas** (propuestas para el MCP de belo): `monotributo_status` (`tax.monotributo`) y `monotributo_pay` (`tax.pay`).
+- **Qué calcula** (`monotributoStatus` en `agent/engine.ts`): lo facturado en 12 meses contra el tope de la categoría, el ritmo mensual, la proyección hasta la próxima recategorización (enero o julio), la categoría que le va a corresponder y su cuota, cuándo vence la cuota (el 20) y si el apartado Impuestos la cubre.
+- **Qué hace**: paga la cuota desde el apartado Impuestos (y lo que falte, de los pesos), pasando por el motor de reglas como cualquier pago. Si se acerca al tope, avisa con números y **propone** recategorizarse: eso lo hace la persona en ARCA, Beli no.
+- **Evento** `monotributo_due` («Vence el monotributo» en el panel de demo). También responde preguntas sobre el monotributo en la charla.
+- **En la app**: tarjeta del monotributo en la charla (porcentaje del tope, barra, cuota y recomendación) y ARCA con «Beli cuida tu monotributo».
+- En la demo (categoría D): «Pagué la cuota de $ 82.000 desde Impuestos. Facturaste $ 29,8 M de $ 30 M: a este ritmo pasás el tope este mes. En enero te conviene la E (cuota de $ 118.000)».
+- Valores de las categorías simulados (C a G), no son los oficiales de ARCA.
+

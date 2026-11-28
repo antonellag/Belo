@@ -47,5 +47,11 @@ export const TASKS = {
 
   price_drop: `TAREA: bajó el precio de un producto (abajo). Fijate con commerce_search cómo está ahora contra su historial y si hay una meta o un precio objetivo guardado (plan_get). Si conviene, proponé comprar con card_purchase (con el pocket_id de la meta si hay). Si no, avisá y recomendá esperar. Terminá con beli_reply.`,
 
+  monotributo_due: `TAREA: se acerca el vencimiento de la cuota del monotributo (abajo). Sos su contadora de bolsillo.
+1. Mirá monotributo_status: cuánto facturó contra el tope, a qué ritmo y si el apartado Impuestos cubre la cuota.
+2. Si la cuota no está paga, pagala con monotributo_pay (el motor decide si va sola o con su OK).
+3. Si está cerca del tope o la proyección lo pasa, avisalo con números simples: cuánto le queda, en cuántos meses llega y qué categoría le conviene en la próxima recategorización (con la cuota nueva). Proponé recategorizarse, no lo hagas vos: eso lo hace ella en ARCA.
+4. Terminá con beli_reply: qué pagaste, de dónde salió y el aviso del tope. Mood "tranqui", o "preocupado" si ya pasó el tope.`,
+
   bill_increase: `TAREA: subió un servicio (abajo). Explicá en simple cuánto subió, qué porcentaje de sus ingresos representa y cómo impacta en su plan (plan_get). Si hace falta, proponé un ajuste concreto (no lo ejecutes). Terminá con beli_reply, mood "preocupado" si el plan queda justo.`,
 } as const;
