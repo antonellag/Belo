@@ -140,7 +140,11 @@ function applyAnswers(w: World, answers: Answer[]) {
     } else if (questionId === 'q_rent') {
       saveFact(w, /^s[ií]/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
     } else if (questionId === 'q_need') {
-      const n = Number(a.replace(/[^\d]/g, ''));
+      // Puede venir en pesos («$ 930.000») o en dólares, a veces como rango («USD 600 a 900» → el medio).
+      const nums = (a.replace(/\./g, '').match(/\d+/g) ?? []).map(Number);
+      const inUsd = /usd|u\$s|d[oó]lar/i.test(a);
+      const usdNeed = nums.length > 1 ? (nums[0] + nums[1]) / 2 : /m[aá]s de/i.test(a) ? (nums[0] ?? 0) * 1.15 : (nums[0] ?? 0);
+      const n = inUsd ? Math.round((usdNeed * w.fx.usdArsSell) / 1000) * 1000 : Number(a.replace(/[^\d]/g, ''));
       if (n >= 100000 && n <= 20000000) {
         w.profile.monthlyNeedArs = n;
         saveFact(w, `Necesita ${ars(n)} por mes para vivir`, 'pregunta');
@@ -447,7 +451,7 @@ function scriptedMonotributo(w: World): AgentResult {
   const ctx = newCtx(w);
   const s = monotributoStatus(w);
   if (!s) return finish(ctx, 'guion', reply('Para cuidarte el monotributo necesito saber tu categoría. ¿Sos monotributista? ¿En qué categoría estás?', 'piensa'));
-  ctx.cards.push({ type: 'monotributo', status: s });
+  const cardAt = ctx.cards.push({ type: 'monotributo', status: s }) - 1;
   trace(ctx, { tool: 'monotributo_status', mcp: 'tax.monotributo', mcpStatus: 'propuesta', label: 'Revisé tu monotributo: lo facturado contra el tope' });
   let paid = '';
   if (!s.paidThisMonth) {
@@ -460,6 +464,8 @@ function scriptedMonotributo(w: World): AgentResult {
       paid = e instanceof EngineError ? `${e.message} ` : '';
     }
   }
+  // La tarjeta se actualiza después del pago, para que diga «pagada este mes».
+  ctx.cards[cardAt] = { type: 'monotributo', status: monotributoStatus(w) ?? s };
   const pct = `Facturaste ${ars(s.billedArs)} en 12 meses: el ${s.usedPct}% del tope de la ${s.category}.`;
   const warn =
     s.level === 'over'

@@ -420,6 +420,9 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     run: (ctx, i) => {
       const r = proposeOperation(ctx.world, { payload: { kind: 'pay_monotributo' }, reason: str(i.reason) });
       ctx.cards.push(...r.cards);
+      // La tarjeta del monotributo se armó antes del pago: se actualiza para que diga «pagada este mes».
+      const status = monotributoStatus(ctx.world);
+      ctx.cards = ctx.cards.map((c) => (c.type === 'monotributo' && status ? { type: 'monotributo', status } : c));
       return opResult(r.operation);
     },
   },
@@ -490,7 +493,20 @@ export const TOOLS: Record<ToolName, ToolDef> = {
         })
         .filter((f): f is Finding => !!f)
         .slice(0, 5);
-      const questions = (Array.isArray(i.questions) ? i.questions : []).map((q, n) => parseQuestion(q, n)).filter((q): q is Question => !!q).slice(0, 5);
+      const questions = (Array.isArray(i.questions) ? i.questions : [])
+        .map((q, n) => parseQuestion(q, n))
+        .filter((q): q is Question => !!q)
+        // Las preguntas se reconocen por su tema y llevan los ids que entiende el motor (applyAnswers), así las respuestas
+        // se guardan como datos de la persona. La del monotributo siempre ofrece las categorías: sin ella, Beli no puede
+        // cuidarle el tope ni pagar la cuota.
+        .map((q) => {
+          if (/monotribut/i.test(q.text)) return { ...q, id: 'q_mono', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false };
+          if (/alquiler|transfer/i.test(q.text)) return { ...q, id: 'q_rent' };
+          if (/necesit|vivir|por mes/i.test(q.text)) return { ...q, id: 'q_need' };
+          if (/lograr|meta|objetivo|juntar/i.test(q.text)) return { ...q, id: 'q_goals' };
+          return q;
+        })
+        .slice(0, 5);
       need(findings.length > 0, 'Faltan hallazgos.');
       ctx.diagnosis = { findings, questions };
       return { entregado: true };
