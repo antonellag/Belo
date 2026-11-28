@@ -58,9 +58,9 @@ export function AirGlow({ found = false }: { found?: boolean }) {
 }
 
 const STEPS = [
-  { title: 'Creá o recibí una solicitud', text: 'Quien solicita el dinero elige el monto o lo deja abierto.' },
-  { title: 'Acercá los celulares', text: 'Quien envía encuentra la solicitud al acercar su celular.' },
-  { title: 'Revisá y confirmá', text: 'Quien envía confirma el monto y el dinero se acredita al instante.' },
+  { title: 'Creá la solicitud', text: 'Elegí el monto y tu celular muestra un QR con el pedido.' },
+  { title: 'La otra persona lo escanea', text: 'Con la cámara de su celular: se abre belo, ve el monto y paga con Face ID.' },
+  { title: 'Confirmá con el código', text: 'Le aparece un código de 6 números. Lo escribís en tu celular y la plata se acredita.' },
 ];
 
 /** Botón "¿Cómo funciona?" a la altura del título. */
