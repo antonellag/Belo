@@ -15,6 +15,7 @@ import {
   checkMandate,
   EngineError,
   monotributoStatus,
+  monthsPaid,
   weekSummary,
   investPortfolio,
   offersCard,
@@ -142,7 +143,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     definition: {
       name: 'account_activity',
       description:
-        'Actividad de la cuenta. mode "summary" devuelve el análisis de mayo a octubre ya calculado (ingresos por mes, gasto por categoría, cobros con Factura E, transferencias que se repiten, conversiones manuales, suscripciones sin uso). mode "recent" devuelve los últimos movimientos, opcionalmente de una categoría.',
+        'Actividad de la cuenta. mode "summary" devuelve el análisis de mayo a octubre ya calculado (ingresos por mes, gasto por categoría, cobros del exterior, transferencias que se repiten, conversiones manuales, suscripciones sin uso). mode "recent" devuelve los últimos movimientos, opcionalmente de una categoría.',
       input_schema: obj(
         {
           mode: { type: 'string', enum: ['summary', 'recent'] },
@@ -169,7 +170,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       description: 'Suscripciones que paga la Beli Card (la plata que administra Beli), con monto, día de cobro y hace cuántos días se usaron por última vez.',
       input_schema: obj({}, []),
     },
-    run: ({ world: w }) => w.subscriptions.map((s) => ({ id: s.id, nombre: s.name, monto: s.amount, dia: s.day, ultimoUsoHaceDias: s.lastUsedDays, activa: s.active })),
+    run: ({ world: w }) => w.subscriptions.map((s) => ({ id: s.id, nombre: s.name, monto: s.amount, dia: s.day, pagaDesde: s.since, mesesPagando: monthsPaid(s.since, w.today), laUsa: s.stillUsed ?? 'no lo sé: belo ve el cobro, no el uso. Preguntaselo.', activa: s.active })),
   },
   bills_list: {
     mcp: 'bills.list',

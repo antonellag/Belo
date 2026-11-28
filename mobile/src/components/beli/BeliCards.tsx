@@ -194,7 +194,7 @@ function MonotributoCard({ status: s }: { status: Extract<Card, { type: 'monotri
       </View>
       <AppText variant="title">{s.usedPct}%</AppText>
       <AppText variant="caption" tone="muted">
-        del tope: {ARS(s.billedArs)} de {ARS(s.capArs)} en 12 meses
+        del tope (estimado): {ARS(s.billedArs)} de {ARS(s.capArs)} en 12 meses
       </AppText>
       <View style={styles.meter}>
         <View style={[styles.meterFill, { width: `${Math.min(100, s.usedPct)}%`, backgroundColor: tone }]} />
@@ -207,6 +207,9 @@ function MonotributoCard({ status: s }: { status: Extract<Card, { type: 'monotri
           En {s.recategorization} te conviene la categoría {s.suggestedCategory} (cuota {ARS(s.suggestedFeeArs ?? 0)}). La recategorización la hacés vos en ARCA.
         </AppText>
       ) : null}
+      <AppText variant="caption" tone="dim">
+        Estimado con lo que cobraste en belo: tus facturas están en ARCA, confirmalo ahí. Valores de las categorías de ejemplo.
+      </AppText>
     </View>
   );
 }
@@ -344,6 +347,9 @@ function OffersCard({ card, world, onToast }: { card: Extract<Card, { type: 'off
       ) : (
         <Button variant="link" label="Avisame si baja" onPress={watch} loading={busy === 'watch'} />
       )}
+      <AppText variant="caption" tone="dim">
+        Precios de ejemplo para la demo.
+      </AppText>
     </View>
   );
 }

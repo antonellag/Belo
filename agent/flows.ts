@@ -257,6 +257,8 @@ export async function chat(input: World, message: string, history: ChatTurn[] = 
   if (!text) throw new EngineError('empty_message', 'El mensaje está vacío.');
   const funding = answerInvestFunding(input, text);
   if (funding) return funding;
+  const subsUse = answerSubscriptionUse(input, text);
+  if (subsUse) return subsUse;
   const recent = history.slice(-8).map((t) => `${t.role === 'user' ? 'Persona' : 'Beli'}: ${t.text.slice(0, 400)}`).join('\n');
   return withFallback(
     input,
@@ -452,7 +454,10 @@ function scriptedWeekly(w: World): AgentResult {
     s.upcoming.length ? `Lo que viene: ${s.upcoming.slice(0, 2).join('; ')}.` : '',
   ].filter(Boolean);
   noticeWeek(w, ctx);
-  return finish(ctx, 'guion', reply(parts.join(' '), 'tranqui'));
+  // Lo que belo no ve (si usás una suscripción), se pregunta.
+  const toAsk = subscriptionsToAsk(w);
+  if (toAsk.length) parts.push('¿Seguís usando todas tus suscripciones?');
+  return finish(ctx, 'guion', reply(parts.join(' '), 'tranqui', { quickReplies: toAsk.length ? [...toAsk.slice(0, 3).map((x) => `Ya no uso ${x.name}`), SUBS_ALL_USED] : [] }));
 }
 
 /**
@@ -495,7 +500,7 @@ function scriptedMonotributo(w: World): AgentResult {
   }
   // La tarjeta se actualiza después del pago, para que diga «pagada este mes».
   ctx.cards[cardAt] = { type: 'monotributo', status: monotributoStatus(w) ?? s };
-  const pct = `Facturaste ${ars(s.billedArs)} en 12 meses: el ${s.usedPct}% del tope de la ${s.category}.`;
+  const pct = `Según lo que cobraste en belo, en 12 meses facturaste unos ${ars(s.billedArs)} (estimado): el ${s.usedPct}% del tope de la ${s.category}.`;
   const warn =
     s.level === 'over'
       ? ` Ya pasaste el tope: en la recategorización de ${s.recategorization} te corresponde la ${s.suggestedCategory ?? 'siguiente'}${s.suggestedFeeArs ? ` (cuota de ${ars(s.suggestedFeeArs)})` : ''}.`
@@ -504,7 +509,8 @@ function scriptedMonotributo(w: World): AgentResult {
         : s.level === 'watch'
           ? ' Estás cerca del tope: lo sigo de cerca y te aviso si hace falta recategorizarte.'
           : ' Vas bien: no te acercás al tope.';
-  return finish(ctx, 'guion', reply(`${paid}${pct}${warn}`, s.level === 'over' ? 'preocupado' : 'tranqui'));
+  const check = ' Confirmalo en ARCA, sobre todo si cobrás por fuera de belo: ahí están tus facturas.';
+  return finish(ctx, 'guion', reply(`${paid}${pct}${warn}${check}`, s.level === 'over' ? 'preocupado' : 'tranqui'));
 }
 
 async function onIncome(input: World, amountUsd: number, payer: string): Promise<AgentResult> {
@@ -523,7 +529,7 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
         ctx,
         maxTurns: 10,
         tools: ['plan_get', 'plan_allocate_income', 'pocket_transfer', 'exchange_fx', 'account_balances', 'commerce_search', 'card_purchase', 'commerce_watch', 'beli_reply'],
-        prompt: `${TASKS.income}\n\nHOY: ${w.today}\nCOBRO: ${usd(amountUsd)} de ${payer} (Factura E).`,
+        prompt: `${TASKS.income}\n\nHOY: ${w.today}\nCOBRO: ${usd(amountUsd)} de ${payer} (cobro del exterior).`,
       });
       return finish(ctx, 'claude', incomeReply(w, ctx, amountUsd, payer));
     },
@@ -635,8 +641,8 @@ function onBillDue(input: World, billId: string): AgentResult {
 }
 
 /**
- * Llegan las suscripciones del mes: Beli las paga con la Beli Card (dentro de su presupuesto)
- * y propone dar de baja las que no se usan (eso siempre lo pregunta).
+ * Llegan las suscripciones del mes: Beli las paga con la Beli Card (dentro de su presupuesto).
+ * No sabe cuáles se usan (belo ve el cobro, no el uso): pregunta, y solo propone la baja de las que la persona dice que no usa.
  */
 function onSubscriptionsDue(input: World): AgentResult {
   const w = clone(input);
@@ -646,10 +652,11 @@ function onSubscriptionsDue(input: World): AgentResult {
   let paid = 0;
   const failed: string[] = [];
   for (const sub of w.subscriptions.filter((s) => s.active)) {
-    const unused = sub.lastUsedDays > 60;
     try {
-      if (unused) {
-        const r = proposeOperation(w, { payload: { kind: 'cancel_subscription', subscriptionId: sub.id }, reason: `No la abrís hace ${sub.lastUsedDays} días: son ${money(sub.amount)} por mes.` });
+      if (sub.stillUsed === false) {
+        // Si la baja ya espera su OK, no se vuelve a pedir.
+        if (w.operations.some((o) => o.status === 'pending' && o.payload.kind === 'cancel_subscription' && o.payload.subscriptionId === sub.id)) continue;
+        const r = proposeOperation(w, { payload: { kind: 'cancel_subscription', subscriptionId: sub.id }, reason: `Me dijiste que ya no la usás: son ${money(sub.amount)} por mes.` });
         ctx.cards.push(...r.cards);
         continue;
       }
@@ -663,13 +670,51 @@ function onSubscriptionsDue(input: World): AgentResult {
       failed.push(e instanceof EngineError ? e.message : sub.name);
     }
   }
-  trace(ctx, { tool: 'subscriptions_list', mcp: 'card.manage', mcpStatus: 'belo', label: 'Revisé tus suscripciones y cuánto las usás' });
+  trace(ctx, { tool: 'subscriptions_list', mcp: 'card.manage', mcpStatus: 'belo', label: 'Revisé tus suscripciones' });
   trace(ctx, { tool: 'card_manage', mcp: 'card.manage', mcpStatus: 'belo', label: `Pagué ${paid} con la Beli Card` });
-  const pending = ctx.cards.filter((c) => c.type === 'approval').length;
   const parts = [paid ? `Pagué ${paid} suscripciones con la Beli Card (${usd(round2(paidUsd))}). Le quedan ${usd(card?.balanceUsd ?? 0)}.` : 'No pude pagar las suscripciones con la Beli Card.'];
-  if (pending) parts.push(`Hay ${pending} que no usás hace más de 3 meses: ¿las doy de baja?`);
+  const pending = ctx.cards.filter((c) => c.type === 'approval').length;
+  if (pending) parts.push(`${pending === 1 ? 'Una baja espera' : `${pending} bajas esperan`} tu OK, como me pediste.`);
   if (failed.length) parts.push(failed[0]);
-  return finish(ctx, 'guion', reply(parts.join(' '), failed.length ? 'preocupado' : 'contento'));
+  // Lo que no se puede ver desde belo, se pregunta.
+  const toAsk = subscriptionsToAsk(w);
+  if (toAsk.length) parts.push('Veo los cobros, pero no sé cuáles usás: ¿hay alguna que ya no uses?');
+  return finish(ctx, 'guion', reply(parts.join(' '), failed.length ? 'preocupado' : 'contento', { quickReplies: toAsk.length ? [...toAsk.slice(0, 3).map((s) => `Ya no uso ${s.name}`), SUBS_ALL_USED] : [] }));
+}
+
+const SUBS_ALL_USED = 'Las uso todas';
+
+/** Suscripciones que todavía no se sabe si se usan, las más nuevas primero (son las que más se abandonan). */
+function subscriptionsToAsk(w: World) {
+  return w.subscriptions.filter((s) => s.active && s.stillUsed === undefined).sort((a, b) => b.since.localeCompare(a.since));
+}
+
+/** Respuestas a «¿hay alguna que ya no uses?»: se resuelven sin IA y la baja siempre espera el OK. */
+function answerSubscriptionUse(input: World, text: string): AgentResult | null {
+  const t = text.trim();
+  const all = /^las uso todas$/i.test(t);
+  const m = t.match(/^ya no uso (.+)$/i);
+  if (!all && !m) return null;
+  const w = clone(input);
+  const ctx = newCtx(w);
+  if (all) {
+    for (const s of w.subscriptions.filter((x) => x.active && x.stillUsed === undefined)) s.stillUsed = true;
+    trace(ctx, { tool: 'memory_save', mcp: 'memory.save', mcpStatus: 'propuesta', label: 'Anoté que usás todas tus suscripciones' });
+    return finish(ctx, 'guion', reply('Anotado: las usás todas. No te las vuelvo a preguntar hasta que sume una nueva.', 'contento'));
+  }
+  const name = m![1].toLowerCase();
+  const sub = w.subscriptions.find((s) => s.active && s.name.toLowerCase() === name);
+  if (!sub) return null;
+  sub.stillUsed = false;
+  const r = proposeOperation(w, { payload: { kind: 'cancel_subscription', subscriptionId: sub.id }, reason: `Me dijiste que ya no la usás: son ${money(sub.amount)} por mes.` });
+  ctx.cards.push(...r.cards);
+  trace(ctx, { tool: 'subscription_cancel', mcp: 'card.manage', mcpStatus: 'belo', label: `Te pedí aprobación para dar de baja ${sub.name}` });
+  const rest = subscriptionsToAsk(w);
+  return finish(
+    ctx,
+    'guion',
+    reply(`Listo: te dejé la baja de ${sub.name} lista para aprobar (${money(sub.amount)} por mes).${rest.length ? ' ¿Alguna más?' : ''}`, 'contento', { quickReplies: rest.length ? [...rest.slice(0, 3).map((s) => `Ya no uso ${s.name}`), SUBS_ALL_USED] : [] }),
+  );
 }
 
 function onMonthStart(input: World): AgentResult {

@@ -222,7 +222,7 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
           />
         </View>
         <AppText variant="caption" align="center" style={styles.bandFoot}>
-          Información para decidir, no es asesoramiento. Beli no compra nada sin tu OK.
+          Información para decidir, no es asesoramiento. Beli no compra nada sin tu OK. Los % de perfiles parecidos son de ejemplo.
         </AppText>
       </View>
 
@@ -273,6 +273,9 @@ export function Mercado({ beliColor, onAsset, onAskBeli, onScrollTo }: MercadoPr
             Lo que hacen otros
           </AppText>
           <AppText tone="inverse">Freelancers que cobran en dólares, como vos.</AppText>
+          <AppText variant="caption" tone="inverse" style={styles.example}>
+            Datos de ejemplo: belo los podría calcular con datos agregados y anónimos de sus usuarios.
+          </AppText>
         </View>
         <View style={styles.bandBody}>
           <Carousel
@@ -417,6 +420,7 @@ function Spark({ data, up }: { data: number[]; up: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  example: { opacity: 0.75 },
   flex: { flex: 1, minWidth: 0 },
   stack: { gap: spacing.md },
   card: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface },

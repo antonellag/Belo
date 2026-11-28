@@ -142,3 +142,12 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-28 · Beli une agente, notificaciones y soporte
 - **Decisión:** la sección Beli tiene dos pestañas, la charla y las notificaciones del sistema, y un «?» que explica las tres partes. El soporte no es un canal aparte: es preguntarle a Beli en la charla.
 - **Por qué:** cuando Beli habla mucho, los avisos importantes (aprobaciones, aumentos) se perdían entre los mensajes. Separarlos asegura que se vean; lo que necesita tu OK queda fijo arriba. La línea «Nuevo» permite leer en orden desde donde quedaste.
+
+## 2026-11-27 · Beli no asume lo que no se puede verificar
+- **Decisión:** Beli solo afirma lo que ve en belo (cobros, pagos, saldos, cotización, cobros recurrentes) o lo que la persona le contó. Lo que belo no ve, lo pregunta; lo que es una estimación, lo dice.
+  - **Suscripciones**: belo ve el cobro y desde cuándo se paga, no el uso. Beli pregunta «¿hay alguna que ya no uses?» y solo propone la baja de las que la persona dice que no usa (siempre con su OK). Se quitó el dato inventado «no la usás hace 104 días».
+  - **Monotributo**: lo facturado es un estimado con lo que cobró en belo; las facturas están en ARCA. Beli lo dice y pide confirmarlo ahí. Se dejó de hablar de «Factura E» (belo no ve facturas): ahora son «cobros del exterior».
+  - **Datos de ejemplo** marcados en la app: precios de tiendas, porcentajes de la comunidad y valores de las categorías del monotributo.
+  - Regla en las instrucciones de la IA: «Solo afirmás lo que ves en tus herramientas o lo que la persona te contó. Lo que belo no ve, no lo inventes: preguntalo».
+- **Por qué:** un agente que mueve plata no puede afirmar cosas que no sabe. Además, es lo que haría falta para llevarlo a producto: para el resto, belo necesitaría acceso a ARCA, precios de comercios y datos agregados de su comunidad (lo dice la presentación).
+

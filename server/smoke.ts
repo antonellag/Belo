@@ -69,6 +69,10 @@ r = await call('event', { world, event: { type: 'subscriptions_due' } });
 show('Suscripciones del mes', r);
 world = r.world;
 
+r = await call('chat', { world, message: 'Ya no uso Duolingo Super' });
+show('Ya no uso una suscripción', r);
+world = r.world;
+
 r = await call('event', { world, event: { type: 'monotributo_due' } });
 show('Vence el monotributo', r);
 world = r.world;

@@ -139,7 +139,8 @@ export function activitySummary(w: World, fromMonth = '2026-05', toMonth = '2026
     idleArs: w.balances.ARS,
     /** Lo que habrían rendido los pesos quietos en 6 meses (tasa estimada, no garantizada). */
     missedYieldArs: Math.round((w.balances.ARS * (w.fx.apyEstimated.ARS / 100) * 6) / 12),
-    unusedSubscriptions: w.subscriptions.filter((s) => s.active && s.lastUsedDays > 60).map((s) => ({ id: s.id, name: s.name, monthly: s.amount, lastUsedDays: s.lastUsedDays })),
+    // Belo ve los cobros, no el uso: lo que se sabe es cuánto y desde cuándo. Si la usa, lo dice la persona.
+    subscriptions: w.subscriptions.filter((s) => s.active).map((s) => ({ id: s.id, name: s.name, monthly: s.amount, since: s.since, monthsPaid: monthsPaid(s.since, w.today), stillUsed: s.stillUsed ?? null })),
   };
 }
 
@@ -179,14 +180,14 @@ export function scriptedFindings(w: World): Finding[] {
       severity: 'opportunity',
     },
   ];
-  if (a.unusedSubscriptions.length) {
-    const total = round2(a.unusedSubscriptions.reduce((s, x) => s + toUsd(x.monthly, w), 0));
+  if (a.subscriptions.length) {
+    const total = round2(a.subscriptions.reduce((s, x) => s + toUsd(x.monthly, w), 0));
     findings.push({
       id: 'fd_subs',
       figure: usd(total),
-      title: 'Suscripciones que no usás',
-      text: `Por mes, en ${a.unusedSubscriptions.map((s) => s.name).join(' y ')}. No las abrís hace más de 3 meses.`,
-      proposal: '¿Las damos de baja?',
+      title: `Pagás ${a.subscriptions.length} suscripciones`,
+      text: `Por mes, entre ${a.subscriptions.map((s) => s.name).join(', ')}. Veo los cobros, pero no sé cuáles usás.`,
+      proposal: 'Decime cuáles ya no usás y las doy de baja.',
       severity: 'opportunity',
     });
   }
@@ -194,8 +195,8 @@ export function scriptedFindings(w: World): Finding[] {
     findings.push({
       id: 'fd_factura',
       figure: String(a.facturaECount),
-      title: 'Cobros con Factura E',
-      text: `Facturaste ${a.facturaECount} cobros del exterior. Si sos monotributista, te aviso antes de pasarte de categoría y separo lo de la cuota.`,
+      title: 'Cobros del exterior',
+      text: `Recibiste ${a.facturaECount} cobros del exterior. Si sos monotributista, te aviso antes de acercarte al tope de tu categoría y separo lo de la cuota.`,
       severity: 'info',
     });
   }
@@ -205,7 +206,7 @@ export function scriptedFindings(w: World): Finding[] {
 export function scriptedQuestions(w: World) {
   const qs = [];
   if (w.profile.monotributo === null) {
-    qs.push({ id: 'q_mono', text: 'Veo cobros con Factura E. ¿Sos monotributista?', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false });
+    qs.push({ id: 'q_mono', text: 'Veo cobros del exterior. ¿Sos monotributista?', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false });
   }
   if (!w.profile.facts.some((f) => /alquiler/i.test(f.text))) {
     qs.push({ id: 'q_rent', text: 'Todos los 5 le transferís $ 260.000 a Martín Gómez. ¿Es el alquiler?', options: ['Sí, es el alquiler', 'No, es otra cosa'], allowFreeText: true });
@@ -369,6 +370,11 @@ export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?
   w.plan.items.push({ id: pocket.id, kind: 'goal', category: 'other', name, detail: `${usd(pocket.targetUsd!)}${g.dueDate ? ` · para ${g.dueDate.slice(5, 7)}/${g.dueDate.slice(0, 4)}` : ''}`, monthlyUsd: pocket.monthlyUsd, targetUsd: pocket.targetUsd, dueDate: g.dueDate, productQuery: g.productQuery });
   if (!w.plan.selectedIds.includes(pocket.id)) w.plan.selectedIds.push(pocket.id);
   return pocket;
+}
+
+/** Cuántos meses lleva pagando una suscripción (se ve en los cobros). */
+export function monthsPaid(since: string, today: string) {
+  return Math.max(1, monthsBetween(since, today) + 1);
 }
 
 function monthsBetween(a: string, b: string) {
@@ -944,12 +950,16 @@ export function weekSummary(w: World): WeekSummary {
   for (const b of w.bills.filter((x) => !x.paidThisMonth && x.dueDay >= day && x.dueDay <= day + 7)) upcoming.push(`${b.name}: vence el ${b.dueDay} (${ars(b.amount.amount)})`);
   const mono = monotributoStatus(w);
   if (mono && !mono.paidThisMonth && mono.nextDue <= addDays(w.today, 7)) upcoming.push(`Monotributo: vence el ${Number(mono.nextDue.slice(8, 10))} (${ars(mono.monthlyFeeArs)})`);
-  if (mono && mono.level !== 'ok') upcoming.push(`Monotributo: vas por el ${mono.usedPct}% del tope de la ${mono.category}`);
+  if (mono && mono.level !== 'ok') upcoming.push(`Monotributo: vas por el ${mono.usedPct}% del tope de la ${mono.category} (estimado)`);
   const nextMonth = addDays(w.today, 7).slice(0, 7) !== w.today.slice(0, 7);
   for (const r of w.investRules.filter((x) => x.status === 'active' && nextMonth)) upcoming.push(`El 1° compro ${usd(r.amountUsd)} de ${r.assetName}`);
   const goals = w.pockets.filter((p) => p.kind === 'goal' && p.status !== 'done' && p.targetUsd).map((p) => ({ name: p.name, pct: Math.min(100, Math.round((p.balanceUsd / p.targetUsd!) * 100)) }));
   const ideas: WeekSummary['ideas'] = [];
-  for (const sub of w.subscriptions.filter((x) => x.active && x.lastUsedDays > 60)) ideas.push({ id: `cancel:${sub.id}`, text: `Dar de baja ${sub.name}: no la usás hace ${sub.lastUsedDays} días (${money(sub.amount)} por mes)`, amountUsd: round2(toUsd(sub.amount, w)) });
+  // Solo se propone dar de baja lo que la persona dijo que no usa: el uso no se ve desde belo.
+  const cancelPending = (id: string) => w.operations.some((o) => o.status === 'pending' && o.payload.kind === 'cancel_subscription' && o.payload.subscriptionId === id);
+  for (const sub of w.subscriptions.filter((x) => x.active && x.stillUsed === false && !cancelPending(x.id))) ideas.push({ id: `cancel:${sub.id}`, text: `Dar de baja ${sub.name}: me dijiste que ya no la usás (${money(sub.amount)} por mes)`, amountUsd: round2(toUsd(sub.amount, w)) });
+  const unconfirmed = w.subscriptions.filter((x) => x.active && x.stillUsed === undefined);
+  if (unconfirmed.length) ideas.push({ id: 'review:subs', text: `Revisar tus suscripciones: pagás ${unconfirmed.length} y no me dijiste si las usás todas` });
   const cushion = w.pockets.find((p) => p.kind === 'cushion' && p.status !== 'done');
   const goal = w.pockets.filter((p) => p.kind === 'goal' && p.status === 'active' && p.targetUsd).sort((a, b) => b.balanceUsd / b.targetUsd! - a.balanceUsd / a.targetUsd!)[0];
   if (cushion && goal && cushion.balanceUsd > 250) {
@@ -1028,6 +1038,7 @@ export function monotributoStatus(w: World): MonotributoStatus | null {
     recategorization: recat,
     nextDue,
     paidThisMonth: !!mono.paidThisMonth,
+    estimated: true,
     taxesPocketUsd: pocket?.balanceUsd ?? 0,
     feeUsd,
     covered: (pocket?.balanceUsd ?? 0) + w.balances.ARS / sell >= feeUsd,

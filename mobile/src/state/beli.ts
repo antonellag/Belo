@@ -86,6 +86,8 @@ export function ensureWorld(): Promise<World> {
             saved.world.investRules ??= [];
             saved.world.holdings ??= {};
             saved.world.mandate.permissions.invest ??= 'ask';
+            // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
+            for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
             set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });
