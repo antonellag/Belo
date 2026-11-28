@@ -507,6 +507,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
           if (/monotribut/i.test(q.text)) return { ...q, id: 'q_mono', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false };
           if (/alquiler|transfer/i.test(q.text)) return { ...q, id: 'q_rent' };
           if (/necesit|vivir|por mes/i.test(q.text)) return { ...q, id: 'q_need' };
+          if (/alcanc|notebook/i.test(q.text)) return { ...q, id: 'q_pocket', options: ['Sí, sigamos', 'Ya no la necesito'], allowFreeText: false };
           if (/lograr|meta|objetivo|juntar/i.test(q.text)) return { ...q, id: 'q_goals' };
           return q;
         })

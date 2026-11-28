@@ -204,20 +204,52 @@ export function scriptedFindings(w: World): Finding[] {
   return findings;
 }
 
+/** Texto de la pregunta de la Beli Card: primero qué es y para qué le sirve, después si la quiere. */
+export function cardQuestion(w: World) {
+  const cardArs = Math.round((subscriptionsMonthlyUsd(w) * w.fx.usdArsSell) / 1000) * 1000;
+  return {
+    id: 'q_card',
+    text: `Te cuento algo antes de armar el plan. La Beli Card es un apartado que manejo yo: con esa plata pago tus suscripciones y gastos fijos (hoy unos ${ars(cardArs)} por mes), así no se te pasa ningún vencimiento. Mientras no la uso, rinde. ¿La sumamos a tu plan?`,
+    options: ['Sí, sumala', 'Prefiero pagarlas yo'],
+    allowFreeText: false,
+  };
+}
+
+/** Preguntas de lo que belo no ve. No suponen nada: preguntan por lo que se ve en la cuenta o dejan contarlo con sus palabras. */
 export function scriptedQuestions(w: World) {
   const qs = [];
-  if (w.profile.monotributo === null) {
+  const a = activitySummary(w);
+  if (w.profile.monotributo === null && a.abroadCount) {
     qs.push({ id: 'q_mono', text: 'Veo cobros del exterior. ¿Sos monotributista?', options: ['Sí, categoría C', 'Sí, categoría D', 'Sí, categoría E', 'No'], allowFreeText: false });
   }
-  if (!w.profile.facts.some((f) => /alquiler/i.test(f.text))) {
-    qs.push({ id: 'q_rent', text: 'Todos los 5 le transferís $ 260.000 a Martín Gómez. ¿Es el alquiler?', options: ['Sí, es el alquiler', 'No, es otra cosa'], allowFreeText: true });
+  if (!w.profile.facts.some((f) => /alquiler|mart[ií]n g[oó]mez/i.test(f.text))) {
+    qs.push({ id: 'q_rent', text: 'Todos los 5 le transferís $ 260.000 a Martín Gómez. ¿Qué es esa transferencia?', options: ['Es el alquiler', 'Es otra cosa'], allowFreeText: true });
   }
   if (!w.profile.monthlyNeedArs) {
-    qs.push({ id: 'q_need', text: '¿Cuánto necesitás por mes para vivir tranqui, en pesos?', options: ['$ 900.000', '$ 1.000.000', '$ 1.200.000'], allowFreeText: true });
+    const spendArs = Math.round((a.spendUsd * w.fx.usdArsSell) / 50000) * 50000;
+    qs.push({
+      id: 'q_need',
+      text: `En belo gastás unos ${ars(spendArs)} por mes. ¿Cuánto necesitás para vivir tranqui (alquiler, comida, servicios)? Podés escribirme el número.`,
+      options: [ars(spendArs - 100000), ars(spendArs), ars(spendArs + 150000)],
+      allowFreeText: true,
+    });
   }
-  qs.push({ id: 'q_goals', text: '¿Qué querés lograr en los próximos meses?', options: ['Terminar la notebook', 'Viajar a Floripa en enero', 'Un curso', 'Comprarme un auto'], allowFreeText: true });
+  const nb = pocketById(w, 'notebook');
+  if (nb && nb.balanceUsd > 0 && !w.profile.facts.some((f) => /notebook/i.test(f.text))) {
+    qs.push({ id: 'q_pocket', text: `En tu alcancía venís juntando para «${nb.name}»: tenés ${usd(nb.balanceUsd)} de ${usd(nb.targetUsd ?? 0)}. ¿Seguimos con esa meta?`, options: ['Sí, sigamos', 'Ya no la necesito'], allowFreeText: false });
+  }
+  qs.push(GOALS_QUESTION);
+  qs.push(cardQuestion(w));
   return qs;
 }
+
+/** Abierta: no le proponemos metas que no nos contó. */
+export const GOALS_QUESTION = {
+  id: 'q_goals',
+  text: '¿Tenés algún objetivo? Algo que quieras comprar, un viaje o un proyecto. Contámelo con tus palabras.',
+  options: ['Por ahora no tengo', 'Ahorrar, sin algo puntual'],
+  allowFreeText: true,
+};
 
 export function buildDiagnosis(w: World, findings?: Finding[], questions?: Diagnosis['questions']): Diagnosis {
   const a = activitySummary(w);
@@ -227,8 +259,17 @@ export function buildDiagnosis(w: World, findings?: Finding[], questions?: Diagn
     incomeUsd: a.incomeUsd,
     spendUsd: a.spendUsd,
     findings: findings?.length ? findings : scriptedFindings(w),
-    questions: questions?.length ? questions : scriptedQuestions(w),
+    questions: questions?.length ? withCardQuestion(w, questions) : scriptedQuestions(w),
   };
+}
+
+/** Las preguntas de la IA siempre terminan con la de la Beli Card (explicada) y la de metas queda abierta. */
+function withCardQuestion(w: World, questions: Diagnosis['questions']): Diagnosis['questions'] {
+  const qs = questions
+    .filter((q) => q.id !== 'q_card' && q.id !== 'q_goals' && !/beli card/i.test(q.text))
+    // Si se eligen varias suscripciones, tiene que poder decir que las usa todas (si no, no hay cómo responder).
+    .map((q) => (q.multiple && /suscrip/i.test(q.text) && !q.options.some((o) => /todas|ninguna/i.test(o)) ? { ...q, options: [...q.options.slice(0, 6), 'Las uso todas'] } : q));
+  return [...qs.slice(0, 4), { ...GOALS_QUESTION }, cardQuestion(w)];
 }
 
 // ── Memoria (memory.save) ────────────────────────────────────────────────────
@@ -281,21 +322,41 @@ export function scriptedPlanItems(w: World): { salaryUsd: number; items: PlanIte
   const mono = w.profile.monotributo;
   const taxesUsd = mono ? Math.ceil((mono.monthlyFeeArs / w.fx.usdArsSell) / 10) * 10 : 60;
   const nb = pocketById(w, 'notebook');
+  const facts = w.profile.facts.map((f) => f.text);
+  const wantsCard = !facts.some((f) => /no quiere la beli card/i.test(f));
+  const keepsNotebook = !!nb && !facts.some((f) => /ya no quiere la notebook/i.test(f));
+  // La meta la cuenta la persona (q_goals). Si no contó ninguna, no le inventamos una.
+  const goalText = facts.find((f) => /^Quiere: /.test(f))?.replace(/^Quiere: /, '').trim() ?? '';
+  const ownGoal = goalText && !/por ahora no|no tengo|sin algo puntual|^no$/i.test(goalText) ? goalText : '';
   const items: PlanItem[] = [
-    { id: 'beli_card', kind: 'base', category: 'card', name: 'Beli Card', detail: 'Tus suscripciones y pagos fijos: los paga Beli', monthlyUsd: cardUsd, recommended: true },
+    ...(wantsCard ? [{ id: 'beli_card', kind: 'base' as const, category: 'card' as const, name: 'Beli Card', detail: 'Tus suscripciones y pagos fijos: los paga Beli', monthlyUsd: cardUsd, recommended: true }] : []),
     { id: 'emergencia', kind: 'base', category: 'emergency', name: 'Fondo de emergencia', detail: `3 meses de gastos · ${usd(Math.round(a.spendUsd * 3))}`, monthlyUsd: 150, targetUsd: Math.round(a.spendUsd * 3), recommended: true },
-    { id: 'jubilacion', kind: 'base', category: 'retirement', name: 'Jubilación', detail: 'Un 10% de lo que cobrás, para siempre', monthlyUsd: 150, recommended: true },
     { id: 'impuestos', kind: 'base', category: 'taxes', name: 'Impuestos', detail: mono ? `Cuota del monotributo (cat. ${mono.category}) y margen` : 'Cuota del monotributo y margen', monthlyUsd: taxesUsd, recommended: true },
-    { id: 'notebook', kind: 'goal', category: 'laptop', name: 'Notebook nueva', detail: nb ? `${usd(nb.targetUsd ?? 1420)} · juntaste ${usd(nb.balanceUsd)}` : 'USD 1.420', monthlyUsd: 110, targetUsd: nb?.targetUsd ?? 1420, dueDate: '2026-12-31', productQuery: 'notebook' },
-    { id: 'floripa', kind: 'goal', category: 'trip', name: 'Floripa en enero', detail: 'USD 800 para el 10/1', monthlyUsd: 120, targetUsd: 800, dueDate: '2027-01-10', productQuery: 'floripa' },
-    { id: 'curso', kind: 'goal', category: 'course', name: 'Curso de motion', detail: 'USD 400 para marzo', monthlyUsd: 100, targetUsd: 400, dueDate: '2027-03-01' },
-    { id: 'auto', kind: 'goal', category: 'car', name: 'Auto usado', detail: 'USD 6.000 en 2 años', monthlyUsd: 250, targetUsd: 6000, dueDate: '2028-11-30' },
+    { id: 'jubilacion', kind: 'base', category: 'retirement', name: 'Jubilación', detail: 'Un 10% de lo que cobrás, para siempre', monthlyUsd: 150, recommended: true },
+    ...(keepsNotebook && nb ? [{ id: 'notebook', kind: 'goal' as const, category: 'laptop' as const, name: nb.name, detail: `${usd(nb.targetUsd ?? 1420)} · juntaste ${usd(nb.balanceUsd)}`, monthlyUsd: 110, targetUsd: nb.targetUsd ?? 1420, dueDate: nb.dueDate ?? '2026-12-31', productQuery: 'notebook' }] : []),
+    ...(ownGoal ? [{ id: 'meta', kind: 'goal' as const, category: 'other' as const, name: ownGoal.slice(0, 1).toUpperCase() + ownGoal.slice(1, 40), detail: 'Lo que me contaste. Ajustá el monto cuando quieras', monthlyUsd: 100 }] : []),
   ];
+  const salary = wantsCard ? salaryUsd : salaryUsd + cardUsd;
+  const plan = { avgIncomeUsd: a.avgIncomeUsd, salaryUsd: salary, items };
+  let selectedIds = items.map((i) => i.id);
+  // Si no alcanza, no lo forzamos: lo esencial arranca ya y lo demás, el mes que viene (queda en el plan para activarlo).
+  const next = monthNameEs(addMonths(w.today, 1));
+  const deferred: string[] = [];
+  for (const id of ['jubilacion', 'meta', 'notebook', 'emergencia']) {
+    if (planHealth(plan, selectedIds).cushionUsd >= 80) break;
+    const item = items.find((i) => i.id === id);
+    if (!item) continue;
+    selectedIds = selectedIds.filter((x) => x !== id);
+    item.detail = `Arranca en ${next}: este mes no alcanza · ${item.detail}`;
+    deferred.push(itemLabel(item));
+  }
+  const parts = [`Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salary)} de sueldo en pesos`];
+  if (wantsCard) parts.push(`recargo ${usd(cardUsd)} en la Beli Card para tus suscripciones`);
   return {
-    salaryUsd,
+    salaryUsd: salary,
     items,
-    selectedIds: ['beli_card', 'emergencia', 'jubilacion', 'impuestos', 'notebook', 'floripa'],
-    rationale: `Cobrás en promedio ${usd(a.avgIncomeUsd)} por mes. Te pago ${usd(salaryUsd)} de sueldo en pesos, recargo ${usd(cardUsd)} en la Beli Card para tus suscripciones, separo la base y dos metas, y lo que sobra va a tu colchón.`,
+    selectedIds,
+    rationale: `${parts.join(', ')} y separo lo básico.${deferred.length ? ` Con lo que entra hoy no llega para todo: ${listEs(deferred)} ${deferred.length === 1 ? 'arranca' : 'arrancan'} en ${next}.` : ' Lo que sobra va a tu colchón.'}`,
   };
 }
 
@@ -1124,3 +1185,17 @@ export function totals(w: World) {
   const pocketsUsd = round2(w.pockets.filter((p) => p.status !== 'done').reduce((s, p) => s + p.balanceUsd, 0));
   return { freeUsd: w.balances.USD, freeArs: w.balances.ARS, pocketsUsd, totalUsd: round2(w.balances.USD + pocketsUsd + w.balances.ARS / w.fx.usdArsSell) };
 }
+
+/** Mismo día, n meses después (solo se usa para nombrar el mes). */
+export function addMonths(iso: string, n: number) {
+  const y = Number(iso.slice(0, 4));
+  const m = Number(iso.slice(5, 7)) - 1 + n;
+  return `${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}-01`;
+}
+
+/** «a», «a y b», «a, b y c». */
+export const listEs = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
+
+/** Cómo se nombra un ítem del plan dentro de una frase. */
+export const itemLabel = (i: Pick<PlanItem, 'id' | 'name'>) =>
+  i.id === 'jubilacion' ? 'el ahorro para la jubilación' : i.id === 'emergencia' ? 'el fondo de emergencia' : `«${i.name}»`;
