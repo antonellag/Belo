@@ -184,6 +184,12 @@ const SALE_EVENTS: SaleEvent[] = [
 ];
 
 /** Estado inicial de la cuenta de la demo. Cada llamada devuelve una copia nueva. */
+/**
+ * Rendimiento anual estimado, igual al que informa el MCP real de belo (belo_get_balances, 28/11/2026):
+ * pesos (ARGt) 19 % y dólar digital (USDT) 10 % con el extra de belo. Se usan como estimado, nunca garantizado.
+ */
+export const APY_BELO = { ARS: 19, USD: 10 } as const;
+
 export function seedWorld(): World {
   return {
     version: 1,
@@ -231,7 +237,7 @@ export function seedWorld(): World {
     watchlist: [],
     catalog: structuredClone(CATALOG),
     saleEvents: structuredClone(SALE_EVENTS),
-    fx: { usdArsSell: 1450, usdArsBuy: 1490, apyEstimated: { ARS: 21, USD: 4.5 } },
+    fx: { usdArsSell: 1450, usdArsBuy: 1490, apyEstimated: { ...APY_BELO } },
     seq: 0,
     stage: 'new',
   };

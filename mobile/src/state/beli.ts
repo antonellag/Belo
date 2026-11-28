@@ -105,6 +105,8 @@ export function ensureWorld(): Promise<World> {
             saved.world.mandate.permissions.invest ??= 'ask';
             // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
             for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';
+            // Rendimiento igual al que informa belo hoy (19 % pesos, 10 % dólar digital).
+            saved.world.fx.apyEstimated = { ARS: 19, USD: 10 };
             // Cuentas guardadas cuando los cobros del exterior se marcaban como «factura E» (belo no ve facturas).
             for (const m of saved.world.movements as (Movement & { invoice?: 'E' })[]) {
               if (m.invoice === 'E') m.fromAbroad = true;

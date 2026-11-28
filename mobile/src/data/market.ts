@@ -38,8 +38,8 @@ function spark(price: number, change: number, seed: number) {
 const A = (a: Omit<MarketAsset, 'spark'>, seed: number): MarketAsset => ({ ...a, spark: spark(a.priceUsd, a.change24h, seed) });
 
 export const MARKET: MarketAsset[] = [
-  A({ id: 'usdt', symbol: 'USDT', name: 'Tether', cls: 'stable', priceUsd: 1, change24h: 0, apy: 4.5, popularity: 100 }, 1),
-  A({ id: 'usdc', symbol: 'USDC', name: 'USD Coin', cls: 'stable', priceUsd: 1, change24h: 0, apy: 4, popularity: 70 }, 2),
+  A({ id: 'usdt', symbol: 'USDT', name: 'Tether', cls: 'stable', priceUsd: 1, change24h: 0, apy: 10, popularity: 100 }, 1),
+  A({ id: 'usdc', symbol: 'USDC', name: 'USD Coin', cls: 'stable', priceUsd: 1, change24h: 0, apy: 2.3, popularity: 70 }, 2),
   A({ id: 'btc', symbol: 'BTC', name: 'Bitcoin', cls: 'crypto', priceUsd: 96420, change24h: 2.4, popularity: 95 }, 3),
   A({ id: 'eth', symbol: 'ETH', name: 'Ethereum', cls: 'crypto', priceUsd: 3380, change24h: -1.2, popularity: 80 }, 4),
   A({ id: 'sol', symbol: 'SOL', name: 'Solana', cls: 'crypto', priceUsd: 241, change24h: 5.8, popularity: 60 }, 5),
