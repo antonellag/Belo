@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beli · belo, la app que te conoce</title>
+<meta name="description" content="Elegí: ver la presentación de Beli o probar la app.">
+<meta name="theme-color" content="#0F0F0F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+  /* La página del QR: dos botones, la presentación o la app. Estética de belo. */
+  :root { --bg: #0F0F0F; --card: #1A1A1A; --ink: #F4F3F7; --muted: #B3AFBF; --violet: #5818D7; --mint: #2BF5B4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: 'Inter', Arial, sans-serif; }
+  main { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 40px; max-width: 520px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)); }
+  .logo { width: 104px; height: auto; display: block; }
+  .smile { width: 64px; height: 22px; display: block; margin-bottom: 12px; }
+  h1 { font-size: clamp(40px, 11vw, 56px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.02; margin: 0; }
+  h1 span { color: var(--mint); }
+  p { font-size: 18px; line-height: 1.5; color: var(--muted); margin: 12px 0 0; }
+  .buttons { display: flex; flex-direction: column; gap: 14px; }
+  a.btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 24px; text-decoration: none; font-size: 20px; font-weight: 600; transition: transform .2s; }
+  a.btn:active { transform: scale(.98); }
+  a.btn small { display: block; font-size: 15px; font-weight: 400; margin-top: 4px; opacity: .85; }
+  a.btn .arrow { font-size: 24px; flex: none; }
+  a.pres { background: var(--violet); color: var(--ink); }
+  a.app { background: var(--mint); color: #04241A; }
+  footer { font-size: 14px; color: #6E6A7A; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/presentacion/assets/belo-logo.png" alt="belo">
+  <div>
+    <h1>Beli, la app que te <span>conoce.</span></h1>
+    <p>Un agente con IA adentro de belo. Elegí qué querés ver.</p>
+  </div>
+  <div class="buttons">
+    <a class="btn pres" href="/presentacion/"><span>Ver la presentación<small>La historia, la solución y lo técnico</small></span><span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn app" href="https://belo-tau.vercel.app"><span>Probar la app<small>Se instala en tu celular, entrás con tu nombre</small></span><span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+  <footer>Prototipo para la Hackatón 30X · Reto belo. No es la app oficial.</footer>
+</main>
+</body>
+</html>
