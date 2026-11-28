@@ -570,7 +570,8 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 .cubewrap[hidden]{display:none}
 .introrow{display:flex; align-items:center; justify-content:center; gap:clamp(24px,5vw,72px)}
 .blobwrap{position:relative; width:min(560px,72vw); aspect-ratio:1; display:grid; place-items:center}
-#blob{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; transition:opacity .8s ease, transform 1.2s cubic-bezier(.7,0,.2,1)}
+/* El lienzo es más grande que la bola (y transparente) para que las puntas no se corten al tocarla. */
+#blob{position:absolute; left:-40%; top:-40%; width:180%; height:180%; display:block; pointer-events:none; transition:opacity .8s ease, transform 1.2s cubic-bezier(.7,0,.2,1)}
 .blob-fallback{position:absolute; inset:14%; border-radius:50%; background:radial-gradient(circle at 62% 38%, #3a3a44 0%, #121216 38%, #050507 70%); box-shadow:0 0 80px -20px #5818D7; display:none}
 .no-webgl .blob-fallback{display:block} .no-webgl #blob{display:none}
 .blobwrap.out #blob, .blobwrap.out .blob-fallback{opacity:0; transform:scale(.4)}
@@ -1081,7 +1082,7 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
     let renderer;
     try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); } catch(e){ document.documentElement.classList.add('no-webgl'); return; }
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.z = 5.2;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.z = 9.4;
     const NOISE = `vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;} vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;} vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);} vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
       float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);
       vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
@@ -1101,16 +1102,17 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
           gl_FragColor = vec4(col,1.); }` });
     const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 64), mat); scene.add(mesh);
     let tx = 0, ty = 0, rx = 0, ry = 0, hover = 0, hoverT = 0, kick = 0, last = performance.now();
-    function size(){ const r = blobWrap.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+    function size(){ const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
     size(); addEventListener('resize', size);
-    $('#intro').addEventListener('pointermove', e => { if (entered) return; tx = (e.clientY/innerHeight - .5) * .9; ty = (e.clientX/innerWidth - .5) * 1.2; kick = Math.min(1, kick + Math.hypot(e.movementX||0, e.movementY||0) / 300); });
-    canvas.addEventListener('pointerenter', () => hoverT = 1); canvas.addEventListener('pointerleave', () => hoverT = 0);
+    $('#intro').addEventListener('pointermove', e => { if (entered) return; tx = (e.clientY/innerHeight - .5) * .9; ty = (e.clientX/innerWidth - .5) * 1.2; kick = Math.min(1, kick + Math.hypot(e.movementX||0, e.movementY||0) / 300);
+      const r = blobWrap.getBoundingClientRect(); hoverT = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2)) < r.width * .42 ? 1 : 0; });
+    $('#intro').addEventListener('pointerleave', () => hoverT = 0);
     (function loop(now){
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       if (!reduce){
         uniforms.uTime.value += dt * (1 + hover * 1.6 + kick * 2);
         hover += (hoverT - hover) * .06; kick *= .94;
-        uniforms.uAmp.value = .27 + hover * .12 + kick * .1; uniforms.uFreq.value = 1.35 + hover * .9; uniforms.uSpike.value = hover * .35 + kick * .15;
+        uniforms.uAmp.value = .27 + Math.min(.16, hover * .1 + kick * .08); uniforms.uFreq.value = 1.35 + hover * .9; uniforms.uSpike.value = Math.min(.42, hover * .32 + kick * .12);
         rx += (tx - rx) * .05; ry += (ty - ry) * .05; mesh.rotation.x = rx + now * .00008; mesh.rotation.y = ry + now * .00012;
       }
       // Solo dibuja mientras se ve la intro (si se vuelve a ver, sigue sola).
