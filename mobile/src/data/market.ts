@@ -63,6 +63,15 @@ export const HOLDINGS: { assetId: string; amount: number }[] = [
   { assetId: 'xaut', amount: 0.01 },
 ];
 
+/** Lo que tenés: la cartera de ejemplo más lo que Beli compró con tus inversiones automáticas (unidades de cada activo). */
+export function holdingsWith(beliHoldings: Record<string, number> | undefined) {
+  const out = HOLDINGS.map((h) => ({ ...h, amount: h.amount + (beliHoldings?.[h.assetId] ?? 0) }));
+  for (const [assetId, amount] of Object.entries(beliHoldings ?? {})) {
+    if (amount > 0 && !out.some((h) => h.assetId === assetId) && MARKET.some((a) => a.id === assetId)) out.push({ assetId, amount });
+  }
+  return out;
+}
+
 export const CLASS_LABEL: Record<AssetClass, string> = { stable: 'Dólar digital', crypto: 'Cripto', stock: 'Acciones (CEDEARs)', gold: 'Oro digital' };
 
 

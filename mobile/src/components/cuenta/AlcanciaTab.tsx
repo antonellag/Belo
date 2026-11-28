@@ -9,7 +9,7 @@ import { AssetLogo, BlobPattern } from '@/components/finanzas/Art';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import type { Pocket, World } from '@/data/beli-types';
-import { HOLDINGS, marketById } from '@/data/market';
+import { holdingsWith, marketById } from '@/data/market';
 import { formatNumber } from '@/lib/format';
 import { beli } from '@/state/beli';
 import { colors, radius, sizes, spacing } from '@/theme/tokens';
@@ -38,7 +38,7 @@ export function AlcanciaTab({ world: w }: { world: World }) {
   const reached = w.pockets.filter((p) => p.kind === 'goal' && p.status === 'done');
   const reserves = live.filter((p) => p.kind === 'base' || p.kind === 'cushion');
   const card = live.find((p) => p.kind === 'card');
-  const holdings = HOLDINGS.map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
+  const holdings = holdingsWith(w.holdings).map((h) => ({ ...h, asset: marketById(h.assetId), value: h.amount * marketById(h.assetId).priceUsd }));
   const invested = holdings.reduce((s, h) => s + h.value, 0);
   const saved = live.reduce((s, p) => s + p.balanceUsd, 0);
   const total = saved + invested;
@@ -182,6 +182,28 @@ export function AlcanciaTab({ world: w }: { world: World }) {
           <ChevronRightIcon size={14} color={colors.mint} />
         </Pressable>
       </View>
+      {w.investRules.length ? (
+        <View style={styles.list}>
+          {w.investRules.map((r) => (
+            <View key={r.id} style={styles.rule}>
+              <AssetLogo id={r.assetId} size={sizes.movementIcon} />
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong">
+                  {usd(r.amountUsd)} por mes en {r.assetName}
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  {r.status === 'active' ? 'Beli compra sola el 1° de cada mes' : 'En pausa'} · llevás {usd(r.investedUsd)} en {r.boughtCount} {r.boughtCount === 1 ? 'compra' : 'compras'}
+                </AppText>
+              </View>
+              <Pressable onPress={() => beli.investPause(r.id, r.status === 'active').catch(() => undefined)} accessibilityRole="button" accessibilityLabel={r.status === 'active' ? `Pausar la inversión en ${r.assetName}` : `Reactivar la inversión en ${r.assetName}`} style={styles.ruleBtn}>
+                <AppText variant="caption" tone={r.status === 'active' ? 'muted' : 'mint'}>
+                  {r.status === 'active' ? 'Pausar' : 'Reactivar'}
+                </AppText>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.list}>
         {holdings.map((h) => (
           <Row
@@ -289,6 +311,8 @@ const styles = StyleSheet.create({
   progress: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surfacePressed, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.mint },
   list: { gap: spacing.xs },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: 'rgba(43,245,180,0.35)' },
+  ruleBtn: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, borderRadius: radius.pill, backgroundColor: colors.surfaceRaised },
   rowCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { flexBasis: '47%', flexGrow: 1, gap: spacing.xxs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },

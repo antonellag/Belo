@@ -82,6 +82,10 @@ export function ensureWorld(): Promise<World> {
             if (!saved.world.pockets.some((p) => p.kind === 'card')) {
               saved.world.pockets.unshift({ id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false });
             }
+            // Cuentas guardadas antes de las inversiones automáticas.
+            saved.world.investRules ??= [];
+            saved.world.holdings ??= {};
+            saved.world.mandate.permissions.invest ??= 'ask';
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
             set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });
@@ -163,6 +167,7 @@ export const beli = {
   payBill: (billId: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'pay_bill', billId }), { silent: true })),
 
   /** Congelar o descongelar la Beli Card. */
+  investPause: (ruleId: string, paused: boolean) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'invest_pause', ruleId, paused }), { silent: true })),
   cardFreeze: (frozen: boolean) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_freeze', frozen }), { silent: true })),
   /** Cargarle plata a la Beli Card desde la cuenta en dólares. */
   cardTopUp: (amountUsd: number) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_top_up', amountUsd }), { silent: true })),

@@ -28,6 +28,7 @@ const CATEGORY_LABEL: Record<MovementCategory, string> = {
   salud: 'Salud',
   compras: 'Compras',
   ahorro: 'Apartados de Beli',
+  inversion: 'Inversiones',
   cambio: 'Cambio de moneda',
   otros: 'Otros',
 };
@@ -66,7 +67,7 @@ export function CuentaTab({ world: w, diagnosis, ccy, onCcy, onAlcancia }: { wor
   const recent = mine.filter((m) => daysBetween(m.date, w.today) <= 30);
   const inflow = recent.filter((m) => m.amount.amount > 0).reduce((s, m) => s + m.amount.amount, 0);
   // Separar en la Alcancía o cambiar de moneda no es gastar: se muestran aparte.
-  const spent = recent.filter((m) => m.amount.amount < 0 && m.category !== 'ahorro' && m.category !== 'cambio');
+  const spent = recent.filter((m) => m.amount.amount < 0 && !['ahorro', 'cambio', 'inversion'].includes(m.category));
   const outflow = spent.reduce((s, m) => s - m.amount.amount, 0);
   const toAlcancia = recent.filter((m) => m.category === 'ahorro' && m.amount.amount < 0).reduce((s, m) => s - m.amount.amount, 0);
   const byCat = new Map<MovementCategory, number>();
