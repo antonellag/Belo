@@ -627,6 +627,17 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
 /* Las capturas entran enteras (con el menú de abajo): se ajustan al alto y el fondo es el mismo negro de la app. */
 .shotimg{object-fit:contain; object-position:center top}
 .scr, .compare .after{background:#050507}
+
+/* La Beli Card, igual que en la app: turquesa y menta de belo con brillo, chip y Mastercard plateados. */
+.bcard.vip{background:#04322B; border:1px solid rgba(255,255,255,.12)}
+.bcard.vip::after{opacity:.6}
+.vipbg{position:absolute; inset:0; width:100%; height:100%; z-index:0}
+.bcard.vip > *:not(.vipbg){position:relative; z-index:1}
+.vpill{font-family:var(--ui); font-size:.85rem; font-weight:600; padding:5px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25)}
+.vlogo{height:36px; width:auto}
+.vchip{margin-top:-6px}
+.vtitle{display:block; font-family:var(--ui); font-weight:700; font-size:1.45rem; letter-spacing:.01em}
+.vnum{display:block; color:rgba(255,255,255,.8); letter-spacing:.12em; font-size:.95rem; margin-top:2px}
 </style>
 </head>
 <body class="locked">
@@ -841,9 +852,19 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
   <!-- 08 Tarjeta -->
   <section class="chap" id="tarjeta" data-chap="08 · Tarjeta de Beli">
     <div class="wrap split">
-      <div class="cardwrap" data-r><div class="bcard" id="bcard">
-        <div class="r" style="align-items:flex-start"><span style="font-family:var(--ui); font-weight:800; font-size:1.3rem">Beli · virtual</span><span id="cardBeli"></span></div>
-        <div class="r"><span>•••• 4021<br><span style="color:var(--muted)">Separada de tu cuenta</span></span><span style="text-align:right"><span style="color:var(--muted)">Disponible</span><br><b style="font-family:var(--ui); font-size:1.6rem">USD 200</b></span></div></div></div>
+      <div class="cardwrap" data-r><div class="bcard vip" id="bcard" role="img" aria-label="Beli Card virtual, terminada en 4822">
+        <svg class="vipbg" viewBox="0 0 160 101" preserveAspectRatio="none" aria-hidden="true"><defs>
+          <linearGradient id="vb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#020807"/><stop offset=".45" stop-color="#04322B"/><stop offset="1" stop-color="#0A5C63"/></linearGradient>
+          <radialGradient id="vg" cx="104" cy="44" r="82" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3DFFC8"/><stop offset=".4" stop-color="#14D4B8" stop-opacity=".8"/><stop offset="1" stop-color="#0A5C63" stop-opacity="0"/></radialGradient>
+          <radialGradient id="vl" cx="92" cy="96" r="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2FFF9" stop-opacity=".7"/><stop offset="1" stop-color="#F2FFF9" stop-opacity="0"/></radialGradient>
+          <radialGradient id="vt" cx="150" cy="0" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1AA6C9" stop-opacity=".55"/><stop offset="1" stop-color="#1AA6C9" stop-opacity="0"/></radialGradient>
+          <radialGradient id="vd" cx="0" cy="101" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+          <rect width="160" height="101" fill="url(#vb)"/><rect width="160" height="101" fill="url(#vg)"/><rect width="160" height="101" fill="url(#vt)"/><rect width="160" height="101" fill="url(#vl)"/><rect width="160" height="101" fill="url(#vd)"/>
+          <path d="M-20 70 Q 80 20 190 40" stroke="#fff" stroke-opacity=".09" stroke-width=".4" fill="none"/><path d="M-20 95 Q 70 55 190 75" stroke="#fff" stroke-opacity=".07" stroke-width=".4" fill="none"/></svg>
+        <div class="r" style="align-items:flex-start"><span class="vpill">Virtual ✦</span><img class="vlogo" src="assets/belo-logo.png" alt="belo"></div>
+        <svg class="vchip" width="44" height="35" viewBox="0 0 30 24" aria-hidden="true"><rect x=".5" y=".5" width="29" height="23" rx="5" fill="#B9C2C0" stroke="#8D9997"/><path d="M10 1v22M20 1v22M1 8h9M20 8h9M1 16h9M20 16h9" stroke="#8D9997" stroke-width=".9"/></svg>
+        <div class="r"><span><b class="vtitle">Beli Card</b><span class="vnum">•••• 4822</span></span><svg width="58" height="36" viewBox="0 0 42 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#E6ECEB" opacity=".9"/><circle cx="28.6" cy="13" r="13" fill="#fff" opacity=".6"/></svg></div>
+      </div></div>
       <div style="display:grid; gap:20px">
         <span class="mono" data-r>08 · Autonomía con límites</span>
         <h2 class="big" data-r="2">Beli tiene su<br><span class="vio">propia tarjeta.</span></h2>
@@ -1275,7 +1296,6 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
 
   /* ---------- Contenido dinámico ---------- */
   $('#heroBeli').innerHTML = beli(innerWidth > 1000 ? Math.min(340, innerWidth*.22) : Math.min(340, innerWidth*.6), 'happy');
-  $('#cardBeli').innerHTML = beli(64, 'happy');
   $('#orbitBeli').innerHTML = beli(120, 'think') + '<span class="mono">Beli</span>';
   $('#endBeli').innerHTML = beli(150, 'celebrate');
   function renderBig(){ $('#bigBeli').innerHTML = beli(Math.min(380, innerWidth*.7), mood); }
