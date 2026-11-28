@@ -373,6 +373,10 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 .sw{border-radius:24px; aspect-ratio:.8; padding:14px; display:flex; flex-direction:column; justify-content:flex-end; font-size:.8rem; border:1px solid var(--edge)}
 .sw b{font-size:.95rem}
 .type{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:18px}
+.flow4{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:18px}
+.flow4 code, .agents code{font-family:var(--mono); font-size:.8em; color:var(--mint)}
+.agents{margin-top:18px}
+.flow4 .mid, .agents .mid{font-size:clamp(1.3rem,2vw,1.7rem)}
 .type .card .sp{font-size:3.4rem; line-height:1}
 
 /* MCP */
@@ -401,6 +405,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   .hero .wrap, .beli-stage, .split, .compare-wrap{grid-template-columns:1fr}
   .stats, .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid3, .type{grid-template-columns:1fr}
+  .flow4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .palette{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tl{grid-template-columns:1fr}
   .how .stick{grid-template-columns:1fr; grid-template-rows:auto 1fr; align-content:start; padding-top:84px; gap:10px}
@@ -411,7 +416,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   .compare{justify-self:center}
 }
 @media (max-width:560px){
-  .stats, .metrics{grid-template-columns:1fr}
+  .stats, .metrics, .flow4{grid-template-columns:1fr}
   .rules, .diff{grid-template-columns:1fr}
   .persona{grid-template-columns:1fr}
   .compare{width:300px; height:650px}
@@ -520,7 +525,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
       </div>
       <div class="persona glass" data-r>
         <div class="avatar">C</div>
-        <div><span class="mono">Para quién</span><h3 class="mid" style="margin-top:6px">Caro, diseñadora freelance en Rosario</h3>
+        <div><span class="mono">Para quién</span><h3 class="mid" style="margin-top:6px">Anto, diseñadora freelance</h3>
           <ul><li>Cobra en dólares de clientes de Miami, Madrid y Austin.</li><li>Un mes cobra 3 veces más que otro y nunca sabe cuánto va a entrar.</li><li>Es monotributista y no sabe cuánto separar ni cuándo se pasa de categoría.</li><li>No tiene aguinaldo, vacaciones pagas ni colchón.</li></ul></div>
       </div>
     </div>
@@ -546,7 +551,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   <!-- 04 Camino -->
   <section class="chap" id="camino" data-chap="04 · Cómo llegamos">
     <div class="wrap">
-      <div class="chap-head"><span class="mono" data-r>04 · Cómo llegamos</span><h2 class="big" data-r="2">Tres versiones.<br><span class="vio">Cada una corrigió a la anterior.</span></h2></div>
+      <div class="chap-head"><span class="mono" data-r>04 · Cómo llegamos</span><h2 class="big" data-r="2">Cuatro versiones.<br><span class="vio">Cada una corrigió a la anterior.</span></h2></div>
       <div class="timeline" id="timeline"><div class="line"><span id="tline"></span></div>
         <div class="tl" data-r><div><span class="mono">Investigación</span><h3>Radar agéntico</h3><p class="lead">Belo hoy, sus falencias, lo que le pasa a la gente y diez ideas puntuadas.</p></div>
           <div class="why glass"><b>Qué aprendimos</b>Una función estrella, no diez. Jugar donde Mercado Pago no llega: varias monedas y entre países.</div></div>
@@ -554,8 +559,10 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
           <div class="why glass"><b>Por qué cambiamos</b>Si la persona no sabe qué necesita, usa el 10% de la herramienta. Había que empezar por conocerla.</div></div>
         <div class="tl" data-r><div><span class="mono">Versión 2</span><h3>Sueldo propio</h3><p class="lead">Diagnóstico de 6 meses, metas, un sueldo fijo para freelancers y un mandato con límites.</p></div>
           <div class="why glass"><b>Por qué cambiamos</b>Se sentía un flujo, no un asistente. Faltaba presencia, voz y una marca que se sintiera nueva.</div></div>
-        <div class="tl now" data-r><div><span class="mono">Versión 3 · hoy</span><h3>Beli</h3><p class="lead">Un personaje siempre presente, diagnóstico automático, metas sin límite, compras al mejor precio y su propia tarjeta.</p></div>
-          <div class="why glass"><b>Lo que la hace distinta</b>Te conoce, te ayuda a decidir y actúa por vos solo dentro de lo que firmaste. <a href="../prototipos/v3-beli.html">Ver prototipo →</a></div></div>
+        <div class="tl" data-r><div><span class="mono">Versión 3</span><h3>Beli</h3><p class="lead">Un personaje siempre presente, diagnóstico automático, metas sin límite, compras al mejor precio y su propia tarjeta.</p></div>
+          <div class="why glass"><b>Por qué cambiamos</b>Era un prototipo que mostraba la idea. Faltaba que Beli pensara de verdad y que la app entera funcionara. <a href="../prototipos/v3-beli.html">Ver prototipo →</a></div></div>
+        <div class="tl now" data-r><div><span class="mono">Versión 4 · hoy</span><h3>La app con Beli</h3><p class="lead">Una app real con toda belo rediseñada y Beli funcionando con IA: analiza, arma el plan, reparte cada cobro, paga, invierte y te cuenta todo.</p></div>
+          <div class="why glass"><b>Lo que la hace distinta</b>La IA propone, un motor de reglas decide si se puede y vos aprobás lo grande con Face ID. Te conoce y actúa por vos solo dentro de lo que firmaste.</div></div>
       </div>
     </div>
   </section>
@@ -595,7 +602,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
         <p class="lead" data-r="3">Los ingresos irregulares en dólares se convierten en un sueldo fijo en pesos el 1° de cada mes. Los meses buenos llenan un colchón; los flojos los cubre él. Y hay aguinaldo propio en junio y diciembre.</p></div>
       <div class="split">
         <div class="glass" style="padding:24px" data-r><svg class="chart" id="incomeChart" viewBox="0 0 520 260" role="img" aria-label="Ingresos de mayo a octubre contra un sueldo fijo"></svg>
-          <p class="mono" style="margin-top:10px">Ingresos de Caro en USD · la línea es su sueldo más impuestos</p></div>
+          <p class="mono" style="margin-top:10px">Ingresos de Anto en USD · la línea es su sueldo más impuestos</p></div>
         <div class="receipt" data-r="2">
           <div class="h"><b>Recibo de sueldo</b><span style="font-size:.8rem; color:#5E5A6E">Diciembre 2026 · N.º 0001</span></div>
           <div class="l"><span>Promedio de cobros</span><span>USD 1.510</span></div>
@@ -616,25 +623,56 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     <div class="wrap split">
       <div class="cardwrap" data-r><div class="bcard" id="bcard">
         <div class="r" style="align-items:flex-start"><span style="font-family:var(--ui); font-weight:800; font-size:1.3rem">Beli · virtual</span><span id="cardBeli"></span></div>
-        <div class="r"><span>•••• 4021<br><span style="color:var(--muted)">Separada de tu cuenta</span></span><span style="text-align:right"><span style="color:var(--muted)">Disponible</span><br><b style="font-family:var(--ui); font-size:1.6rem">USD 300</b></span></div></div></div>
+        <div class="r"><span>•••• 4021<br><span style="color:var(--muted)">Separada de tu cuenta</span></span><span style="text-align:right"><span style="color:var(--muted)">Disponible</span><br><b style="font-family:var(--ui); font-size:1.6rem">USD 200</b></span></div></div></div>
       <div style="display:grid; gap:20px">
         <span class="mono" data-r>08 · Autonomía con límites</span>
         <h2 class="big" data-r="2">Beli tiene su<br><span class="vio">propia tarjeta.</span></h2>
-        <p class="lead" data-r="3">Una tarjeta virtual aparte, con plata asignada. Beli la usa sola dentro de estos límites, y Caro la firma una vez con Face ID.</p>
+        <p class="lead" data-r="3">Una tarjeta virtual aparte, con plata asignada. Beli la usa sola dentro de estos límites, y Anto la firma una vez con Face ID. Fuera de la tarjeta, Beli mueve sola hasta USD 500 por operación y USD 2.500 por mes; lo demás te lo pregunta.</p>
         <div class="limits" data-r="3">
-          <div class="lim glass"><div>Suscripciones</div><span>Paga y da de baja las que no usás</span><b>USD 60/mes</b></div>
+          <div class="lim glass"><div>Suscripciones y pagos fijos</div><span>Paga las que usás y te propone dar de baja las que no</span><b>USD 200/mes</b></div>
           <div class="lim glass"><div>Compras con precio objetivo</div><span>Solo metas ya juntadas, al precio que elegiste</span><b>Hasta la meta</b></div>
-          <div class="lim glass"><div>Invertir por vos<span class="flag">Socio CNV</span></div><span>Según tu perfil, nunca con rendimiento “garantizado”</span><b>USD 100/mes</b></div>
+          <div class="lim glass"><div>Inversiones automáticas<span class="flag">Socio CNV</span></div><span>Las aprobás una vez; Beli compra el 1° de cada mes desde la tarjeta. Nunca con rendimiento “garantizado”</span><b>Lo que elijas</b></div>
         </div>
         <p class="lead" data-r="4" style="font-size:.95rem">Siempre pregunta antes de mandar plata a otra persona, gastar fuera de límites o cambiar el plan.</p>
       </div>
     </div>
   </section>
 
-  <!-- 09 Antes y después -->
-  <section class="chap" id="antes" data-chap="09 · Antes y después">
+  <!-- 09 Beli funciona de verdad -->
+  <section class="chap" id="motor" data-chap="09 · Beli funciona de verdad">
     <div class="wrap">
-      <div class="chap-head"><span class="mono" data-r>09 · Antes y después</span><h2 class="big" data-r="2">La misma belo.<br><span class="accent">Una nueva era.</span></h2>
+      <div class="chap-head"><span class="mono" data-r>09 · Beli funciona de verdad</span><h2 class="big" data-r="2">La IA propone.<br><span class="accent">Las reglas deciden. Vos aprobás.</span></h2>
+        <p class="lead" data-r="3">Beli no es una demo con respuestas armadas: piensa con Claude, usa herramientas con los nombres del MCP de belo y cada movimiento pasa por un motor de reglas que la IA no puede saltear.</p></div>
+      <div class="flow4">
+        <div class="card glass" data-r><span class="mono">1 · Entiende</span><h3 class="mid">Lee tu cuenta</h3><p>Saldos, movimientos, suscripciones y cotización con <code>account.activity</code>, <code>account.balances</code> y <code>exchange.fx</code>.</p></div>
+        <div class="card glass" data-r="2"><span class="mono">2 · Propone</span><h3 class="mid">Decide qué conviene</h3><p>Claude arma el plan, reparte el cobro o elige qué pagar, y explica el porqué con tus números.</p></div>
+        <div class="card glass" data-r="3"><span class="mono">3 · Las reglas deciden</span><h3 class="mid">Lo hace o te pregunta</h3><p>Dentro de tus límites lo hace sola. Si supera USD 500, toca la plata de otra persona o es algo nuevo, te pide el OK.</p></div>
+        <div class="card glass" data-r="4"><span class="mono">4 · Vos tenés el control</span><h3 class="mid">Aprobás o deshacés</h3><p>Lo grande se aprueba con Face ID. Lo que hizo sola se deshace durante 24 horas. Y en «Cómo lo hice» ves cada herramienta que usó.</p></div>
+      </div>
+      <p class="mono" data-r style="margin-top:22px">Claude por la API de Anthropic o en Google Cloud · si la IA no responde, Beli sigue con las mismas reglas en modo guion</p>
+    </div>
+  </section>
+
+  <!-- 10 Agentes -->
+  <section class="chap" id="agentes" data-chap="10 · Agentes que trabajan por vos">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>10 · Agentes que trabajan por vos</span><h2 class="big" data-r="2">Beli no espera<br><span class="vio">a que le preguntes.</span></h2>
+        <p class="lead" data-r="3">Cada uno resuelve un dolor real de quien cobra en dólares y no tiene jefe. Todos dentro de las mismas reglas.</p></div>
+      <div class="grid3 agents">
+        <div class="card glass" data-r><span class="mono">plan · cobros</span><h3 class="mid">Sueldo propio</h3><p>Llega un cobro de USD 1.500 y Beli lo reparte sola: impuestos, reservas, metas y colchón. Tu sueldo en pesos espera tu OK.</p></div>
+        <div class="card glass" data-r="2"><span class="mono">tax.monotributo</span><h3 class="mid">Monotributo</h3><p>Paga la cuota desde tu apartado Impuestos y vigila el tope: «estás al 99% de la D; en enero te conviene la E».</p></div>
+        <div class="card glass" data-r="3"><span class="mono">invest.recurring</span><h3 class="mid">Inversiones automáticas</h3><p>«Que Beli lo arme»: USD 30 por mes en Bitcoin. Lo aprobás una vez y Beli compra sola el 1°, desde la Beli Card.</p></div>
+        <div class="card glass" data-r><span class="mono">agent.weekly</span><h3 class="mid">Resumen del domingo</h3><p>Repasa tu semana sin que se lo pidas: lo que entró, lo que gastaste contra lo habitual, lo que hizo y lo que viene.</p></div>
+        <div class="card glass" data-r="2"><span class="mono">commerce.search</span><h3 class="mid">Compras al mejor precio</h3><p>Cuando juntás para una meta, busca dónde está más barato y te avisa si conviene esperar al Black Friday.</p></div>
+        <div class="card glass" data-r="3"><span class="mono">bills.list</span><h3 class="mid">Servicios que suben</h3><p>Si sube el internet, te dice cuánto pesa en tus ingresos y qué ajustar, como dar de baja lo que no usás.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 Antes y después -->
+  <section class="chap" id="antes" data-chap="11 · Antes y después">
+    <div class="wrap">
+      <div class="chap-head"><span class="mono" data-r>11 · Antes y después</span><h2 class="big" data-r="2">La misma belo.<br><span class="accent">Una nueva era.</span></h2>
         <p class="lead" data-r="3">Arrastrá la línea para comparar. Los colores de belo pasan a ser acento de una versión más premium.</p></div>
       <div class="tabs" id="tabs" data-r></div>
       <div class="compare-wrap">
@@ -650,10 +688,10 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     </div>
   </section>
 
-  <!-- 10 Identidad -->
-  <section class="chap" id="identidad" data-chap="10 · Nueva identidad">
+  <!-- 12 Identidad -->
+  <section class="chap" id="identidad" data-chap="12 · Nueva identidad">
     <div class="wrap">
-      <div class="chap-head"><span class="mono" data-r>10 · Nueva identidad</span><h2 class="big" data-r="2">Negro, vidrio<br><span class="vio">y la sonrisa de siempre.</span></h2>
+      <div class="chap-head"><span class="mono" data-r>12 · Nueva identidad</span><h2 class="big" data-r="2">Negro, vidrio<br><span class="vio">y la sonrisa de siempre.</span></h2>
         <p class="lead" data-r="3">No borramos la marca: el violeta y la sonrisa menta pasan a ser acentos sobre un negro elegante, con vidrio, bordes redondeados y movimiento. Dirección provisoria, a definir en Figma.</p></div>
       <div class="palette">
         <div class="sw" style="background:#050507" data-r><b>Negro</b>#050507</div>
@@ -671,23 +709,23 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
     </div>
   </section>
 
-  <!-- 11 MCP -->
-  <section class="chap" id="mcp" data-chap="11 · Cómo se construye">
+  <!-- 13 MCP -->
+  <section class="chap" id="mcp" data-chap="13 · Cómo se construye">
     <div class="wrap split">
       <div style="display:grid; gap:20px">
-        <span class="mono" data-r>11 · Cómo se construye</span>
+        <span class="mono" data-r>13 · Cómo se construye</span>
         <h2 class="big" data-r="2">Sobre el MCP<br><span class="vio">que belo ya tiene.</span></h2>
-        <p class="lead" data-r="3">Beli usa las ocho herramientas actuales y propone seis nuevas para lo que hoy falta: memoria, voz, compras, límites del agente, inversión e importar resúmenes.</p>
+        <p class="lead" data-r="3">Beli usa las ocho herramientas actuales y propone nuevas para lo que hoy falta: memoria, compras, límites del agente, apartados, monotributo, inversiones automáticas y el resumen semanal.</p>
         <div data-r="4" style="display:flex; gap:16px; flex-wrap:wrap"><span class="tool">existentes</span><span class="tool new">propuestas</span></div>
       </div>
       <div class="orbit" id="orbit" data-r="2"><span class="ringx o1"></span><span class="ringx o2"></span><div class="center" id="orbitBeli"></div></div>
     </div>
   </section>
 
-  <!-- 12 Impacto -->
-  <section class="chap" id="impacto" data-chap="12 · Impacto">
+  <!-- 14 Impacto -->
+  <section class="chap" id="impacto" data-chap="14 · Impacto">
     <div class="wrap">
-      <div class="chap-head"><span class="mono" data-r>12 · Impacto</span><h2 class="big" data-r="2">Bueno para Caro.<br><span class="accent">Bueno para belo.</span></h2></div>
+      <div class="chap-head"><span class="mono" data-r>14 · Impacto</span><h2 class="big" data-r="2">Bueno para Anto.<br><span class="accent">Bueno para belo.</span></h2></div>
       <div class="metrics">
         <div class="metric glass" data-r><b data-count="6" data-suf=" → 0">0</b><span>pasos para repartir un cobro</span></div>
         <div class="metric glass" data-r="2"><b data-count="346" data-pre="USD ">0</b><span>ahorrados en la notebook comprando afuera</span></div>
@@ -704,7 +742,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
   <section class="end" id="cierre" data-chap="Cierre">
     <div class="wrap" style="display:grid; justify-items:center; gap:24px">
       <div id="endBeli"></div>
-      <h2 class="giant" data-r>Por primera vez,<br>Caro tiene <span class="accent">aguinaldo.</span></h2>
+      <h2 class="giant" data-r>Por primera vez,<br>Anto tiene <span class="accent">aguinaldo.</span></h2>
       <p class="lead" data-r="2">belo, la app que te conoce.</p>
       <div class="btns" data-r="3">
         <a class="btn pri" href="../prototipos/v3-beli.html">Probar el prototipo</a>
@@ -769,7 +807,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
       <div style="display:flex; gap:8px">${Object.values(COLORS).map((c,i)=>`<i style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 30%, ${c.a}, ${c.b}); ${i===0?'box-shadow:0 0 0 2px #050507, 0 0 0 4px #fff':''}"></i>`).join('')}</div></div>
       <div class="g" style="padding:4px 12px">${['Solo miro, no muevo nada','Tus datos quedan en tu cuenta','Todo queda registrado','Vos decidís qué sé'].map((t,i)=>`<div class="row" style="padding:9px 0; ${i?'border-top:1px solid var(--edge)':''}; justify-content:flex-start; gap:10px"><i style="width:26px; height:26px; border-radius:9px; background:var(--glass-2)"></i><span>${t}</span></div>`).join('')}</div>
       <div style="margin-top:auto; padding:13px; border-radius:999px; background:var(--ink); color:#0B0A10; text-align:center; font-weight:700">Empezar con Beli</div></div>`,
-    inicio: () => `<div class="ps">${SB()}<div class="row"><div class="row" style="gap:8px"><i style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#FFB3A6,#6A1CFF)"></i><div><small>Buen día</small><b style="display:block">Caro</b></div></div></div>
+    inicio: () => `<div class="ps">${SB()}<div class="row"><div class="row" style="gap:8px"><i style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#FFB3A6,#6A1CFF)"></i><div><small>Buen día</small><b style="display:block">Anto</b></div></div></div>
       <div><small>Tu plata, todo junto</small><div class="amt">USD 2.739<span>,74</span></div><small style="color:var(--mint); font-weight:600">+ USD 0,33 hoy · rindiendo</small></div>
       <div class="qa"><span><i></i>Ingresar</span><span><i></i>Enviar</span><span><i></i>Cambiar</span><span><i></i>Pagar</span></div>
       <div class="diag">${beli(40,'happy')}<span><b style="display:block">Ya te conozco un poco</b><small style="color:#CFC8EA">Encontré 3 cosas de tu plata.</small></span></div>
@@ -875,7 +913,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
   // órbita de herramientas
   const OLD = ['auth.sign_in','account.balances','account.yields','account.activity','exchange.fx','ramp.fiat_crypto','card.manage','transaction.approve'];
-  const NEW = ['memory.save','voice.transcribe','commerce.search','agent.mandate','invest.order','doc.read'];
+  const NEW = ['memory.save','commerce.search','agent.mandate','account.pockets','tax.monotributo','invest.recurring','agent.weekly'];
   const orbit = $('#orbit');
   OLD.forEach((t,i)=>{ const a = i/OLD.length*Math.PI*2 - Math.PI/2; const s = document.createElement('span'); s.className = 'tool'; s.textContent = t; s.style.left = (50+Math.cos(a)*46)+'%'; s.style.top = (50+Math.sin(a)*46)+'%'; orbit.appendChild(s); });
   NEW.forEach((t,i)=>{ const a = i/NEW.length*Math.PI*2 - Math.PI/3; const s = document.createElement('span'); s.className = 'tool new'; s.textContent = t; s.style.left = (50+Math.cos(a)*28)+'%'; s.style.top = (50+Math.sin(a)*28)+'%'; orbit.appendChild(s); });
@@ -892,7 +930,7 @@ html.js [data-r="2"]{transition-delay:.12s} html.js [data-r="3"]{transition-dela
 
   // así funciona
   const STEPS = [
-    ['Te conoce','La home avisa sola','Saldo unificado que rinde a la vista y un aviso de diagnóstico, sin que Caro lo pida. Beli flota siempre a un toque y ahí viven la ayuda y las notificaciones.','inicio'],
+    ['Te conoce','La home avisa sola','Saldo unificado que rinde a la vista y un aviso de diagnóstico, sin que Anto lo pida. Beli flota siempre a un toque y ahí viven la ayuda y las notificaciones.','inicio'],
     ['Te conoce','Tocás el saldo y entendés tu plata','Ingresos que varían 3 veces, pesos que pierden contra la inflación y suscripciones sin uso. Cada hallazgo trae una acción.','cuenta'],
     ['Te conoce','Le hablás como a un amigo','Un audio con el alquiler y qué fue una transferencia. Beli escucha, anota y te dice cuánto te queda libre.','charla'],
     ['Tu plan','Base fija, metas libres','Fondo de emergencia, jubilación e impuestos como base. Metas sin límite, con un indicador de salud y Beli que cambia de ánimo.','base'],
