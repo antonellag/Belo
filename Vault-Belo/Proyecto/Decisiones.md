@@ -151,3 +151,7 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
   - Regla en las instrucciones de la IA: «Solo afirmás lo que ves en tus herramientas o lo que la persona te contó. Lo que belo no ve, no lo inventes: preguntalo».
 - **Por qué:** un agente que mueve plata no puede afirmar cosas que no sabe. Además, es lo que haría falta para llevarlo a producto: para el resto, belo necesitaría acceso a ARCA, precios de comercios y datos agregados de su comunidad (lo dice la presentación).
 
+
+## 2026-11-27 · Metas compartidas entre países: las Belis negocian, las personas firman
+- **Decisión:** sumar un agente que negocia con los agentes de otras personas, en este caso un viaje entre Argentina, Brasil y Colombia. La negociación es determinística (reglas que cada persona compartió con su Beli) y se muestra completa. Nada se mueve hasta que firman todas. Los aportes arrancan el mes siguiente a la firma y, si no alcanza, Beli avisa en vez de mover plata.
+- **Por qué:** es lo más difícil de copiar (agente a agente, entre países y monedas) y muestra el valor de belo para pagos internacionales sin salirnos del reto 1: el reto 2 excluye agentes que operan solos con la plata de la persona, y acá siempre firma el humano.

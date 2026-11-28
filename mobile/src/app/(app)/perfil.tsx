@@ -24,6 +24,8 @@ const DEMO_EVENTS: { label: string; event: BeliEvent; needsPlan?: boolean }[] = 
   { label: 'Vence el monotributo', event: { type: 'monotributo_due' }, needsPlan: true },
   { label: 'Empieza un mes nuevo (inversiones automáticas)', event: { type: 'month_start' }, needsPlan: true },
   { label: 'Resumen del domingo', event: { type: 'weekly_review' }, needsPlan: true },
+  { label: 'Organizar Floripa con Lu (Brasil) y Cami (Colombia)', event: { type: 'shared_trip_start' }, needsPlan: false },
+  { label: 'Volvieron de Floripa (cerrar cuentas)', event: { type: 'shared_trip_settle' }, needsPlan: false },
 ];
 
 /** Tu perfil (se abre tocando tu foto en la home): cuenta, seguridad, lo que Beli sabe, permisos y la demo. */

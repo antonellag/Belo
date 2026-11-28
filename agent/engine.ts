@@ -53,7 +53,7 @@ export function newId(w: World, prefix: string) {
 
 const nowIso = () => new Date().toISOString();
 
-function addMovement(w: World, mv: Omit<Movement, 'id' | 'date'>) {
+export function addMovement(w: World, mv: Omit<Movement, 'id' | 'date'>) {
   w.movements.unshift({ id: newId(w, 'mv'), date: w.today, ...mv });
 }
 

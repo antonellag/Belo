@@ -38,6 +38,7 @@ Tips para el domingo:
 - Para presentar con Opus, borrar `BELI_MODEL` de `.env.local` y reiniciar el backend.
 
 ## Extras si hay tiempo
+- **Belis que negocian (Floripa)**: Tu perfil → Demo → «Organizar Floripa con Lu y Cami». Abrir la novedad de Beli, mostrar la charla entre Belis, **Firmar** (Face ID). Después «Empieza un mes nuevo» (aporta sola) y «Volvieron de Floripa» (cuentas cerradas y comparación de costos). Frase: "Beli negocia con las Belis de tus amigas; vos solo firmás".
 - **Belo Air**: Enviar dinero (radar, brillo arriba, encuentra a Lucía, Face ID).
 - **QR en Brasil**: Escanear → Tipo de cambio → Brasil → paga R$ 32 con dólares.
 - **Finanzas**: Cuenta con lo que logró Beli.

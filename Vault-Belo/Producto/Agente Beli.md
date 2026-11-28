@@ -126,3 +126,16 @@ Cada domingo Beli repasa la semana **sin que se lo pidan** y deja el resumen en 
 - **En la app**: tarjeta de la semana en la charla (entró, gastaste contra lo habitual, lo que hizo sola, metas con barra y lo que viene) y aviso «Tu resumen de la semana» en Notificaciones.
 - Con IA, en la demo: «Entraron USD 1.500 y gastaste USD 197 (lo habitual: USD 146)… Pagué el monotributo y las suscripciones, y pasé USD 119 del colchón a Floripa (se puede deshacer por 24 h). Esperan tu OK dar de baja Duolingo y Headspace…».
 
+
+## Metas compartidas entre países (Belis que negocian)
+Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman Floripa en enero. Cada una tiene su Beli, y las Belis negocian entre ellas.
+- **Cómo se dispara**: en la charla («Organizá Floripa con Lu y Cami») o desde Tu perfil → Demo → «Organizar Floripa…».
+- **La negociación** se ve tal cual en la tarjeta («Ver cómo negociaron las Belis»). Sale de reglas, no de la IA, así se puede auditar:
+  - La Beli de Anto propone el pozo en dólar digital y quién paga qué en su moneda: Lu el alojamiento con Pix, Cami el auto con su tarjeta belo en reales y Anto las excursiones en dólares.
+  - Cada Beli dice cuánto puede poner su dueña por mes según sus reglas. La de Anto avisa si su parte entra o no en el margen de su plan.
+  - Si a alguna no le alcanza, la Beli de Anto ofrece adelantarle la diferencia desde su colchón, con devolución en 2 cuotas sin interés. Si no hay margen, esa amiga pone el resto en cuotas después del viaje.
+- **Nada se mueve hasta que firman las tres**. Anto firma con Face ID; Lu y Cami firman en sus apps (simulado).
+- **Al firmar** pasa al pozo lo ya separado para viajar y el adelanto, si lo hay. Desde el 1° del mes siguiente, Beli aporta sola. Si un mes no alcanza, no mueve nada y avisa.
+- **Al volver** («Volvieron de Floripa»): Beli muestra quién pagó qué y en qué moneda, las cuotas pendientes y cuánto costó mover la plata entre países con belo contra transferencias internacionales tradicionales. Ese costo es **estimado**.
+- **Simulado**: Lu y Cami (sus Belis, sus reglas y sus firmas) y la cotización del real y del peso colombiano. Herramientas propuestas al MCP: `agents.negotiate` y `pockets.shared`.
+- **Por qué es reto 1**: el agente negocia, pero el humano firma; ninguna Beli mueve plata ajena ni actúa sin el OK de su dueña.
