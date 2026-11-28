@@ -113,7 +113,8 @@ Desde Finanzas → Mercado → «Lo que te conviene», «Que Beli lo arme» le p
 - **Reglas**: crear una inversión automática **siempre pide tu OK** (es una regla nueva). Al aprobarla, Beli hace la primera compra. Después compra **sola el 1° de cada mes**, dentro de tus límites por operación y por mes. Una compra suelta, sin regla, también pide OK.
 - **Motor**: operaciones `invest_setup` e `invest_buy`, permiso nuevo `invest` (por defecto «preguntar»), `runInvestRules` corre al empezar el mes. Lo comprado queda en `holdings`; las reglas en `investRules`. Movimientos con categoría `inversion` (no cuentan como gasto en el análisis).
 - **App**: en Mercado, si ya la tenés armada, la tarjeta dice «Ya lo comprás todos los meses con Beli». En la Alcancía, «Inversiones» muestra cada inversión automática con Pausar o Reactivar, y suma lo comprado a tus tenencias (también en Portfolio). En el panel de demo: «Empieza un mes nuevo (inversiones automáticas)».
-- **Recorrido de demo**: Finanzas → Mercado → «Que Beli lo arme» en Bitcoin → aprobar en la charla → perfil → «Empieza un mes nuevo» → Beli compra sola y lo cuenta.
+- **Con la Beli Card**: al aprobar la inversión, Beli pregunta «¿Querés que salga de la Beli Card?». Si decís que sí, le suma el monto a la carga mensual de la tarjeta en el plan, la carga ya para el próximo mes y cada 1° invierte desde ahí, sin tocar tu cuenta. Se ve en la Alcancía («con la Beli Card») y en la pantalla de la Beli Card («Qué paga Beli»).
+- **Recorrido de demo**: Finanzas → Mercado → «Que Beli lo arme» en Bitcoin → aprobar en la charla → «Sí, cargá la Beli Card» → perfil → «Empieza un mes nuevo» → Beli compra sola y lo cuenta.
 - Precios de ejemplo. Beli aclara que es información para decidir, no asesoramiento.
 
 ## Resumen del domingo (proactivo)

@@ -535,7 +535,9 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
       const asset = investAsset(p.assetId);
       const amount = round2(p.amountUsd);
       if (!(amount > 0)) throw new EngineError('invalid_amount', 'El monto tiene que ser mayor a cero.');
-      if (amount > w.balances.USD + 0.001) throw new EngineError('insufficient_funds', `No alcanzan tus dólares libres (${usd(w.balances.USD)}) para invertir ${usd(amount)}.`);
+      const fromCard = p.kind === 'invest_buy' && !!p.ruleId && w.investRules.find((r) => r.id === p.ruleId)?.fundFrom === 'beli_card';
+      if (fromCard && amount > (beliCard(w)?.balanceUsd ?? 0) + 0.001) throw new EngineError('insufficient_funds', `La Beli Card no tiene ${usd(amount)} para la inversión del mes.`);
+      if (!fromCard && amount > w.balances.USD + 0.001) throw new EngineError('insufficient_funds', `No alcanzan tus dólares libres (${usd(w.balances.USD)}) para invertir ${usd(amount)}.`);
       const setup = p.kind === 'invest_setup';
       return {
         type: 'invest',
@@ -543,7 +545,7 @@ function describe(w: World, p: OperationPayload): Pick<Operation, 'type' | 'titl
         proposal: setup ? `Invertir ${usd(amount)} por mes en ${asset.name}` : `Comprar ${usd(amount)} de ${asset.name}`,
         amount: { currency: 'USD', amount },
         amountUsd: amount,
-        from: 'Tu cuenta en dólares',
+        from: fromCard ? 'Beli Card' : 'Tu cuenta en dólares',
         to: asset.name,
       };
     }
@@ -851,14 +853,37 @@ export function investAsset(id: string): InvestAsset {
 function buyAsset(w: World, rule: Pick<InvestRule, 'assetId' | 'amountUsd'> & Partial<InvestRule>, operationId: string) {
   const asset = investAsset(rule.assetId);
   const amount = round2(rule.amountUsd);
-  w.balances.USD = round2(w.balances.USD - amount);
+  const card = rule.fundFrom === 'beli_card' ? beliCard(w) : undefined;
+  if (card) card.balanceUsd = round2(card.balanceUsd - amount);
+  else w.balances.USD = round2(w.balances.USD - amount);
   w.holdings[asset.id] = (w.holdings[asset.id] ?? 0) + amount / asset.priceUsd;
   if (rule.id) {
     rule.boughtCount = (rule.boughtCount ?? 0) + 1;
     rule.investedUsd = round2((rule.investedUsd ?? 0) + amount);
     rule.lastBoughtMonth = w.today.slice(0, 7);
   }
-  addMovement(w, { title: `${asset.name} · ${rule.id ? 'inversión automática' : 'compra'}`, category: 'inversion', amount: { currency: 'USD', amount: -amount }, operationId });
+  addMovement(w, { title: `${asset.name} · ${rule.id ? 'inversión automática' : 'compra'}`, category: 'inversion', amount: { currency: 'USD', amount: -amount }, operationId, note: card ? 'pagado con la Beli Card' : undefined });
+}
+
+/**
+ * De dónde salen las inversiones automáticas. Con la Beli Card, Beli le suma el monto a la carga mensual de la tarjeta
+ * (en el plan) y la carga ahora para el próximo mes: así invierte sola con la plata que ya administra, sin tocar tu cuenta.
+ */
+export function setInvestFunding(w: World, ruleId: string, from: 'usd' | 'beli_card') {
+  const rule = w.investRules.find((r) => r.id === ruleId);
+  if (!rule) throw new EngineError('unknown_rule', 'No encontré esa inversión automática.');
+  if (rule.fundFrom === from) return rule;
+  const delta = from === 'beli_card' ? rule.amountUsd : rule.fundFrom === 'beli_card' ? -rule.amountUsd : 0;
+  rule.fundFrom = from;
+  if (delta) {
+    const item = w.plan.items.find((i) => i.id === 'beli_card');
+    if (item) item.monthlyUsd = round2(Math.max(0, item.monthlyUsd + delta));
+    const card = beliCard(w);
+    if (card) card.monthlyUsd = round2(Math.max(0, card.monthlyUsd + delta));
+  }
+  // Se carga ahora lo del próximo mes, si hay dólares libres.
+  if (from === 'beli_card' && w.balances.USD + 0.001 >= rule.amountUsd) topUpCard(w, rule.amountUsd);
+  return rule;
 }
 
 /** Ejecuta las inversiones automáticas que todavía no se compraron este mes. */

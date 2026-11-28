@@ -90,6 +90,9 @@ if (invest) {
   r = await call('decide', { world, decision: { type: 'approve', operationId: invest.id } });
   show('Aprobar la inversión', r);
   world = r.world;
+  r = await call('chat', { world, message: 'Sí, cargá la Beli Card' });
+  show('Que salga de la Beli Card', r);
+  world = r.world;
   r = await call('event', { world, event: { type: 'month_start' } });
   show('Arranca el mes (compra sola)', r);
   world = r.world;

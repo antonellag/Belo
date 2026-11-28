@@ -17,6 +17,7 @@ import {
   monotributoStatus,
   monthNameEs,
   runInvestRules,
+  setInvestFunding,
   weekSummary,
   addNotice,
   offersCard,
@@ -225,9 +226,37 @@ const CHAT_TOOLS: ToolName[] = [
 
 export type ChatTurn = { role: 'user' | 'beli'; text: string };
 
+const INVEST_CARD_YES = 'Sí, cargá la Beli Card';
+const INVEST_CARD_NO = 'No, de mis dólares';
+
+/** Respuesta a «¿Querés que salga de la Beli Card?»: se resuelve sin IA (rápido y predecible). */
+function answerInvestFunding(input: World, text: string): AgentResult | null {
+  const yes = /beli card/i.test(text) && /^s[ií]/i.test(text);
+  const no = /^no\b/i.test(text) && /d[oó]lares/i.test(text);
+  const rule = [...(input.investRules ?? [])].reverse().find((r) => r.status === 'active' && !r.fundFrom);
+  if (!rule || (!yes && !no)) return null;
+  const w = clone(input);
+  const ctx = newCtx(w);
+  setInvestFunding(w, rule.id, yes ? 'beli_card' : 'usd');
+  const card = beliCard(w);
+  trace(ctx, { tool: 'invest_recurring', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: yes ? `La inversión en ${rule.assetName} sale de la Beli Card` : `La inversión en ${rule.assetName} sale de tus dólares` });
+  return finish(
+    ctx,
+    'guion',
+    reply(
+      yes
+        ? `Listo: desde ahora tu inversión de ${usd(rule.amountUsd)} en ${rule.assetName} sale de la Beli Card. Le sumé ${usd(rule.amountUsd)} a su carga de cada mes en tu plan y ya la cargué para el próximo: tiene ${usd(card?.balanceUsd ?? 0)}.`
+        : `Listo: tu inversión de ${usd(rule.amountUsd)} en ${rule.assetName} sale de tus dólares, el 1° de cada mes.`,
+      'contento',
+    ),
+  );
+}
+
 export async function chat(input: World, message: string, history: ChatTurn[] = []): Promise<AgentResult> {
   const text = message.trim().slice(0, 1000);
   if (!text) throw new EngineError('empty_message', 'El mensaje está vacío.');
+  const funding = answerInvestFunding(input, text);
+  if (funding) return funding;
   const recent = history.slice(-8).map((t) => `${t.role === 'user' ? 'Persona' : 'Beli'}: ${t.text.slice(0, 400)}`).join('\n');
   return withFallback(
     input,
@@ -682,7 +711,7 @@ export function decide(input: World, d: Decision): AgentResult {
         }));
       }
       if (operation.payload.kind === 'invest_setup') {
-        return finish(ctx, 'guion', reply(`¡Listo! Activé tu inversión automática e hice la primera compra: ${usd(operation.amountUsd)} de ${operation.to}. Desde ahora compro sola el 1° de cada mes, dentro de tus límites. La pausás cuando quieras desde tu Alcancía.`, 'festeja'));
+        return finish(ctx, 'guion', reply(`¡Listo! Activé tu inversión automática e hice la primera compra: ${usd(operation.amountUsd)} de ${operation.to}. Desde ahora compro sola el 1° de cada mes, dentro de tus límites. ¿Querés que salga de la Beli Card? Le sumo ${usd(operation.amountUsd)} a su carga de cada mes y la invierto desde ahí, sin tocar tu cuenta.`, 'festeja', { quickReplies: [INVEST_CARD_YES, INVEST_CARD_NO] }));
       }
       const text = operation.type === 'convert' && operation.received ? `Listo, ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}: te entraron ${money(operation.received)} en pesos.` : `Listo: ${operation.title.charAt(0).toLowerCase() + operation.title.slice(1)}.`;
       return finish(ctx, 'guion', reply(text, 'contento'));
