@@ -55,50 +55,57 @@ Pitch de 5 minutos: la mitad es la demo en vivo. Lo que va entre comillas es lo 
 «Anto no completó ningún formulario. Beli la conoce por cómo usa su plata.»
 
 ## 1:20 · Lo que no ve, lo pregunta
-✓ «Pregunta 1 de 5».
+✓ «Pregunta 1 de 6».
+▸ Cuánto necesita: la opción del medio (cerca de lo que gasta hoy).
 ▸ Monotributo: **Sí, categoría D**.
-▸ Martín Gómez: **El alquiler**.
-▸ Cuánto necesita: **USD 800 a 1.200**.
+▸ Martín Gómez: **Alquiler**.
 ▸ Suscripciones que no usa: marcar **Duolingo** y **Headspace** → **Listo**.
-▸ Qué quiere lograr: **Un colchón para meses flojos** (o la opción que aparezca).
+▸ Objetivo: **Por ahora no tengo** (la meta la pide después, en el chat).
+▸ Beli Card: Beli explica qué es → **Sí, sumala**.
 
-«Lo que belo no puede ver, Beli no lo inventa: lo pregunta. Ve que todos los meses le transfiere 260 mil pesos a Martín Gómez, pero no asume que es el alquiler. Ve que paga Netflix, pero no sabe si lo usa.»
+«Lo que belo no puede ver, Beli no lo inventa: lo pregunta. Ve que todos los meses le transfiere 260 mil pesos a Martín Gómez, pero no asume que es el alquiler. Ve que paga Netflix, pero no sabe si lo usa. Y antes de sumar la Beli Card, le explica para qué sirve.»
 
 (Las preguntas las arma la IA, así que el texto y las opciones pueden variar un poco.)
 
 ## 1:45 · El plan y las reglas firmadas
 ⏳ «Con eso, Beli arma un plan.»
-✓ El mensaje del plan y **Ver y activar mi plan**.
-▸ **Ver y activar mi plan**.
-✓ Sueldo propio en pesos, la Beli Card, la base (emergencias, jubilación, impuestos) y las metas, con la salud del plan.
+✓ El mensaje del plan, sin preguntas, y **Ver mi plan**.
+▸ **Ver mi plan**.
+✓ Sueldo propio en pesos, la Beli Card y la base (emergencias, jubilación, impuestos), con la salud del plan. No hay metas: Beli no las inventa.
 
-«Esto es lo que hace distinta a Beli: le da un sueldo a quien no tiene jefe. Los meses buenos llenan un colchón y los flojos los cubre él. Con su propia tarjeta, la Beli Card, paga lo de todos los meses.»
+«Esto es lo que hace distinta a Beli: le da un sueldo a quien no tiene jefe. Los meses buenos llenan un colchón y los flojos los cubre él. Con su propia tarjeta, la Beli Card, paga lo de todos los meses. Y si no le alcanza para todo, arranca con lo básico y deja lo demás para el mes que viene.»
 
 ▸ **Activar plan** → Face ID.
 
 «Al activarlo con Face ID, Anto firma las reglas: Beli puede mover sola hasta 500 dólares por operación y 2.500 por mes. Lo demás, se lo pregunta.»
 
-## 2:15 · El momento WOW: llega un cobro
+## 2:05 · Anto le pide una meta
+▸ Volver a Beli. Con el micrófono del teclado (o escribiendo): «Quiero juntar USD 1.420 para una notebook».
+✓ Beli no la crea todavía: pregunta cómo juntarla (de a poco o para una fecha).
+▸ **USD 200 por mes**.
+✓ Anota la meta, busca dónde está más barata y avisa del Black Friday.
+
+«La meta la pide Anto, con sus palabras. Beli pregunta lo que le falta para armar la orden: cuánto separar y hasta cuándo. Y ya queda atenta al precio.»
+
+## 2:20 · El momento WOW: llega un cobro
 ▸ Tocar la foto (arriba a la izquierda) → Tu perfil → **Demo para el jurado** → **Llega un cobro de USD 1.500 (Acme Inc.)**.
 
 «Ahora pasa lo que le pasa a Anto todos los meses: le paga un cliente.»
 
 ⏳ ▸ Volver a Beli.
-✓ Beli repartió sola lo que entraba en sus límites (impuestos, Beli Card, base, metas, colchón) y dejó **esperando tu OK** pasar el sueldo a pesos y comprar la notebook.
+✓ Beli repartió sola lo que entraba en sus límites (impuestos, Beli Card, base, la meta de la notebook, colchón) y dejó **esperando tu OK** pasar el sueldo a pesos.
 
-«Beli repartió el cobro en segundos, sola, sin que Anto haga nada. Pero dos cosas no las hizo: pasar el sueldo a pesos y comprar la notebook, porque cada una supera los 500 dólares que Anto firmó. Fíjense que cada tarjeta dice qué va a hacer, por qué, con cuánta plata y qué regla aplicó.»
+«Beli repartió el cobro en segundos, sola, sin que Anto haga nada: hasta separó los 200 dólares de la notebook. Pero pasar el sueldo a pesos no lo hizo, porque supera los 500 dólares que Anto firmó. Fíjense que cada tarjeta dice qué va a hacer, por qué, con cuánta plata y qué regla aplicó.»
 
 ▸ Abrir **Cómo lo hice** debajo del mensaje.
 
 «Y acá está cada herramienta que usó. Las verdes ya existen en el MCP de belo.»
 
 ## 2:40 · Control humano
-▸ **Aprobar** la compra de la notebook → Face ID.
-✓ La meta se cumple, Beli festeja y pregunta cuál es tu próxima meta.
-▸ Responder con una sugerencia o escribir «Quiero comprarme una licuadora».
-✓ Beli busca dónde está más barata y avisa del Black Friday.
+▸ **Aprobar** el cambio del sueldo a pesos → Face ID.
+✓ El sueldo queda en pesos y Beli lo confirma.
 
-«Anto aprueba con su cara y listo: se compró la notebook al mejor precio y Beli ya está pensando en la próxima meta.»
+«Anto aprueba con su cara y listo. Lo chico lo hace Beli sola; lo grande, siempre se lo pregunta.»
 
 ## 3:00 · Por qué es confiable (presentación)
 ▸ Presentación → **09 · Beli funciona de verdad**.

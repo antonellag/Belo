@@ -572,7 +572,7 @@ export type Decision =
   | { type: 'undo'; operationId: string }
   | { type: 'activate_plan'; selectedIds: string[] }
   | { type: 'set_mandate'; mandate: Partial<Pick<Mandate, 'perOperationLimitUsd' | 'monthlyLimitUsd' | 'cardBudgetUsd' | 'permissions'>> }
-  | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; productQuery?: string }
+  | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; monthlyUsd?: number; productQuery?: string }
   | { type: 'forget_fact'; factId: string }
   | { type: 'buy_offer'; offerId: string; pocketId?: string }
   | { type: 'convert'; from: Currency; to: Currency; amount: number }

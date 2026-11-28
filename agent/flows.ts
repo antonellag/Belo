@@ -105,7 +105,10 @@ export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
       w.stage = 'diagnosed';
       const diagnosis = buildDiagnosis(w, ctx.diagnosis?.findings, ctx.diagnosis?.questions);
       ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
-      return finish(ctx, 'claude', diagnosisReply(diagnosis, w.profile.name), diagnosis);
+      // Las preguntas son las del diagnóstico (una por vez, en la charla): el mensaje no suma otra.
+      const r = finish(ctx, 'claude', diagnosisReply(diagnosis, w.profile.name), diagnosis);
+      r.reply = { ...r.reply, question: undefined };
+      return r;
     },
     (w) => {
       const ctx = newCtx(w);
@@ -172,8 +175,6 @@ function applyAnswers(w: World, answers: Answer[]) {
       saveFact(w, `Quiere: ${a}`, 'pregunta');
     } else if (questionId === 'q_card') {
       saveFact(w, /^s[ií]|sumala/i.test(a) ? 'Quiere la Beli Card para sus suscripciones' : 'No quiere la Beli Card por ahora: paga sus suscripciones por su cuenta', 'pregunta');
-    } else if (questionId === 'q_pocket') {
-      saveFact(w, /^s[ií]|sigamos/i.test(a) ? 'Sigue juntando para la notebook' : 'Ya no quiere la notebook', 'pregunta');
     } else if (/sub|suscrip/i.test(questionId) || w.subscriptions.some((s) => namesSub(a, s.name)) || /uso todas/i.test(a)) {
       // Qué suscripciones ya no usa: belo ve el cobro, no el uso. Lo que no nombra queda como que la usa.
       const active = w.subscriptions.filter((s) => s.active);
@@ -206,7 +207,10 @@ export async function proposePlan(input: World, answers: Answer[]): Promise<Agen
         setProposedPlan(w, base);
         ctx.cards.push(planCard(w));
       }
-      return finish(ctx, 'claude', planReply(w), data(w));
+      // El plan se cierra con «Ver mi plan»: sin preguntas nuevas que corten el paso de revisarlo y activarlo.
+      const r = finish(ctx, 'claude', planReply(w), data(w));
+      r.reply = { ...r.reply, question: undefined, quickReplies: ['Ver mi plan'] };
+      return r;
     },
     (w) => {
       const ctx = newCtx(w);
@@ -249,6 +253,7 @@ const CHAT_TOOLS: ToolName[] = [
   'subscription_cancel',
   'commerce_search',
   'commerce_watch',
+  'goal_create',
   'card_purchase',
   'memory_save',
   'beli_reply',
@@ -876,7 +881,9 @@ export function decide(input: World, d: Decision): AgentResult {
         trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué precios de ${found.product.name}` });
         p.productQuery = found.product.keywords[0];
       }
-      return finish(ctx, 'guion', reply(`Anotada: ${p.name}, ${usd(p.targetUsd!)}. Separo ${usd(p.monthlyUsd)} por mes${found ? ` y quedo atenta al precio: hoy lo más barato es ${found.best.store}` : ''}.`, 'contento'));
+      const months = Math.ceil(p.targetUsd! / Math.max(1, p.monthlyUsd));
+      const when = p.dueDate ? `hasta ${monthNameEs(p.dueDate)} de ${p.dueDate.slice(0, 4)}` : `de a poco: en unos ${months} ${months === 1 ? 'mes' : 'meses'} la juntás`;
+      return finish(ctx, 'guion', reply(`Anotada: ${p.name}, ${usd(p.targetUsd!)}. Cada vez que cobres separo ${usd(p.monthlyUsd)} por mes, ${when}${found ? `. Y quedo atenta al precio: hoy lo más barato es ${found.best.store}` : ''}.`, 'contento'));
     }
     case 'forget_fact': {
       w.profile.facts = w.profile.facts.filter((f) => f.id !== d.factId);
