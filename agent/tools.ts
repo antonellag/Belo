@@ -15,6 +15,7 @@ import {
   checkMandate,
   EngineError,
   monotributoStatus,
+  investPortfolio,
   offersCard,
   planHealth,
   proposeOperation,
@@ -27,6 +28,7 @@ import {
   usd,
   watchProduct,
 } from './engine';
+import { INVEST_ASSETS } from './seed';
 import type { Card, Currency, Finding, Mood, PlanCategory, PlanItem, Question, TraceStep, World } from './types';
 
 export type ToolName =
@@ -44,6 +46,8 @@ export type ToolName =
   | 'commerce_search'
   | 'commerce_watch'
   | 'card_purchase'
+  | 'invest_assets'
+  | 'invest_setup'
   | 'monotributo_status'
   | 'monotributo_pay'
   | 'memory_save'
@@ -333,6 +337,38 @@ export const TOOLS: Record<ToolName, ToolDef> = {
     },
     run: (ctx, i) => {
       const r = proposeOperation(ctx.world, { payload: { kind: 'card_purchase', offerId: str(i.offer_id, 40), pocketId: str(i.pocket_id, 40) || undefined }, reason: str(i.reason) });
+      ctx.cards.push(...r.cards);
+      return opResult(r.operation);
+    },
+  },
+  invest_assets: {
+    mcp: 'invest.assets',
+    mcpStatus: 'propuesta',
+    label: () => 'Miré los activos y lo que ya tenés invertido',
+    definition: {
+      name: 'invest_assets',
+      description: 'Activos en los que se puede invertir (id, nombre, tipo, precio y variación de hoy), lo que la persona ya tiene comprado por Beli y sus inversiones automáticas activas.',
+      input_schema: obj({}, []),
+    },
+    run: (ctx) => ({
+      assets: INVEST_ASSETS,
+      tenencias_por_beli: investPortfolio(ctx.world),
+      inversiones_automaticas: ctx.world.investRules,
+      dolares_libres: ctx.world.balances.USD,
+    }),
+  },
+  invest_setup: {
+    mcp: 'invest.recurring',
+    mcpStatus: 'propuesta',
+    label: (i) => `Te pedí aprobación para invertir USD ${num(i.amount_usd)} por mes en ${INVEST_ASSETS.find((a) => a.id === str(i.asset_id).toLowerCase())?.name ?? str(i.asset_id)}`,
+    definition: {
+      name: 'invest_setup',
+      description:
+        'Propone una inversión automática: un monto fijo en dólares por mes en un activo (asset_id de invest_assets). Siempre queda esperando la aprobación de la persona; si la aprueba, hace la primera compra y después Beli compra sola el 1° de cada mes, dentro de sus límites. No es asesoramiento: explicá el porqué con sus datos.',
+      input_schema: obj({ asset_id: { type: 'string' }, amount_usd: { type: 'number' }, reason: REASON }, ['asset_id', 'amount_usd', 'reason']),
+    },
+    run: (ctx, i) => {
+      const r = proposeOperation(ctx.world, { payload: { kind: 'invest_setup', assetId: str(i.asset_id, 10), amountUsd: num(i.amount_usd) }, reason: str(i.reason) });
       ctx.cards.push(...r.cards);
       return opResult(r.operation);
     },

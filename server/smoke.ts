@@ -77,6 +77,21 @@ r = await call('event', { world, event: { type: 'bill_increase', billId: 'bill_i
 show('Sube internet', r);
 world = r.world;
 
+// «Que Beli lo arme» desde Finanzas: inversión automática que se aprueba una vez y después corre sola.
+r = await call('chat', { world, message: '¿Me armás una compra de Bitcoin de USD 30 por mes?' });
+show('Que Beli lo arme (inversión)', r);
+world = r.world;
+const invest = world.operations.find((o: { status: string; payload: { kind: string } }) => o.status === 'pending' && o.payload.kind === 'invest_setup');
+if (invest) {
+  r = await call('decide', { world, decision: { type: 'approve', operationId: invest.id } });
+  show('Aprobar la inversión', r);
+  world = r.world;
+  r = await call('event', { world, event: { type: 'month_start' } });
+  show('Arranca el mes (compra sola)', r);
+  world = r.world;
+  console.log('  Inversiones:', world.investRules.map((x: { assetName: string; amountUsd: number; boughtCount: number }) => `${x.assetName} USD ${x.amountUsd}/mes · ${x.boughtCount} compras`).join(' | '), '· tenencias:', world.holdings);
+}
+
 console.log('\nSaldos:', world.balances, '· apartados:', world.pockets.map((p: { name: string; balanceUsd: number; status: string }) => `${p.name} ${p.balanceUsd} (${p.status})`).join(' | '));
 console.log(`Total: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

@@ -56,6 +56,10 @@ function migrate(w: World) {
   if (!w.pockets.some((p) => p.kind === 'card')) {
     w.pockets.unshift({ id: 'beli_card', kind: 'card', category: 'card', name: 'Beli Card', balanceUsd: 65, monthlyUsd: 0, filledThisMonthUsd: 0, status: 'active', frozen: false });
   }
+  // Mundos guardados antes de las inversiones automáticas.
+  w.investRules ??= [];
+  w.holdings ??= {};
+  w.mandate.permissions.invest ??= 'ask';
 }
 
 function isWorld(w: unknown): w is World {
