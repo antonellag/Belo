@@ -263,6 +263,8 @@ export type InvestRule = {
   lastBoughtMonth?: string;
   boughtCount: number;
   investedUsd: number;
+  /** De dónde sale cada compra: tus dólares, o la Beli Card (Beli la carga cada mes con el plan). Sin definir = todavía no se lo preguntó. */
+  fundFrom?: 'usd' | 'beli_card';
 };
 
 /** Resumen de la semana que arma Beli sola (agent.weekly, propuesta). Montos en dólares. */
