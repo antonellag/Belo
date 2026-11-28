@@ -44,6 +44,7 @@ import {
 } from './engine';
 import { TASKS } from './prompts';
 import { AgentUnavailable, agentAvailable, runAgent } from './runner';
+import { collectLoanInstallments, lendByAir } from './air';
 import { approveSharedTrip, sharedSignText, proposeSharedTrip, rejectSharedTrip, runSharedContributions, settleSharedTrip } from './shared';
 import type { RunContext, ToolName } from './tools';
 import type { AgentResult, BeliEvent, BeliReply, Card, Decision, Diagnosis, Mood, Plan, PlanHealth, TraceStep, World } from './types';
@@ -771,6 +772,8 @@ function onMonthStart(input: World): AgentResult {
   trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Empecé el mes: reinicié tus límites' });
   // El 1° de cada mes, los aportes a metas compartidas que firmaste.
   const { operations: sharedOps, missed: sharedMissed } = runSharedContributions(w);
+  const loanBack = collectLoanInstallments(w);
+  for (const l of loanBack) trace(ctx, { tool: 'air_receive', mcp: 'belo.air', mcpStatus: 'propuesta', label: l });
   for (const op of sharedOps) {
     ctx.cards.push({ type: 'operation', operation: op });
     trace(ctx, { tool: 'pockets_shared', mcp: 'pockets.shared', mcpStatus: 'propuesta', label: op.title });
@@ -780,8 +783,8 @@ function onMonthStart(input: World): AgentResult {
   ctx.cards.push(...invested.cards);
   for (const op of invested.operations) trace(ctx, { tool: 'invest_recurring', mcp: 'invest.recurring', mcpStatus: 'propuesta', label: op.status === 'executed' ? op.title : `Te pedí aprobación para invertir en ${op.to}` });
   const done = invested.operations.filter((o) => o.status === 'executed');
-  const investText = (done.length ? ` Hice tus inversiones automáticas: ${done.map((o) => o.title.replace(/^Compré /, '')).join(' y ')}.` : '') + (sharedOps.length ? ` Aporté ${sharedOps.map((o) => usd(o.amountUsd)).join(' y ')} al pozo de Floripa, como acordamos con Lu y Cami.` : '') + sharedMissed.map((m) => ` ${m}`).join('');
-  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.${investText}`, done.length || sharedOps.length ? 'contento' : 'tranqui'));
+  const investText = (done.length ? ` Hice tus inversiones automáticas: ${done.map((o) => o.title.replace(/^Compré /, '')).join(' y ')}.` : '') + (sharedOps.length ? ` Aporté ${sharedOps.map((o) => usd(o.amountUsd)).join(' y ')} al pozo de Floripa, como acordamos con Lu y Cami.` : '') + sharedMissed.map((m) => ` ${m}`).join('') + loanBack.map((m) => ` ${m}`).join('');
+  return finish(ctx, 'guion', reply(`Arrancó un mes nuevo. Reinicié tus límites y voy separando a medida que cobres.${investText}`, done.length || sharedOps.length || loanBack.length ? 'contento' : 'tranqui'));
 }
 
 // ── 6. Decisiones de la persona (sin IA: rápidas y predecibles) ──────────────
@@ -879,6 +882,13 @@ export function decide(input: World, d: Decision): AgentResult {
     case 'shared_reject': {
       rejectSharedTrip(w, d.goalId);
       return finish(ctx, 'guion', reply('Listo, no firmé nada. Si querés, le pido a las otras Belis que propongan de nuevo.', 'tranqui'));
+    }
+    case 'air_loan': {
+      const { loan, cards } = lendByAir(w, d);
+      ctx.cards.push(...cards);
+      trace(ctx, { tool: 'transaction_approve', mcp: 'transaction.approve', mcpStatus: 'belo', label: 'Aprobaste el préstamo con Face ID' });
+      trace(ctx, { tool: 'agents_negotiate', mcp: 'agents.negotiate', mcpStatus: 'propuesta', label: `La Beli de ${loan.name} agendó las cuotas` });
+      return finish(ctx, 'guion', reply(`Listo, le prestaste ${loan.currency === 'USD' ? usd(loan.amount) : `$ ${loan.amount.toLocaleString('es-AR')}`} a ${loan.name}. Su Beli te devuelve ${loan.installments.length === 1 ? 'el pago' : `las ${loan.installments.length} cuotas`} sola, el 1° de cada mes.`, 'contento'));
     }
     case 'invest_pause': {
       const rule = w.investRules.find((r) => r.id === d.ruleId);

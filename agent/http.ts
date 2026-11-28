@@ -61,6 +61,7 @@ function migrate(w: World) {
   w.investRules ??= [];
   w.holdings ??= {};
   w.sharedGoals ??= [];
+  w.loans ??= [];
   w.mandate.permissions.invest ??= 'ask';
   // Mundos guardados antes de dejar de asumir el uso de las suscripciones.
   for (const sub of w.subscriptions) sub.since ??= '2026-01-01';

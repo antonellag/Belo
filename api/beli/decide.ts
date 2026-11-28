@@ -7,7 +7,7 @@ import { decide } from '../../agent/flows';
 import { handler, HttpError, json, readBody, requireMethod } from '../../agent/http';
 import type { Decision } from '../../agent/types';
 
-const TYPES = ['approve', 'reject', 'undo', 'activate_plan', 'set_mandate', 'add_goal', 'forget_fact', 'set_color', 'buy_offer', 'watch_product', 'convert', 'send', 'air_receive', 'card_freeze', 'card_top_up', 'pay_bill', 'invest_pause', 'shared_approve', 'shared_reject'];
+const TYPES = ['approve', 'reject', 'undo', 'activate_plan', 'set_mandate', 'add_goal', 'forget_fact', 'set_color', 'buy_offer', 'watch_product', 'convert', 'send', 'air_receive', 'card_freeze', 'card_top_up', 'pay_bill', 'invest_pause', 'shared_approve', 'shared_reject', 'air_loan'];
 
 const run = handler(async (req) => {
   requireMethod(req, 'POST');

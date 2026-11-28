@@ -86,6 +86,7 @@ export function ensureWorld(): Promise<World> {
             saved.world.investRules ??= [];
             saved.world.holdings ??= {};
             saved.world.sharedGoals ??= [];
+            saved.world.loans ??= [];
             saved.world.mandate.permissions.invest ??= 'ask';
             // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
             for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';
@@ -176,8 +177,8 @@ export const beli = {
   cardTopUp: (amountUsd: number) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'card_top_up', amountUsd }), { silent: true })),
 
   /** Plata que llega por Belo Air cuando la otra persona paga la solicitud. */
-  /** Belo Air · dividir un ticket: Beli lee la foto (o el de ejemplo) y arma la parte de cada una. No mueve plata. */
-  splitTicket: (instruction: string, image?: { data: string; mediaType: string }) => run(async (w) => (await beliApi.ticket(w, instruction, image)).split),
+  /** Belo Air · pedile algo a Beli (dividir, vaquita, préstamo). Devuelve lo que entendió; no mueve plata. */
+  airPlan: (instruction: string, opts: { image?: { data: string; mediaType: string }; sampleTicket?: boolean } = {}) => run(async (w) => (await beliApi.air(w, instruction, opts)).plan),
   airReceive: (currency: 'ARS' | 'USD', amount: number, from: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'air_receive', currency, amount, from }), { silent: true })),
 
   /** Envío que hace la persona desde Enviar (ya confirmado con Face ID). */
