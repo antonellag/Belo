@@ -35,6 +35,8 @@ jobs:
         run: npm run evals
         env:
           BELI_MODE: guion
+      - name: Presentación sin imágenes rotas
+        run: npm run check:presentacion
 
   app:
     name: App (tipos y lint)
