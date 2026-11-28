@@ -36,7 +36,9 @@ createServer(async (req, res) => {
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
   console.log(`${req.method} ${url.pathname} → ${response.status} (${Date.now() - started} ms)`);
-}).listen(PORT, () => {
-  const mode = process.env.BELI_MODE === 'guion' || !(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) ? 'modo guion (sin IA)' : 'con Claude';
+}).listen(PORT, async () => {
+  // Se importa recién acá: el agente lee el modelo y el camino de .env.local, que se carga arriba.
+  const { agentAvailable, MODEL, PROVIDER } = await import('../agent/runner');
+  const mode = !agentAvailable() ? 'modo guion (sin IA)' : `con Claude (${MODEL}, ${PROVIDER === 'vertex' ? 'Google Cloud' : 'API de Anthropic'})`;
   console.log(`Beli API en http://localhost:${PORT} · ${mode}`);
 });

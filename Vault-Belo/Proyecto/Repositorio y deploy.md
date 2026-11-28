@@ -22,3 +22,17 @@ actualizado: 2026-11-25
 
 ## Historial
 El 28/11 se rehízo `main` en commits atómicos. El historial anterior está en la etiqueta `respaldo/historial-original`. Si tenés el repo clonado en otra compu de antes del 28/11, volvé a clonarlo. Ver [[Forma de trabajo]].
+
+## Por dónde llega Beli a Claude
+El agente tiene un interruptor, `BELI_PROVIDER`:
+
+| Valor | Qué usa | Variables |
+|---|---|---|
+| `anthropic` (por defecto) | La API de Anthropic, con la cuenta personal de Anto | `ANTHROPIC_API_KEY` |
+| `vertex` | Claude en Google Cloud (Vertex AI), pagado con los créditos de Google Cloud de la hackatón (hasta USD 300) | `ANTHROPIC_VERTEX_PROJECT_ID`, `CLOUD_ML_REGION=global`, y las credenciales: `GOOGLE_APPLICATION_CREDENTIALS=./gcp-beli.json` en la compu o `GOOGLE_SERVICE_ACCOUNT_JSON` en Vercel |
+
+- `BELI_MODEL` elige el modelo: `claude-sonnet-5-5` para ensayos, `claude-opus-5-5` (por defecto) para el domingo. Los nombres son los mismos en los dos caminos.
+- En Vertex no existe el respaldo automático del servidor (`fallbacks`); si Vertex rechaza el nivel de esfuerzo, el agente reintenta sin él.
+- Si las credenciales fallan, Beli vuelve sola al modo guion: la demo no se rompe.
+- Los archivos `gcp-*.json` están en `.gitignore`.
+

@@ -10,3 +10,7 @@ presentacion/capturas-originales/
 node_modules/
 .env.local
 .env*.local
+
+# Credenciales de Google Cloud (cuenta de servicio): nunca se suben
+gcp-*.json
+*service-account*.json
