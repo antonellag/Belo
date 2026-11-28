@@ -15,6 +15,7 @@ import { authenticate } from '@/lib/biometrics';
 import type { PlanCategory, PlanItem, PlanProposal } from '@/data/types';
 import { formatNumber } from '@/lib/format';
 import { planHealth, planMonthlyUsd, type PlanHealth } from '@/lib/plan';
+import { useBeli } from '@/state/beli';
 import { colors, motion, radius, sizes, spacing } from '@/theme/tokens';
 
 const ICON: Record<PlanCategory, (color: string) => ReactNode> = {
@@ -40,6 +41,22 @@ export default function Plan() {
   const [error, setError] = useState(false);
   const [activating, setActivating] = useState(false);
   const toast = useToast(sizes.button + spacing.md);
+  const { world } = useBeli();
+  // Con el plan activo, la pantalla muestra lo que pasa de verdad en tus apartados (lo mismo que la Alcancía).
+  const active = world?.plan.status === 'active';
+  const activeIds = new Set(world?.plan.selectedIds ?? []);
+  const changed = active && (selected.size !== activeIds.size || [...selected].some((id) => !activeIds.has(id)));
+
+  /** Detalle de cada parte del plan: con el plan activo, la plata real del apartado. */
+  const liveDetail = (item: PlanItem) => {
+    const pocket = active ? world?.pockets.find((p) => p.id === item.id) : undefined;
+    if (!pocket) return `${item.detail} · USD ${formatNumber(item.monthlyUsd, 0)}/mes`;
+    if (pocket.status === 'done') return 'Cumplida: ya la usaste';
+    if (pocket.status === 'reached') return `¡Juntaste todo! USD ${formatNumber(pocket.balanceUsd, 0)} de USD ${formatNumber(pocket.targetUsd ?? 0, 0)}`;
+    if (pocket.status === 'paused') return `Fuera de tu plan · tenés USD ${formatNumber(pocket.balanceUsd, 0)}`;
+    const target = pocket.targetUsd ? ` de USD ${formatNumber(pocket.targetUsd, 0)}` : '';
+    return `Tenés USD ${formatNumber(pocket.balanceUsd, 0)}${target} · USD ${formatNumber(item.monthlyUsd, 0)}/mes`;
+  };
 
   const fetchPlan = () =>
     getPlanProposal()
@@ -68,7 +85,7 @@ export default function Plan() {
 
   const health = plan ? planHealth(plan, selected) : null;
   const monthly = plan ? planMonthlyUsd(plan, selected) : 0;
-  const canActivate = !!health && health.level !== 'risk' && selected.size > 0;
+  const canActivate = !!health && health.level !== 'risk' && selected.size > 0 && (!active || changed);
 
   const activate = async () => {
     setActivating(true);
@@ -81,7 +98,7 @@ export default function Plan() {
     }
     try {
       await activatePlan([...selected]);
-      toast.show(`Listo. Cada vez que cobres separo USD ${formatNumber(monthly, 0)} por mes para tu base y tus metas.`);
+      toast.show(active ? `Listo, guardé los cambios: separo USD ${formatNumber(monthly, 0)} por mes.` : `Listo. Cada vez que cobres separo USD ${formatNumber(monthly, 0)} por mes para tu base y tus metas.`);
       setTimeout(() => router.replace('/inicio'), 2200);
     } catch {
       toast.show('No pude activar el plan. Probá de nuevo.');
@@ -97,7 +114,7 @@ export default function Plan() {
         onPress={() => toggle(item.id)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
-        accessibilityLabel={`${item.name}. ${item.detail}. USD ${formatNumber(item.monthlyUsd, 0)} por mes`}
+        accessibilityLabel={`${item.name}. ${liveDetail(item)}`}
         style={({ pressed }) => [styles.item, on && styles.itemOn, pressed && styles.pressed]}>
         <View style={styles.itemIcon}>{ICON[item.category](on ? colors.text : colors.textMuted)}</View>
         <View style={styles.flex}>
@@ -112,7 +129,7 @@ export default function Plan() {
             ) : null}
           </View>
           <AppText variant="caption" tone="muted">
-            {item.detail} · USD {formatNumber(item.monthlyUsd, 0)}/mes
+            {liveDetail(item)}
           </AppText>
         </View>
         <View style={[styles.check, on && styles.checkOn]}>{on ? <CheckIcon size={14} /> : null}</View>
@@ -126,7 +143,7 @@ export default function Plan() {
         footer={
           plan ? (
             <Button
-              label="Activar plan"
+              label={!active ? 'Activar plan' : changed ? 'Guardar cambios' : 'Tu plan está activo'}
               onPress={activate}
               loading={activating}
               disabled={!canActivate || activating}
