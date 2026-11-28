@@ -614,6 +614,15 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
 .airart .amt text{font-family:var(--ui)}
 @media (max-width:860px){ .airband{grid-template-columns:1fr; padding:30px 24px} .airart{order:-1; max-width:420px; justify-self:center} }
 @media (prefers-reduced-motion: reduce){ .airart *{animation:none !important} }
+
+/* Antes y después: la captura nueva va debajo de una barra de estado, como la de belo, y así las esquinas
+   redondeadas del celu no tapan el encabezado. Las etiquetas «Hoy» y «Con Beli» van en esa barra. */
+.compare .after .shotimg{top:48px; height:calc(100% - 48px)}
+.compare .after::before{content:"9:41"; position:absolute; z-index:2; top:15px; left:30px; font:600 .8rem var(--ui); color:#fff}
+.compare .after::after{content:""; position:absolute; z-index:2; top:18px; right:28px; width:44px; height:11px; border-radius:3px;
+  background:linear-gradient(90deg,#fff 0 5px,transparent 5px 8px,#fff 8px 13px,transparent 13px 16px,#fff 16px 21px,transparent 21px 26px); opacity:.85}
+.compare .tagL, .compare .tagR{top:12px}
+.compare .tagL{left:50%; translate:-110% 0} .compare .tagR{right:auto; left:50%; translate:10% 0}
 </style>
 </head>
 <body class="locked">
@@ -1292,7 +1301,9 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
   // así funciona
   // Capturas de la app real (assets/app): el teléfono muestra el diseño actual, no una maqueta.
   const SHOT = k => () => `<img class="shotimg" src="assets/app/${k}.jpg" alt="">`;
-  Object.assign(SCREENS, { hola: SHOT('hola'), inicio: SHOT('inicio'), base: SHOT('plan'), diag: SHOT('diagnostico'), preguntas: SHOT('preguntas'), plan: SHOT('plan'), cobro: SHOT('cobro'), aprobacion: SHOT('aprobacion'), alcancia: SHOT('alcancia') });
+  Object.assign(SCREENS, { hola: SHOT('hola'), inicio: SHOT('inicio'), base: SHOT('plan'), diag: SHOT('diagnostico'), preguntas: SHOT('preguntas'), plan: SHOT('plan'), cobro: SHOT('cobro'), aprobacion: SHOT('aprobacion'), alcancia: SHOT('alcancia'),
+    // Para «Antes y después», capturas en el mismo ancho que las de belo (iPhone de 430 puntos), así la escala coincide.
+    cmpInicio: SHOT('cmp-inicio'), cmpPlan: SHOT('cmp-plan'), cmpHola: SHOT('cmp-hola') });
   const STEPS = [
     ['Te conoce','La home avisa sola','Saldo que rinde a la vista y Beli con una novedad: analizó tu cuenta sin que se lo pidas.','inicio'],
     ['Te conoce','Te muestra tu plata','Ingresos que suben y bajan 3 veces, pesos quietos y suscripciones: cada hallazgo con tus números y una acción.','diag'],
@@ -1318,9 +1329,9 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
 
   // antes y después
   const PAIRS = [
-    {k:'inicio', t:'Inicio', img:'antes/IMG_6852.jpg', after:'inicio', d:[['Hoy','Un saldo por moneda, banners de promoción y atajos.'],['Con Beli','Todo junto en una moneda, rindiendo a la vista, y un aviso que te explica tu plata.'],['Hoy','Ayuda (?) y notificaciones (campana) son tres botones sueltos arriba.'],['Con Beli','La ayuda y los avisos viven dentro de Beli: un solo lugar para preguntar y enterarte.']]},
-    {k:'metas', t:'Alcancías → Metas', img:'antes/IMG_6855.jpg', after:'base', d:[['Hoy','Elegís categoría y moneda solo, con “Sugerida” en la tasa más alta.'],['Con Beli','Base recomendada y metas con salud del plan. La moneda depende de cuándo vas a usar la plata.'],['Hoy','Rendimientos sin explicar el riesgo.'],['Con Beli','Siempre “estimado”, nunca “garantizado”.']]},
-    {k:'bienvenida', t:'Bienvenida', img:'antes/IMG_6842.jpg', after:'hola', d:[['Hoy','Fotos y frases generales: “una nueva forma de manejar tus finanzas”.'],['Con Beli','Te presenta a Beli, elegís su color y ves sus reglas de confianza.'],['Hoy','El valor se descubre después.'],['Con Beli','La primera pantalla ya dice qué hace por vos.']]}
+    {k:'inicio', t:'Inicio', img:'antes/IMG_6852.jpg', after:'cmpInicio', d:[['Hoy','Un saldo por moneda, banners de promoción y atajos.'],['Con Beli','Todo junto en una moneda, rindiendo a la vista, y un aviso que te explica tu plata.'],['Hoy','Ayuda (?) y notificaciones (campana) son tres botones sueltos arriba.'],['Con Beli','La ayuda y los avisos viven dentro de Beli: un solo lugar para preguntar y enterarte.']]},
+    {k:'metas', t:'Alcancías → Metas', img:'antes/IMG_6855.jpg', after:'cmpPlan', d:[['Hoy','Elegís categoría y moneda solo, con “Sugerida” en la tasa más alta.'],['Con Beli','Base recomendada y metas con salud del plan. La moneda depende de cuándo vas a usar la plata.'],['Hoy','Rendimientos sin explicar el riesgo.'],['Con Beli','Siempre “estimado”, nunca “garantizado”.']]},
+    {k:'bienvenida', t:'Bienvenida', img:'antes/IMG_6842.jpg', after:'cmpHola', d:[['Hoy','Fotos y frases generales: “una nueva forma de manejar tus finanzas”.'],['Con Beli','Te presenta a Beli, elegís su color y ves sus reglas de confianza.'],['Hoy','El valor se descubre después.'],['Con Beli','La primera pantalla ya dice qué hace por vos.']]}
   ];
   let pair = 0;
   function renderPair(){
