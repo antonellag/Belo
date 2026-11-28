@@ -155,3 +155,8 @@ Cada decisión con su porqué, para poder explicarla en la presentación.
 ## 2026-11-27 · Metas compartidas entre países: las Belis negocian, las personas firman
 - **Decisión:** sumar un agente que negocia con los agentes de otras personas, en este caso un viaje entre Argentina, Brasil y Colombia. La negociación es determinística (reglas que cada persona compartió con su Beli) y se muestra completa. Nada se mueve hasta que firman todas. Los aportes arrancan el mes siguiente a la firma y, si no alcanza, Beli avisa en vez de mover plata.
 - **Por qué:** es lo más difícil de copiar (agente a agente, entre países y monedas) y muestra el valor de belo para pagos internacionales sin salirnos del reto 1: el reto 2 excluye agentes que operan solos con la plata de la persona, y acá siempre firma el humano.
+
+## 2026-11-27 · Air divide tickets: la IA lee, el motor cuenta
+- **Decisión:** sumar a Belo Air «Dividir un ticket con Beli», con foto (o el ticket de ejemplo) más una indicación escrita o dictada. Claude solo lee el ticket y la indicación; las cuentas (lo compartido, la propina proporcional, el redondeo) las hace el motor. Cada amiga aprueba su parte en su app.
+- **Por qué:** le da a Air un uso cotidiano («dividir la cuenta en la mesa»), muestra agentes que se hablan entre sí en un momento que todos entienden y mantiene el control humano. Separar lectura y cálculo evita que la IA invente montos.
+- **Sobre el audio:** la API de Claude no transcribe audio, así que en la web se usa el dictado del navegador y en el celular el micrófono del teclado. Lo dice la pantalla.

@@ -139,3 +139,16 @@ Anto (Argentina), Lu (Brasil) y Cami (Colombia) arman Floripa en enero. Cada una
 - **Al volver** («Volvieron de Floripa»): Beli muestra quién pagó qué y en qué moneda, las cuotas pendientes y cuánto costó mover la plata entre países con belo contra transferencias internacionales tradicionales. Ese costo es **estimado**.
 - **Simulado**: Lu y Cami (sus Belis, sus reglas y sus firmas) y la cotización del real y del peso colombiano. Herramientas propuestas al MCP: `agents.negotiate` y `pockets.shared`.
 - **Por qué es reto 1**: el agente negocia, pero el humano firma; ninguna Beli mueve plata ajena ni actúa sin el OK de su dueña.
+
+## Dividir un ticket por Belo Air
+Air → «Dividir un ticket con Beli». Anto pagó la cuenta del bar y Lu y Cami están en la mesa.
+- **El ticket**: una foto (sacada o subida) o el ticket de ejemplo de la demo (Cervecería del Puerto, $ 83.600).
+- **La indicación**, escrita o dictada: «yo pedí la milanesa, Lu la hamburguesa y Cami la ensalada; lo demás entre las tres». En la web hay un micrófono que usa el dictado del navegador; en el celular, el del teclado.
+- **Quién hace qué**:
+  - La IA (Claude, con visión) solo **lee**: los renglones del ticket y a quién asigna la indicación cada uno.
+  - Las cuentas las hace el **motor**: lo que no tiene dueña se divide entre las tres, la propina va en proporción a lo que consumió cada una y el redondeo cierra exacto con el total.
+  - Sin IA, o si la foto no se lee, usa el ticket de ejemplo y asigna con palabras clave («mila» es la milanesa, «las compartimos Lu y yo»).
+- Beli avisa si los renglones no suman el total, si leyó la foto con IA (para que se revise) y qué está simulado.
+- **«Mandar a sus Belis»**: cada Beli le muestra su parte a su dueña, que la aprueba con Face ID y paga en su moneda (Lu en reales, Cami en pesos colombianos). A Anto le llega en pesos por Air. Nadie paga sin aprobar.
+- **Simulado**: Lu y Cami, sus aprobaciones, la cercanía por Air y las cotizaciones del real y del peso colombiano.
+- Endpoint: `POST /api/beli/ticket` (no cambia la cuenta; la plata entra con `air_receive` por cada una).

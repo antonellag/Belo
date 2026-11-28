@@ -42,7 +42,14 @@
           "faceIDPermission": "Beli usa Face ID para que entres rápido y apruebes lo que te propone."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Beli usa tus fotos para leer un ticket y dividir la cuenta.",
+          "cameraPermission": "Beli usa la cámara para sacarle una foto al ticket y dividir la cuenta."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

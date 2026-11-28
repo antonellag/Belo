@@ -10,7 +10,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-import type { AgentResult, BeliEvent, Decision, Diagnosis, Plan, PlanHealth, World } from './beli-types';
+import type { AgentResult, BeliEvent, Decision, Diagnosis, Plan, PlanHealth, TicketSplit, World } from './beli-types';
 
 export type ChatTurn = { role: 'user' | 'beli'; text: string };
 export type Answer = { questionId: string; answer: string };
@@ -64,4 +64,5 @@ export const beliApi = {
   chat: (world: World, message: string, history: ChatTurn[]) => call<AgentResult>('chat', { world, message, history }),
   event: (world: World, event: BeliEvent) => call<AgentResult>('event', { world, event }),
   decide: (world: World, decision: Decision) => call<AgentResult>('decide', { world, decision }),
+  ticket: (world: World, instruction: string, image?: { data: string; mediaType: string }) => call<{ split: TicketSplit }>('ticket', { world, instruction, image }),
 };
