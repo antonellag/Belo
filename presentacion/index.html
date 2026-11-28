@@ -560,6 +560,10 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
 .top-right .mono{padding:8px 14px; border-radius:999px; border:1px solid var(--edge-2); background:rgba(15,15,15,.7)}
 .me{background:rgba(15,15,15,.7)}
 @media (prefers-reduced-motion: reduce){ .marquee .tr{animation:none} html.js .big[data-r], html.js .giant[data-r]{clip-path:none; translate:none} }
+
+/* Capturas reales dentro del teléfono: debajo de la isla, para que no tape el encabezado. */
+.shotimg{position:absolute; left:0; right:0; top:38px; width:100%; height:calc(100% - 38px); object-fit:cover; object-position:top; display:block}
+.scr, .compare .after{background:#0F0F0F}
 </style>
 </head>
 <body class="locked">
@@ -846,7 +850,7 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   <section class="chap" id="antes" data-chap="11 · Antes y después">
     <div class="wrap">
       <div class="chap-head"><span class="mono" data-r>11 · Antes y después</span><h2 class="big" data-r="2">La misma belo.<br><span class="accent">Una nueva era.</span></h2>
-        <p class="lead" data-r="3">Arrastrá la línea para comparar. Los colores de belo pasan a ser acento de una versión más premium.</p></div>
+        <p class="lead" data-r="3">Arrastrá la línea para comparar la app de hoy con la app con Beli: la misma belo, con un agente adentro.</p></div>
       <div class="tabs" id="tabs" data-r></div>
       <div class="compare-wrap">
         <div class="compare" id="compare">
@@ -1109,14 +1113,17 @@ html.js .big[data-r].in, html.js .giant[data-r].in{clip-path:inset(-.2em -.2em -
   })();
 
   // así funciona
+  // Capturas de la app real (assets/app): el teléfono muestra el diseño actual, no una maqueta.
+  const SHOT = k => () => `<img class="shotimg" src="assets/app/${k}.jpg" alt="">`;
+  Object.assign(SCREENS, { hola: SHOT('hola'), inicio: SHOT('inicio'), base: SHOT('plan'), diag: SHOT('diagnostico'), preguntas: SHOT('preguntas'), plan: SHOT('plan'), cobro: SHOT('cobro'), aprobacion: SHOT('aprobacion'), alcancia: SHOT('alcancia') });
   const STEPS = [
-    ['Te conoce','La home avisa sola','Saldo unificado que rinde a la vista y un aviso de diagnóstico, sin que Anto lo pida. Beli flota siempre a un toque y ahí viven la ayuda y las notificaciones.','inicio'],
-    ['Te conoce','Tocás el saldo y entendés tu plata','Ingresos que varían 3 veces, pesos que pierden contra la inflación y suscripciones sin uso. Cada hallazgo trae una acción.','cuenta'],
-    ['Te conoce','Le hablás como a un amigo','Un audio con el alquiler y qué fue una transferencia. Beli escucha, anota y te dice cuánto te queda libre.','charla'],
-    ['Tu plan','Base fija, metas libres','Fondo de emergencia, jubilación e impuestos como base. Metas sin límite, con un indicador de salud y Beli que cambia de ánimo.','base'],
-    ['Tu plan','Compra al mejor precio','Compara 14 tiendas con comprarla afuera en dólares, vigila el precio y la compra cuando baja.','compra'],
-    ['Tu plan','Tu sueldo propio','Un sueldo fijo en pesos el 1° de cada mes, colchón en dólares y aguinaldo propio.','sueldo'],
-    ['Trabaja con vos','Trabaja sola, con límites','Reparte el cobro, compra la notebook con su tarjeta y avisa del tope del monotributo. Todo se puede deshacer.','avisos']
+    ['Te conoce','La home avisa sola','Saldo que rinde a la vista y Beli con una novedad: analizó tu cuenta sin que se lo pidas.','inicio'],
+    ['Te conoce','Te muestra tu plata','Ingresos que suben y bajan 3 veces, pesos quietos y suscripciones: cada hallazgo con tus números y una acción.','diag'],
+    ['Te conoce','Lo que no ve, lo pregunta','Si sos monotributista, qué es una transferencia que se repite y qué suscripciones ya no usás. Con un toque.','preguntas'],
+    ['Tu plan','Base fija, metas libres','Beli Card, emergencia, jubilación e impuestos como base, tus metas encima y un indicador de salud. Se activa con Face ID.','plan'],
+    ['Trabaja con vos','Reparte cada cobro solo','Llega un cobro de USD 1.500 y Beli lo separa en tus apartados. Cada paso dice por qué y con qué regla.','cobro'],
+    ['Trabaja con vos','Lo grande espera tu OK','Tu sueldo de USD 570 supera tu límite por operación: queda arriba, esperando que lo apruebes.','aprobacion'],
+    ['Trabaja con vos','Tu plata separada, rindiendo','En la Alcancía ves tus objetivos, reservas e inversiones, y tu sueldo propio de cada mes.','alcancia']
   ];
   const texts = $('#texts');
   texts.insertAdjacentHTML('afterbegin', STEPS.map((s,i)=>`<div class="fstep ${i===0?'on':''}"><span class="act">${String(i+1).padStart(2,'0')} · ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join(''));
