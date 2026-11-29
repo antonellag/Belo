@@ -15,3 +15,7 @@ node_modules/
 gcp-*.json
 *service-account*.json
 evals/resultados-guion.json
+
+# Perfiles de Chrome de la demo automática
+demo/.perfil-*
+demo/.fallo.png
