@@ -30,6 +30,8 @@ import {
   totals,
   usd,
   watchProduct,
+  updateGoal,
+  removeGoal,
 } from './engine';
 import { INVEST_ASSETS } from './seed';
 import type { Card, Currency, Finding, Mood, PlanCategory, PlanItem, Question, TraceStep, World } from './types';
@@ -49,6 +51,8 @@ export type ToolName =
   | 'commerce_search'
   | 'commerce_watch'
   | 'goal_create'
+  | 'goal_update'
+  | 'goal_delete'
   | 'card_purchase'
   | 'week_summary'
   | 'invest_assets'
@@ -359,6 +363,46 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       need(!!due || monthly > 0, 'Falta cómo la junta: preguntale si de a poco (cuánto por mes) o para una fecha.');
       const p = addGoal(ctx.world, { name: str(i.name, 60), targetUsd: target, dueDate: due, monthlyUsd: due ? undefined : monthly, productQuery: str(i.product_query, 40) || undefined });
       return { meta: p.name, id: p.id, objetivo_usd: p.targetUsd, por_mes_usd: p.monthlyUsd, fecha: p.dueDate ?? 'de a poco' };
+    },
+  },
+  goal_update: {
+    mcp: 'agent.mandate',
+    mcpStatus: 'propuesta',
+    label: (i) => `Cambié la meta ${str(i.goal, 60)}`,
+    definition: {
+      name: 'goal_update',
+      description:
+        'Cambia una meta que ya existe: el nombre, el monto, la fecha (due_date) o cuánto por mes (monthly_usd). Usala cuando la persona corrige o cambia una meta (por ejemplo, «no era una notebook, era una Mac»), en vez de crear otra. goal es el id o el nombre de la meta.',
+      input_schema: obj(
+        {
+          goal: { type: 'string', description: 'Id o nombre de la meta.' },
+          name: { type: 'string' },
+          target_usd: { type: 'number' },
+          due_date: { type: 'string', description: 'AAAA-MM-DD, si pasa a ser para una fecha.' },
+          monthly_usd: { type: 'number', description: 'Si pasa a juntarse de a poco: cuánto por mes.' },
+          product_query: { type: 'string' },
+        },
+        ['goal'],
+      ),
+    },
+    run: (ctx, i) => {
+      const due = /^\d{4}-\d{2}-\d{2}$/.test(str(i.due_date, 10)) ? str(i.due_date, 10) : undefined;
+      const p = updateGoal(ctx.world, str(i.goal, 60), { name: str(i.name, 60) || undefined, targetUsd: i.target_usd === undefined ? undefined : num(i.target_usd), dueDate: due, monthlyUsd: num(i.monthly_usd) || undefined, productQuery: str(i.product_query, 40) || undefined });
+      return { meta: p.name, id: p.id, objetivo_usd: p.targetUsd, por_mes_usd: p.monthlyUsd, fecha: p.dueDate ?? 'de a poco', juntado_usd: p.balanceUsd };
+    },
+  },
+  goal_delete: {
+    mcp: 'agent.mandate',
+    mcpStatus: 'propuesta',
+    label: (i) => `Saqué la meta ${str(i.goal, 60)}`,
+    definition: {
+      name: 'goal_delete',
+      description: 'Saca una meta del plan cuando la persona lo pide (o cuando la creaste de más por error). Lo juntado vuelve a su cuenta en dólares. goal es el id o el nombre.',
+      input_schema: obj({ goal: { type: 'string', description: 'Id o nombre de la meta.' } }, ['goal']),
+    },
+    run: (ctx, i) => {
+      const r = removeGoal(ctx.world, str(i.goal, 60));
+      return { saque: r.name, volvio_a_tu_cuenta_usd: r.returnedUsd };
     },
   },
   card_purchase: {

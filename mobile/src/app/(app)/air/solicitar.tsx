@@ -1,18 +1,22 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { AirGlow, AirRadar, HowButton, HowSheet } from '@/components/air/AirParts';
-import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
+import { PeoplePicker, type Picked } from '@/components/air/PeoplePicker';
+import { AirIcon, AtIcon, CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
 import { newRequestId, payLink, verifyCode, type AirRequest } from '@/lib/airLink';
+import { air, meOf } from '@/lib/airRelay';
 import { formatNumber } from '@/lib/format';
+import { airInbox, useAirInbox } from '@/state/airInbox';
 import { beli, ensureWorld, useBeli } from '@/state/beli';
+import { useSession } from '@/state/session';
 import { colors, motion, noFocusRing, radius, spacing, type } from '@/theme/tokens';
 
 type Ccy = 'ARS' | 'USD';
@@ -55,6 +59,14 @@ export default function AirSolicitar() {
   const [confirming, setConfirming] = useState(false);
   const [usedCodes, setUsedCodes] = useState<string[]>([]);
   const [simulating, setSimulating] = useState(false);
+  // Pedido real por Beli Air o belotag: le llega a la Beli de cada persona y lo aprueba con Face ID.
+  const { session } = useSession();
+  const me = useMemo(() => (session ? meOf(session) : null), [session]);
+  const { outgoing } = useAirInbox();
+  const [chooser, setChooser] = useState<'air' | 'belotag' | null>(null);
+  const [sent, setSent] = useState<{ ids: string[]; each: number } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   useEffect(() => {
     ensureWorld().catch(() => undefined);
@@ -111,6 +123,30 @@ export default function AirSolicitar() {
 
 
 
+  /** Le manda el cobro a cada persona elegida. Si se divide, cada una paga su parte. */
+  const sendTo = async (picked: Picked[]) => {
+    setChooser(null);
+    if (!me || !picked.length || !(amount > 0)) return;
+    // Lo que muestra la pantalla: el total, o la parte de cada uno si se divide.
+    const part = each;
+    const value = ccy === 'USD' ? Math.round(part * 100) / 100 : Math.round(part);
+    setSending(true);
+    setSendError(null);
+    try {
+      const ids: string[] = [];
+      for (const p of picked) {
+        const r = await air.send(me, { to: { tag: p.tag, name: p.name }, kind: 'charge', currency: ccy, amount: value, purpose: split ? 'Su parte' : 'Pedido por Belo Air', via: p.via });
+        ids.push(r.id);
+      }
+      setSent({ ids, each: value });
+      void airInbox.refresh();
+    } catch (e) {
+      setSendError(e instanceof Error && e.message ? e.message : 'No pude mandar el pedido. Probá de nuevo.');
+    } finally {
+      setSending(false);
+    }
+  };
+
   const cancel = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -122,6 +158,46 @@ export default function AirSolicitar() {
 
   const total = paid.reduce((s, p) => s + p.amount, 0);
   const requestText = mode === 'open' ? `Monto abierto en ${CCY[ccy].name.toLowerCase()}` : split ? `${fmt(ccy, amount)} entre ${people}: ${fmt(ccy, each)} cada uno` : `Solicitás ${fmt(ccy, amount)}`;
+
+  if (chooser && me) {
+    return <PeoplePicker me={me} mode={chooser} onDone={sendTo} onClose={() => setChooser(null)} />;
+  }
+
+  if (sent) {
+    const mine = sent.ids.map((id) => outgoing.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => !!r);
+    const got = mine.filter((r) => r.status === 'paid' || r.status === 'done');
+    const over = mine.length === sent.ids.length && mine.every((r) => r.status === 'done' || r.status === 'rejected');
+    const label = (s: string) => (s === 'pending' ? 'Esperando que lo apruebe' : s === 'rejected' ? 'Lo rechazó' : s === 'done' ? 'Te llegó' : 'Pagó · acreditando');
+    return (
+      <View style={styles.root}>
+        <Screen footer={<Button variant={over ? 'violet' : 'secondary'} label={over ? 'Listo' : 'Seguir en segundo plano'} onPress={() => router.dismissTo('/inicio')} />}>
+          <View style={styles.top}>
+            <BackButton fallback="/inicio" />
+            <HowButton onPress={() => setHow(true)} />
+          </View>
+          <View style={styles.hero}>
+            <AirRadar found={got.length > 0} />
+            <AppText variant="title" align="center">
+              {got.length === sent.ids.length && got.length ? `¡Recibiste ${fmt(ccy, sent.each * got.length)}!` : `Pediste ${fmt(ccy, sent.each)}${sent.ids.length > 1 ? ' a cada uno' : ''}`}
+            </AppText>
+            <AppText tone="muted" align="center">
+              A su Beli le llegó el pedido. Cuando lo aprueba con Face ID, la plata entra sola a tu cuenta.
+            </AppText>
+          </View>
+          <View style={styles.paid}>
+            {mine.map((r) => (
+              <View key={r.id} style={styles.paidRow}>
+                <AppText>{r.to.name}</AppText>
+                <AppText tone={r.status === 'done' ? 'mint' : r.status === 'rejected' ? 'danger' : 'muted'}>{label(r.status)}</AppText>
+              </View>
+            ))}
+          </View>
+        </Screen>
+        <AirGlow found={got.length > 0} />
+        <HowSheet open={how} onClose={() => setHow(false)} />
+      </View>
+    );
+  }
 
   if (step !== 'form') {
     return (
@@ -197,7 +273,23 @@ export default function AirSolicitar() {
 
   return (
     <View style={styles.root}>
-      <Screen footer={<Button variant="violet" label="Solicitar" onPress={start} disabled={!valid} />}>
+      <Screen
+        footer={
+          mode === 'open' ? (
+            <Button variant="violet" label="Solicitar" onPress={start} disabled={!valid} />
+          ) : (
+            <View style={styles.footer}>
+              {sendError ? (
+                <AppText variant="caption" tone="danger" align="center">
+                  {sendError}
+                </AppText>
+              ) : null}
+              <Button label={sending ? 'Mandando…' : 'Pedir con Beli Air'} icon={<AirIcon size={20} color={colors.bg} />} onPress={() => setChooser('air')} disabled={!valid || sending} />
+              <Button label="Pedir por belotag" variant="secondary" icon={<AtIcon size={20} />} onPress={() => setChooser('belotag')} disabled={!valid || sending} />
+              <Button variant="link" label="Mostrar un QR" onPress={start} disabled={!valid || sending} />
+            </View>
+          )
+        }>
         <View style={styles.top}>
           <BackButton fallback="/inicio" />
           <HowButton onPress={() => setHow(true)} />
@@ -239,7 +331,7 @@ export default function AirSolicitar() {
               <View style={styles.flex}>
                 <AppText variant="bodyStrong">Dividir entre personas</AppText>
                 <AppText variant="caption" tone="muted">
-                  Cada una acerca su celular y paga su parte
+                  Cada una recibe el pedido de su parte en su Beli
                 </AppText>
               </View>
               <Switch value={split} onValueChange={setSplit} trackColor={{ true: colors.mint, false: colors.surfacePressed }} thumbColor={colors.white} accessibilityLabel="Dividir entre personas" />
@@ -323,6 +415,7 @@ const styles = StyleSheet.create({
   codeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'stretch' },
   codeInput: { flex: 1, minWidth: 0, height: 52, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontSize: 18, letterSpacing: 2, ...noFocusRing },
   paidRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  footer: { gap: spacing.xs },
   flex: { flex: 1 },
   pressed: { transform: [{ scale: motion.pressScale }] },
 });

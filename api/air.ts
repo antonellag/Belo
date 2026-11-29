@@ -2,7 +2,7 @@
  * POST /api/air { action, me, ... } → Belo Air entre cuentas de verdad (ver agent/air-relay.ts).
  *  - register: la cuenta queda registrada para que la encuentren por belotag.
  *  - lookup { tag }: si ese belotag usa Beli.
- *  - nearby { lat, lng, acc }: deja tu ubicación por 45 s y devuelve quién está cerca.
+ *  - nearby { lat?, lng?, acc? }: deja tu ubicación (y tu conexión) por 60 s y devuelve quién está cerca.
  *  - leave: dejás de aparecer cerca.
  *  - send { to, kind, currency, amount, purpose, installments, via }: le manda un pedido a otra cuenta.
  *  - update { id, step }: aprobar, rechazar, avisar que pagaste o que te llegó.
@@ -11,6 +11,9 @@
  */
 import { AirError, cleanPerson, leave, lookup, nearby, register, send, storeKind, sync, update } from '../agent/air-relay';
 import { checkToken, handler, HttpError, json } from '../agent/http';
+
+/** La IP pública con la que sale el celular (en Vercel, la primera de x-forwarded-for). */
+const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? '').split(',')[0].trim();
 
 const run = handler(async (req) => {
   if (req.method === 'GET') return json({ ok: true, store: storeKind() });
@@ -33,7 +36,7 @@ const run = handler(async (req) => {
       case 'lookup':
         return json({ person: await lookup(String(body.tag ?? '')) });
       case 'nearby':
-        return json({ people: await nearby(me, { lat: Number(body.lat), lng: Number(body.lng), acc: Number(body.acc) }) });
+        return json({ people: await nearby(me, { lat: body.lat == null ? undefined : Number(body.lat), lng: body.lng == null ? undefined : Number(body.lng), acc: Number(body.acc), ip: clientIp(req) }) });
       case 'leave':
         await leave(me);
         return json({ ok: true });

@@ -126,9 +126,21 @@ const POCKETS: Pocket[] = [
 
 const CATALOG: Product[] = [
   {
+    id: 'prd_macbook',
+    name: 'MacBook Air 13" (16 GB, 512 GB)',
+    keywords: ['macbook', 'mac', 'apple', 'macbook air'],
+    low90Usd: 1329,
+    historyUsd: [1449, 1449, 1429, 1419, 1399, 1389, 1369, 1349],
+    offers: [
+      { id: 'of_mb_amazon', productId: 'prd_macbook', store: 'Amazon (EE.UU.) con courier', price: { currency: 'USD', amount: 1349 }, priceUsd: 1349, shipping: 'Llega en 10 días, impuestos incluidos', abroad: true, note: 'Pagás con la tarjeta en dólares: sin conversión a pesos.' },
+      { id: 'of_mb_ishop', productId: 'prd_macbook', store: 'iShop', price: { currency: 'ARS', amount: 2599000 }, priceUsd: 1792, shipping: 'Retiro hoy en sucursal', abroad: false, note: '12 cuotas sin interés' },
+      { id: 'of_mb_ml', productId: 'prd_macbook', store: 'Mercado Libre', price: { currency: 'ARS', amount: 2690000 }, priceUsd: 1855, shipping: 'Llega mañana', abroad: false },
+    ],
+  },
+  {
     id: 'prd_notebook',
     name: 'Notebook 14" para diseño (16 GB, 512 GB)',
-    keywords: ['notebook', 'laptop', 'computadora', 'compu', 'macbook'],
+    keywords: ['notebook', 'laptop', 'computadora', 'compu'],
     low90Usd: 1389,
     historyUsd: [1520, 1510, 1495, 1480, 1470, 1452, 1441, 1389],
     offers: [

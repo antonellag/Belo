@@ -445,6 +445,8 @@ export function activatePlan(w: World, selectedIds: string[]) {
 export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?: string; monthlyUsd?: number; productQuery?: string }) {
   const name = g.name.trim().slice(0, 60);
   if (!name || !(g.targetUsd > 0)) throw new EngineError('invalid_goal', 'La meta necesita un nombre y un monto.');
+  const twin = activeGoals(w).find((p) => plain(p.name) === plain(name));
+  if (twin) throw new EngineError('duplicate_goal', `Ya existe la meta «${twin.name}» (id ${twin.id}). Si la quiere cambiar, usá goal_update; no crees otra.`);
   const months = g.dueDate ? Math.max(1, monthsBetween(w.today, g.dueDate)) : 6;
   // De a poco: lo que la persona eligió separar por mes, sin fecha. Para una fecha: se reparte en los meses que faltan.
   const perMonth = Number(g.monthlyUsd);
@@ -467,6 +469,56 @@ export function addGoal(w: World, g: { name: string; targetUsd: number; dueDate?
   w.plan.items.push({ id: pocket.id, kind: 'goal', category: 'other', name, detail: `${usd(pocket.targetUsd!)}${g.dueDate ? ` · para ${g.dueDate.slice(5, 7)}/${g.dueDate.slice(0, 4)}` : ' · de a poco'}`, monthlyUsd: pocket.monthlyUsd, targetUsd: pocket.targetUsd, dueDate: g.dueDate, productQuery: g.productQuery });
   if (!w.plan.selectedIds.includes(pocket.id)) w.plan.selectedIds.push(pocket.id);
   return pocket;
+}
+
+export const activeGoals = (w: World) => w.pockets.filter((p) => p.kind === 'goal' && p.status !== 'done');
+
+/** La meta por id o, si no, por nombre parecido. */
+export function findGoal(w: World, ref: string): Pocket {
+  const r = plain(ref.trim());
+  const goals = activeGoals(w);
+  const p = goals.find((x) => x.id === ref.trim()) ?? goals.find((x) => plain(x.name) === r) ?? goals.find((x) => plain(x.name).includes(r) || r.includes(plain(x.name)));
+  if (!p) throw new EngineError('unknown_goal', `No encontré esa meta. Las metas activas son: ${goals.map((x) => `${x.name} (id ${x.id})`).join(', ') || 'ninguna'}.`);
+  return p;
+}
+
+/** Cambia una meta: nombre, monto, fecha o cuánto por mes. Se ve igual en el plan y en la Alcancía. */
+export function updateGoal(w: World, ref: string, ch: { name?: string; targetUsd?: number; dueDate?: string | null; monthlyUsd?: number; productQuery?: string }) {
+  const p = findGoal(w, ref);
+  const name = ch.name?.trim().slice(0, 60);
+  if (name && plain(name) !== plain(p.name) && activeGoals(w).some((x) => x.id !== p.id && plain(x.name) === plain(name))) throw new EngineError('duplicate_goal', `Ya hay otra meta que se llama «${name}».`);
+  if (name) p.name = name;
+  if (ch.targetUsd !== undefined) {
+    if (!(ch.targetUsd > 0)) throw new EngineError('invalid_goal', 'El monto tiene que ser mayor a cero.');
+    p.targetUsd = Math.round(ch.targetUsd);
+  }
+  if (ch.productQuery) p.productQuery = ch.productQuery;
+  if (ch.dueDate) {
+    p.dueDate = ch.dueDate;
+    p.monthlyUsd = Math.ceil(Math.max(0, p.targetUsd! - p.balanceUsd) / Math.max(1, monthsBetween(w.today, ch.dueDate)) / 10) * 10;
+  } else if (ch.monthlyUsd && ch.monthlyUsd > 0) {
+    p.dueDate = undefined;
+    p.monthlyUsd = Math.round(Math.min(ch.monthlyUsd, p.targetUsd!));
+  } else if (ch.targetUsd !== undefined && p.dueDate) {
+    p.monthlyUsd = Math.ceil(Math.max(0, p.targetUsd! - p.balanceUsd) / Math.max(1, monthsBetween(w.today, p.dueDate)) / 10) * 10;
+  }
+  const item = w.plan.items.find((i) => i.id === p.id);
+  if (item) Object.assign(item, { name: p.name, detail: `${usd(p.targetUsd!)}${p.dueDate ? ` · para ${p.dueDate.slice(5, 7)}/${p.dueDate.slice(0, 4)}` : ' · de a poco'}`, monthlyUsd: p.monthlyUsd, targetUsd: p.targetUsd, dueDate: p.dueDate, productQuery: p.productQuery });
+  return p;
+}
+
+/** Saca una meta del plan. Lo que tenía juntado vuelve a la cuenta en dólares. */
+export function removeGoal(w: World, ref: string) {
+  const p = findGoal(w, ref);
+  const back = round2(p.balanceUsd);
+  if (back > 0) {
+    w.balances.USD = round2(w.balances.USD + back);
+    addMovement(w, { title: `Volvió de la meta ${p.name}`, category: 'otros', amount: { currency: 'USD', amount: back }, note: 'Sacaste la meta del plan' });
+  }
+  w.pockets = w.pockets.filter((x) => x.id !== p.id);
+  w.plan.items = w.plan.items.filter((i) => i.id !== p.id);
+  w.plan.selectedIds = w.plan.selectedIds.filter((id) => id !== p.id);
+  return { name: p.name, returnedUsd: back };
 }
 
 /** Cuántos meses lleva pagando una suscripción (se ve en los cobros). */
@@ -1146,9 +1198,17 @@ export const monthNameEs = (iso: string) => MONTHS_ES[Number(iso.slice(5, 7)) - 
 
 // ── Compras (commerce.search, propuesta) ─────────────────────────────────────
 
+const plain = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+/** Busca por palabra entera («mac» encuentra la MacBook, pero «macetas» no). */
 export function searchCatalog(w: World, query: string): { product: Product; best: Product['offers'][number]; saleEvent?: SaleEvent } | null {
-  const q = query.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
-  const product = w.catalog.find((p) => p.keywords.some((k) => q.includes(k.normalize('NFD').replace(/\p{Diacritic}/gu, ''))) || q.includes(p.name.toLowerCase()));
+  const q = plain(query);
+  const words = new Set(q.split(/[^a-z0-9]+/).filter(Boolean));
+  const hit = (k: string) => {
+    const kk = plain(k);
+    return kk.includes(' ') ? q.includes(kk) : words.has(kk) || words.has(`${kk}s`);
+  };
+  const product = w.catalog.find((p) => p.keywords.some(hit)) ?? w.catalog.find((p) => q.includes(plain(p.name)));
   if (!product) return null;
   const best = [...product.offers].sort((a, b) => a.priceUsd - b.priceUsd)[0];
   const cat = product.keywords[0];
