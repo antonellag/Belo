@@ -1,17 +1,24 @@
 ---
 tags: [belo, investigacion, fuentes]
-actualizado: 2026-11-25
+actualizado: 2026-11-29
 ---
 
 # Fuentes
 
-Informe completo con todas las fuentes: [Radar agéntico Belo](https://claude.ai/artifact/1TqQ4v2zCLosvmefDcXXna).
+Informe completo con todas las fuentes: [Radar agéntico Belo](https://belohackathon30x.vercel.app/radar/).
 
 ## Belo y MCP
 - [belo Agentic Banking](https://www.belo.app/agentic)
 - [Startup Journal: protocolo para agentes](https://www.startupjournal.io/article/belo-agentic-banking-mcp-agentes-ia-cuentas-pesos-reales-dolares-cripto)
 - [Infobae: inversión de US$ 14 M](https://www.infobae.com/tecno/2026/04/29/la-billetera-virtual-belo-asegura-su-expansion-en-latinoamerica-con-nueva-inversion-de-14-millones-de-dolares/)
 - [Rankia: Belo, opiniones y comisiones](https://www.rankia.com.ar/blog/cripto/7420144-belo-opiniones-comisiones-argentina)
+
+## El problema (verificadas el 29/11)
+- [iProUP: el 93% de los freelancers argentinos cobra en dólares (Deel)](https://www.iproup.com/empleo/71195-cuantos-freelancers-argentinos-cobran-en-usdc-y-usdt)
+- [Mercado: Takenos, +27% de argentinos que cobran del exterior](https://mercado.com.ar/tendencias/takenos-radiografio-a-argentinos-que-cobran-del-exterior-software-concentra-34)
+- [Mercado: Stefanini, 4 entidades financieras en promedio](https://mercado.com.ar/tendencias/stefanini-group-midio-multibancarizacion-el-usuario-argentino-opera-con-cuatro-entidades-promedio)
+- [Grupo La Provincia: el 79,2% dejó pagos pendientes (Reale Dalla Torre)](https://grupolaprovincia.com/contenido/603064/encuesta-deudas-argentina-pagos-pendientes-falta-plata)
+- [Perfil: el 54% dejó de pagar o se atrasó (Casa 3)](https://www.perfil.com/noticias/cordoba/el-54-de-los-argentinos-ya-dejo-de-pagar-o-se-atraso-en-sus-cuentas-como-impacta-la-mora-en-cordoba.phtml)
 
 ## Regulación
 - [Criptonoticias: se deja sin efecto la medida contra Belo y Twin](https://www.criptonoticias.com/regulacion/argentina-efecto-medida-belo-twin-stablecoin-argt/)
