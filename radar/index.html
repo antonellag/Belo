@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar agéntico Belo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna de lectura de ~72ch, con tablas y grillas que se abren a 1080px; el resumen arriba, el detalle después. */
+:root{
+  --bg:#F4F6F5; --surface:#FFFFFF; --fg:#121A17; --muted:#56635D; --line:#D9E0DC;
+  --accent:#0B6E55; --accent-soft:#DDEFE8; --warn:#9A5B00; --warn-soft:#FBEBD2; --risk:#A3302A; --risk-soft:#F8E0DD;
+  --info:#2B4F86; --info-soft:#E1E9F6;
+  --display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F1513; --surface:#161E1B; --fg:#E6EEEA; --muted:#9AA9A2; --line:#2A3531;
+  --accent:#4CC9A2; --accent-soft:#163A30; --warn:#E7A94A; --warn-soft:#3A2B14; --risk:#F08A80; --risk-soft:#3D1C19;
+  --info:#8FB1E8; --info-soft:#1B2A42; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0F1513; --surface:#161E1B; --fg:#E6EEEA; --muted:#9AA9A2; --line:#2A3531;
+  --accent:#4CC9A2; --accent-soft:#163A30; --warn:#E7A94A; --warn-soft:#3A2B14; --risk:#F08A80; --risk-soft:#3D1C19;
+  --info:#8FB1E8; --info-soft:#1B2A42; color-scheme:dark; }
+
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 4rem}
+.wrap{max-width:1080px; margin:0 auto}
+.read{max-width:72ch}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; line-height:1.15; margin:0}
+h1{font-size:clamp(2.1rem, 5vw, 3.3rem); font-weight:700; letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem, 3vw, 2rem); font-weight:700; letter-spacing:-.01em}
+h3{font-size:1.15rem; font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.eyebrow{font-family:var(--mono); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+code, .mono{font-family:var(--mono); font-size:.86em}
+.tool{font-family:var(--mono); font-size:.8rem; background:var(--accent-soft); color:var(--accent); padding:.1rem .4rem; border-radius:4px; white-space:nowrap}
+
+header.top{padding-block:3rem 2rem; display:grid; gap:1rem; border-bottom:1px solid var(--line)}
+header.top .lede{font-size:1.15rem; color:var(--muted); max-width:62ch}
+.meta{display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; font-size:.85rem; color:var(--muted)}
+
+nav.toc{display:flex; flex-wrap:wrap; gap:.4rem; padding-block:1.25rem}
+nav.toc a{font-size:.85rem; text-decoration:none; color:var(--fg); border:1px solid var(--line); border-radius:999px; padding:.3rem .8rem; background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent)}
+
+section{padding-block:2.75rem; border-bottom:1px solid var(--line); display:grid; gap:1.25rem}
+section > .head{display:grid; gap:.4rem}
+
+.verdict{background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:1.5rem; display:grid; gap:.9rem}
+.verdict p{max-width:72ch}
+.verdict ol{margin:0; padding-left:1.2rem; display:grid; gap:.5rem; max-width:72ch}
+
+.facts{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem}
+.fact{display:grid; gap:.2rem; padding-block:.25rem}
+.fact .n{font-family:var(--display); font-size:1.7rem; font-weight:700; font-variant-numeric:tabular-nums}
+.fact .l{font-size:.9rem; color:var(--muted)}
+
+ul.plain{margin:0; padding-left:1.1rem; display:grid; gap:.45rem; max-width:72ch}
+
+.tools{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:.6rem}
+.toolrow{display:grid; gap:.25rem; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:.7rem .85rem}
+.toolrow span:last-child{font-size:.88rem; color:var(--muted)}
+.soon{font-size:.9rem; color:var(--muted)}
+
+.issues{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:1rem}
+.issue{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:1.1rem; display:grid; gap:.5rem; align-content:start}
+.sev{justify-self:start; font-family:var(--mono); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; padding:.15rem .5rem; border-radius:4px}
+.sev.alta{background:var(--risk-soft); color:var(--risk)}
+.sev.media{background:var(--warn-soft); color:var(--warn)}
+.sev.op{background:var(--info-soft); color:var(--info)}
+.issue p{font-size:.93rem}
+.issue .ev{font-size:.82rem; color:var(--muted)}
+
+.stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:1rem}
+.stat{display:grid; gap:.3rem; padding:1rem 0; border-top:2px solid var(--fg)}
+.stat .n{font-family:var(--display); font-size:2.2rem; font-weight:700; font-variant-numeric:tabular-nums; line-height:1}
+.stat p{font-size:.92rem}
+.stat .src{font-size:.78rem; color:var(--muted)}
+
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:760px; font-size:.9rem}
+th, td{text-align:left; vertical-align:top; padding:.7rem .85rem; border-bottom:1px solid var(--line)}
+th{font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:500; background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums; text-align:center}
+td.total{font-weight:700; text-align:center; font-variant-numeric:tabular-nums}
+tr.top3 td{background:var(--accent-soft)}
+.lvl{display:inline-block; font-family:var(--mono); font-size:.7rem; padding:.12rem .45rem; border-radius:4px; white-space:nowrap}
+.lvl.l1{background:var(--info-soft); color:var(--info)}
+.lvl.l2{background:var(--warn-soft); color:var(--warn)}
+.lvl.l3{background:var(--accent-soft); color:var(--accent)}
+.legend{display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; font-size:.85rem; color:var(--muted); align-items:center}
+
+.ideas{display:grid; gap:1rem}
+.idea{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:1.2rem; display:grid; gap:.6rem}
+.idea .row{display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; align-items:baseline}
+.idea .score{font-family:var(--mono); font-size:.8rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.idea dl{display:grid; grid-template-columns:8.5rem 1fr; gap:.35rem .9rem; margin:0; font-size:.92rem}
+.idea dt{color:var(--muted); font-size:.82rem; padding-top:.1rem}
+.idea dd{margin:0; min-width:0}
+.idea.pick{border-color:var(--accent); border-width:2px}
+@media (max-width:560px){ .idea dl{grid-template-columns:1fr} .idea dt{padding-top:.4rem} }
+
+.flow{display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:.75rem; counter-reset:step}
+.step{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:1rem; display:grid; gap:.4rem; align-content:start}
+.step .k{font-family:var(--mono); font-size:.72rem; color:var(--accent)}
+.step p{font-size:.9rem}
+
+.proposal{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1.1rem; max-width:380px; display:grid; gap:.7rem; box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.proposal .who{font-size:.78rem; color:var(--muted); font-family:var(--mono)}
+.proposal .lines{display:grid; gap:.35rem; font-size:.9rem}
+.proposal .lines div{display:flex; justify-content:space-between; gap:1rem; font-variant-numeric:tabular-nums}
+.proposal .why{font-size:.82rem; color:var(--muted); border-top:1px dashed var(--line); padding-top:.6rem}
+.proposal .btns{display:flex; gap:.5rem}
+.proposal .btns span{flex:1; text-align:center; padding:.55rem; border-radius:999px; font-size:.88rem; font-weight:600}
+.proposal .ok{background:var(--accent); color:var(--surface)}
+.proposal .edit{border:1px solid var(--line)}
+.split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,380px); gap:2rem; align-items:start}
+@media (max-width:820px){ .split{grid-template-columns:1fr} }
+
+.cols2{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:1.5rem}
+.cols2 > div{display:grid; gap:.6rem; align-content:start; min-width:0}
+
+.caveat{font-size:.88rem; color:var(--muted); background:var(--surface); border:1px dashed var(--line); border-radius:8px; padding:1rem; max-width:80ch}
+ol.src{margin:0; padding-left:1.2rem; display:grid; gap:.3rem; font-size:.85rem; max-width:90ch}
+ol.src a{word-break:break-word}
+
+.update{background:var(--accent-soft); color:var(--fg); border-radius:8px; padding:.9rem 1.1rem; font-size:.95rem; max-width:80ch}
+.update a{font-weight:600}
+.pillars{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem}
+.pillar{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:1.1rem; display:grid; gap:.45rem; align-content:start}
+.pillar .k{font-family:var(--mono); font-size:.72rem; color:var(--accent)}
+.pillar p{font-size:.92rem; color:var(--muted)}
+.stat a{color:inherit}
+.links{display:flex; flex-wrap:wrap; gap:.5rem}
+.links a{font-size:.9rem; font-weight:600; text-decoration:none; border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:999px; padding:.45rem 1rem}
+.links a:hover{border-color:var(--accent)}
+footer.me{padding-block:3rem 1rem; display:grid; gap:1rem}
+.mecard{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1.25rem; display:flex; flex-wrap:wrap; align-items:center; gap:1rem 1.25rem}
+.mecard img{width:64px; height:64px; border-radius:50%; object-fit:cover; flex:none}
+.mecard .who{display:grid; gap:.15rem; flex:1; min-width:200px}
+.mecard .who b{font-family:var(--display); font-size:1.3rem}
+.mecard .who span{font-size:.9rem; color:var(--muted)}
+.btn{display:inline-flex; align-items:center; gap:.5rem; background:var(--accent); color:var(--surface); text-decoration:none; font-weight:600; border-radius:999px; padding:.65rem 1.3rem; min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">Hackatón Belo · agentic banking · relevamiento al 25/11/2026 · actualizado el 29/11/2026</span>
+  <h1>Radar agéntico Belo</h1>
+  <p class="lede">Cómo está Belo hoy, qué le duele a su gente, quién ya usa agentes de IA en billeteras y qué conviene construir para ganar.</p>
+  <div class="meta"><span>Fuentes: prensa, reseñas públicas, sitio de Belo y estudios 2026</span><span>Datos de terceros marcados cuando no se pudieron verificar</span><span>Por Antonella González</span></div>
+</header>
+
+<nav class="toc" aria-label="Secciones">
+  <a href="#opinion">Mi opinión</a><a href="#hoy">Belo hoy</a><a href="#falencias">Falencias</a><a href="#gente">Qué le pasa a la gente</a><a href="#mercado">Mercado</a><a href="#propuestas">Propuestas</a><a href="#plan">Qué haría yo</a><a href="#viernes">Para el viernes</a><a href="#validacion">Cómo validamos</a><a href="#final">Qué construimos</a><a href="#fuentes">Fuentes</a>
+</nav>
+
+<!-- OPINIÓN -->
+<section id="opinion">
+  <div class="head"><span class="eyebrow">Resumen</span><h2>Mi opinión, en corto</h2></div>
+  <p class="update"><strong>Actualización del 29/11:</strong> este radar es del 25/11, antes de construir. Cómo validamos el problema está en <a href="#validacion">Cómo validamos</a>, y lo que terminamos construyendo, con cada decisión y su porqué, en <a href="#final">Qué construimos</a>.</p>
+  <div class="verdict">
+    <p><strong>El dato que cambia todo:</strong> Belo ya lanzó su propio protocolo para agentes. El 7 de octubre presentó <em>Agentic Banking MCP V1.0</em>: ocho herramientas que permiten que un agente de IA consulte saldos, cambie monedas, mueva rendimientos y maneje tarjetas, siempre con aprobación del usuario. Su lema es <q>El agente propone. Vos decidís.</q> (belo.app/agentic). El 28/10 hicieron un hackatón en su oficina para inventar casos de uso sobre ese MCP. El jurado va a premiar a quien muestre <strong>para qué sirve eso en la vida real de su usuario</strong>.</p>
+    <p>Así que mi recomendación es esta:</p>
+    <ol>
+      <li><strong>Una función estrella, no diez.</strong> El rediseño completo suma, pero es el escenario. Lo que gana es un flujo agéntico que se entienda en 30 segundos y que solo Belo pueda hacer.</li>
+      <li><strong>Jugar donde Mercado Pago no llega:</strong> plata en varias monedas y entre países. Mercado Pago ya tiene asistente con IA desde enero (pagar con foto de boleta, transferir desde una captura). Competir en “asistente general” es perder. Belo se vende como billetera global para freelancers, migrantes y viajeros: ahí está el diferencial.</li>
+      <li><strong>Atacar la confianza.</strong> Las quejas más fuertes son plata retenida, cuentas pausadas, verificación de identidad que se rechaza una y otra vez y soporte que no contesta. Un agente que explique qué pasa con tu plata convierte el punto débil en argumento.</li>
+      <li><strong>Diseñar lo que Belo marcó como “próximamente”:</strong> permisos por agente, límites de tarjeta y alertas proactivas. Si lo resolvés en Figma, mostrás que leíste su hoja de ruta.</li>
+    </ol>
+    <p><strong>Mi concepto:</strong> un <em>Copiloto multimoneda</em>. Llega un cobro del exterior y el agente propone cómo repartirlo: cuánto separar para el monotributo, cuánto dejar en pesos para el mes y cuánto poner a rendir en dólares. Vos aprobás con un toque. Se suman dos flujos de apoyo: <em>Modo viaje a Brasil</em> y <em>¿Dónde está mi plata?</em>. Todo se apoya en un centro de permisos y un historial auditable. El detalle está en <a href="#plan">Qué haría yo</a>.</p>
+  </div>
+</section>
+
+<!-- BELO HOY -->
+<section id="hoy">
+  <div class="head"><span class="eyebrow">01 · Diagnóstico</span><h2>Belo hoy</h2>
+  <p class="read">Nació en 2021 en Buenos Aires como billetera cripto. Hoy se posiciona como “tu dinero sin fronteras”: cuentas en pesos, reales, dólares digitales y cripto, con foco en mover plata entre países.</p></div>
+  <div class="facts">
+    <div class="fact"><span class="n">+3 M</span><span class="l">usuarios en Argentina y países de habla hispana; apunta a ~1 M en Brasil para fin de 2026</span></div>
+    <div class="fact"><span class="n">US$ 14 M</span><span class="l">Serie A liderada por Tether (abril 2026), para expandirse a MX, CL, CO, PE, BO y PY</span></div>
+    <div class="fact"><span class="n">3 años</span><span class="l">rentable, según la empresa; dice haber procesado más de US$ 1.300 M</span></div>
+    <div class="fact"><span class="n">4,8 / 3,7</span><span class="l">nota en App Store (34 mil) contra Google Play (~62 mil reseñas)</span></div>
+  </div>
+  <div class="cols2">
+    <div>
+      <h3>Qué ofrece</h3>
+      <ul class="plain">
+        <li>Cuenta en pesos, reales y dólares digitales (USDT, USDC, DAI) y compra y venta de cripto sin comisión explícita. El costo está en el spread.</li>
+        <li>Pagos con <strong>Pix</strong> en Brasil desde la cuenta en pesos, una de sus banderas.</li>
+        <li>Tarjeta prepaga Mastercard con cashback en cripto y tarjeta internacional <strong>LUX</strong> (Visa, emitida por Rain, con Apple Pay y Google Pay; pide 25 USD de saldo mínimo).</li>
+        <li>Rendimientos diarios en stablecoins. Ofreció rendimiento en ARGt (peso tokenizado) hasta que la CNV la intimó en marzo de 2026; en abril levantó la medida tras verificar que dejó de ofrecerlo.</li>
+        <li>QR interoperable en pesos y dólares digitales (soft launch, octubre 2026).</li>
+        <li>Recepción de dólares del exterior (por ejemplo desde Wise) y beneficios de viaje en belo Plus.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Agentic Banking MCP V1.0</h3>
+      <p class="soon">Presentado el 7/10 en la SF Tech Week. Acceso anticipado por lista de espera desde mediados de octubre; al 23/11 la página seguía pidiendo anotarse. No encontré documentación técnica pública.</p>
+      <div class="tools">
+        <div class="toolrow"><span class="tool">auth.sign_in</span><span>Iniciar sesión con belo</span></div>
+        <div class="toolrow"><span class="tool">account.balances</span><span>Consultar saldos</span></div>
+        <div class="toolrow"><span class="tool">account.yields</span><span>Rendimientos</span></div>
+        <div class="toolrow"><span class="tool">account.activity</span><span>Ver actividad</span></div>
+        <div class="toolrow"><span class="tool">exchange.fx</span><span>Cambio de monedas</span></div>
+        <div class="toolrow"><span class="tool">ramp.fiat_crypto</span><span>Entrada y salida fiat ↔ cripto (EE. UU. y UE)</span></div>
+        <div class="toolrow"><span class="tool">card.manage</span><span>Emitir, usar y congelar tarjeta</span></div>
+        <div class="toolrow"><span class="tool">transaction.approve</span><span>Aprobar transacciones</span></div>
+      </div>
+      <p class="soon"><strong>Marcado como próximo:</strong> pagar por Pix desde el agente, límites de tarjeta, permisos por agente y alertas proactivas. Guardrails anunciados: aprobación humana, límites de gasto y registro auditable de cada instrucción.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FALENCIAS -->
+<section id="falencias">
+  <div class="head"><span class="eyebrow">02 · Diagnóstico</span><h2>Falencias</h2>
+  <p class="read">Salen de reseñas públicas (Trustpilot, App Store, Google Play, tuQuejaSuma), notas de prensa y del propio producto. Las reseñas son pocas y sesgadas hacia la queja, pero los temas se repiten en todas las fuentes.</p></div>
+  <div class="issues">
+    <article class="issue"><span class="sev alta">Confianza · alta</span><h3>Plata que no aparece</h3>
+      <p>Depósitos y transferencias “en progreso” durante horas o días. Hay un reclamo de marzo de 2026 por un cobro Pix que tardó unos 15 días en acreditarse, y otros por transferencias que nunca llegaron.</p>
+      <p class="ev">Trustpilot (3 de 5 reseñas visibles), tuQuejaSuma, Google Play</p></article>
+    <article class="issue"><span class="sev alta">Confianza · alta</span><h3>Cuentas pausadas sin explicación</h3>
+      <p>Bloqueos por controles de cumplimiento (por ejemplo, después de un depósito desde Binance) con saldo congelado y sin decir qué hace falta para destrabar. Algunos casos duran meses.</p>
+      <p class="ev">tuQuejaSuma, Trustpilot</p></article>
+    <article class="issue"><span class="sev alta">Soporte · alta</span><h3>No hay con quién hablar</h3>
+      <p>La queja más repetida. Trustpilot tiene 1,6/5 con 83% de reseñas de 1 estrella y sin respuestas de la empresa. Una reseña de Play del 16/11/2026 dice que el soporte no contesta.</p>
+      <p class="ev">Trustpilot, Google Play, reviews de medios</p></article>
+    <article class="issue"><span class="sev media">Onboarding · media</span><h3>Verificación de identidad que se traba</h3>
+      <p>Usuarios que mandan DNI y selfie varias veces y reciben siempre el mismo rechazo. Las notas de versión 7.5 y 7.6 reconocen un bug de cámara que afectaba la verificación.</p>
+      <p class="ev">Trustpilot, notas de versión en App Store</p></article>
+    <article class="issue"><span class="sev media">Transparencia · media</span><h3>El costo real no se ve</h3>
+      <p>“Sin comisiones”, pero el costo está en el spread, y hay quejas de cotizaciones malas en algunos cambios. Los retiros cripto tienen comisión y mínimos distintos según la red, lo que se presta a errores.</p>
+      <p class="ev">Rankia, Google Play, Tiempo Financiero</p></article>
+    <article class="issue"><span class="sev op">Producto · oportunidad</span><h3>Muchas monedas, muchas decisiones</h3>
+      <p>Pesos, reales, dólares, cripto, dos tarjetas, Pix, QR y varias redes. El usuario tiene que decidir dónde guardar, cuándo convertir y con qué pagar. Esa carga es justo lo que un agente puede sacarle de encima.</p>
+      <p class="ev">Análisis propio sobre el producto</p></article>
+    <article class="issue"><span class="sev op">Producto · oportunidad</span><h3>Lo agéntico está fuera de la app</h3>
+      <p>El MCP sirve a quien ya usa Claude o ChatGPT con conectores, o sea a una minoría técnica. No hay asistente dentro de la app, mientras Mercado Pago (enero) y Revolut (abril) ya lanzaron el suyo.</p>
+      <p class="ev">belo.app/agentic, prensa</p></article>
+    <article class="issue"><span class="sev media">Regulación · media</span><h3>Rendimientos frágiles</h3>
+      <p>El episodio ARGt con la CNV muestra que todo lo que suene a ofrecer inversión está bajo la lupa. Cualquier agente que “invierta” tiene que ser una regla que define el usuario, no un consejo.</p>
+      <p class="ev">Rankia (resolución CNV de abril 2026)</p></article>
+  </div>
+  <p class="caveat">La brecha entre App Store (4,8) y Google Play (3,7) llama la atención. Puede reflejar distinto perfil de usuario o problemas propios de Android, pero no lo pude verificar porque no logré leer el texto de las reseñas de Play. Si querés, después hacemos una pasada manual por las reseñas de 1 y 2 estrellas de los últimos 3 meses.</p>
+</section>
+
+<!-- GENTE -->
+<section id="gente">
+  <div class="head"><span class="eyebrow">03 · Contexto</span><h2>Qué le pasa a la gente con su plata</h2>
+  <p class="read">El problema que vale la pena resolver no es “usar la app”. Es llegar a fin de mes, proteger los ahorros y no perder plata entre monedas, impuestos y estafas.</p></div>
+  <div class="stats">
+    <div class="stat"><span class="n">93%</span><p>de los freelancers argentinos cobra en dólares, y las stablecoins (5,8%) ya superan al peso (4,2%) como segunda forma de cobro. Es el público de belo.</p><span class="src"><a href="https://www.iproup.com/empleo/71195-cuantos-freelancers-argentinos-cobran-en-usdc-y-usdt" target="_blank" rel="noopener">Deel, usuarios de su plataforma, may 2025 a abr 2026</a> · verificado</span></div>
+    <div class="stat"><span class="n">79,2%</span><p>dejó de pagar al menos una obligación en los últimos tres meses. Lo que más se posterga: tarjeta (17,3%) y cuotas de préstamos o billeteras (16,9%).</p><span class="src"><a href="https://grupolaprovincia.com/contenido/603064/encuesta-deudas-argentina-pagos-pendientes-falta-plata" target="_blank" rel="noopener">Reale Dalla Torre, 22 al 28 de oct 2026, 1.107 casos</a> · verificado</span></div>
+    <div class="stat"><span class="n">43%</span><p>se endeudó con tarjetas o bancos para cubrir gastos, y el 42% usó sus ahorros.</p><span class="src">Youniversal, mar 2026</span></div>
+    <div class="stat"><span class="n">4</span><p>entidades financieras usa en promedio cada persona, entre bancos, bancos digitales y billeteras. Nadie tiene la foto completa de su plata.</p><span class="src"><a href="https://mercado.com.ar/tendencias/stefanini-group-midio-multibancarizacion-el-usuario-argentino-opera-con-cuatro-entidades-promedio" target="_blank" rel="noopener">Stefanini Group, 1.500 entrevistas</a> · verificado</span></div>
+    <div class="stat"><span class="n">0%</span><p>rinde el dólar billete, y se estiman más de US$ 254.000 M fuera del sistema. Hay ahorro en dólares quieto.</p><span class="src">iProfesional, Diario de Cuyo, 2026</span></div>
+    <div class="stat"><span class="n">70%</span><p>de los argentinos usó billeteras virtuales en los últimos seis meses, por encima del efectivo.</p><span class="src">Mastercard, estudio 2026</span></div>
+    <div class="stat"><span class="n">43%</span><p>de los adolescentes recibió un intento de estafa (20%) o no sabe si lo recibió (23%). De quienes lo detectaron, solo el 21% lo denunció.</p><span class="src">Junior Achievement, UTDT y BBVA, nov 2026</span></div>
+  </div>
+  <div class="cols2">
+    <div><h3>Freelancers que cobran del exterior</h3>
+      <p>Es el público natural de Belo. Desde las comunicaciones A 8330 y A 8417 del BCRA se puede cobrar el 100% en dólares sin liquidar. Pero el resto es confuso: hay fuentes que se contradicen sobre si lo facturado con Factura E suma al tope del monotributo, Payoneer cobra cerca del 2% y pasar USDT a pesos por P2P cuesta entre 1% y 4% de spread. Se habla de unos 2 millones de freelancers cobrando en USDT, aunque es un dato sin fuente primaria.</p></div>
+    <div><h3>Viajeros y gente que vive entre dos países</h3>
+      <p>Brasil es el destino de verano y Pix es el medio de pago de allá. Belo crece fuerte en Brasil y se expande a seis países más, donde hay migrantes que mandan plata a su familia. Los dolores son el tipo de cambio, saber cuánto gastaste en tu moneda y la plata que sobra al volver.</p></div>
+  </div>
+</section>
+
+<!-- MERCADO -->
+<section id="mercado">
+  <div class="head"><span class="eyebrow">04 · Mercado</span><h2>Quién ya aplica agentic banking</h2>
+  <p class="read">Clasifiqué cada caso por cuánto actúa el agente. La mayoría sigue en “informa y sugiere”. El salto de 2026 es pasar a ejecutar con aprobación, con permisos y límites claros.</p></div>
+  <div class="legend"><span class="lvl l1">Informa</span> responde y explica <span class="lvl l2">Sugiere</span> avisa y propone <span class="lvl l3">Ejecuta con OK</span> arma la operación y la hace si aprobás</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Quién</th><th>Dónde</th><th>Qué hace</th><th>Nivel</th><th>Lección para Belo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Mercado Pago</strong> · Asistente Personal</td><td>AR · ene 2026</td><td>Más de 100 funciones por voz o texto: transferir desde una captura de chat, pagar servicios con foto de la boleta, recordatorios, consultas de gastos y verificar si un número es un contacto oficial. Las operaciones críticas piden confirmación.</td><td><span class="lvl l3">Ejecuta con OK</span></td><td>Es la vara local. No conviene competir en asistente general; sí en multimoneda y entre países.</td></tr>
+      <tr><td><strong>Ualá</strong></td><td>AR · 2025–26</td><td>Asistente de atención con OpenAI (feb 2025) y “Pendientes” (sep 2026), que detecta vencimientos de facturas y los muestra en la home.</td><td><span class="lvl l2">Sugiere</span></td><td>Lo proactivo en la home funciona mejor que un chat escondido.</td></tr>
+      <tr><td><strong>Naranja X</strong></td><td>AR</td><td>IA interna para riesgo, fraude y personalización.</td><td><span class="lvl l1">Informa</span></td><td>El fraude es un caso de uso validado.</td></tr>
+      <tr><td><strong>Revolut</strong> · AIR</td><td>UK · abr 2026</td><td>Análisis de gastos, seguimiento de inversiones, gestión de suscripciones, congelar tarjeta y ayuda en viajes con compra de eSIM. Las acciones sensibles piden biometría. Revolut Pay es compatible con AP2 y hubo un pago agéntico con passkey en Francia (Visa, sep 2026).</td><td><span class="lvl l3">Ejecuta con OK</span></td><td>El “modo viaje” es un gancho de producto probado.</td></tr>
+      <tr><td><strong>Nubank</strong></td><td>BR · 2026</td><td>Construye un “AI Private Banker” para ordenar finanzas, deuda y crédito. Las transferencias por chat bajaron de 9 pantallas y 70 s a menos de 30 s. Más del 60% del soporte lo resuelven agentes. Evalúa dejar operar a agentes de terceros.</td><td><span class="lvl l3">Ejecuta con OK</span></td><td>Medir el impacto en segundos y pantallas ahorradas es un buen argumento de demo.</td></tr>
+      <tr><td><strong>bunq</strong> · Finn</td><td>NL</td><td>Asistente multiagente en 38 idiomas que deriva a humanos. Dice resolver ~97% del soporte (dato de la empresa). Corre sobre Claude.</td><td><span class="lvl l2">Sugiere</span></td><td>Soporte con IA y derivación humana clara es justo el dolor de Belo.</td></tr>
+      <tr><td><strong>Cleo</strong></td><td>US</td><td>Coach financiero con personalidad propia y Autopilot de ahorro. Se reportan ~US$ 400 M de ARR (may 2026) y se mueve hacia consejo proactivo.</td><td><span class="lvl l2">Sugiere</span></td><td>El tono importa: hablarle a la gente como habla ella.</td></tr>
+      <tr><td><strong>Monzo · Starling · Chime</strong></td><td>UK / US</td><td>Monzo prueba un asistente de ahorro en el sandbox de IA del regulador británico. Starling arma apartados para cuentas y ahorro según el sueldo. Chime habla de pasar del consejo a la acción.</td><td><span class="lvl l2">Sugiere</span></td><td>Los bancos van con cuidado y con el regulador; las reglas del usuario son el camino.</td></tr>
+      <tr><td><strong>Klarna</strong></td><td>SE · 2024–26</td><td>Asistente de atención (2024) y búsqueda de compras dentro de ChatGPT (may 2026).</td><td><span class="lvl l2">Sugiere</span></td><td>Llevar la billetera a donde ya está el usuario, como ChatGPT o WhatsApp.</td></tr>
+      <tr><td><strong>Coinbase</strong></td><td>Global</td><td>Payments MCP (oct 2025) sobre x402: los agentes crean billeteras y pagan en stablecoins, con límites de gasto y aprobaciones configurables. Funciona con Claude, Gemini y Codex.</td><td><span class="lvl l3">Ejecuta con OK</span></td><td>Es el par más cercano al MCP de Belo; su panel de límites es una referencia de diseño.</td></tr>
+      <tr><td><strong>Rieles de pago</strong></td><td>Global</td><td>Visa Intelligent Commerce, Mastercard Agent Pay (tokens por agente), Google AP2 (sep 2025), OpenAI y Stripe con ACP e Instant Checkout (sep 2025), PayPal en ChatGPT y x402, que pasó a la Linux Foundation.</td><td>—</td><td>Tarjeta virtual por agente o por comercio es el patrón que se impone.</td></tr>
+      <tr><td><strong>Belo</strong> · Agentic MCP</td><td>AR/BR · oct 2026</td><td>Ocho herramientas abiertas a agentes externos, con aprobación humana, límites y registro auditable. Sin asistente dentro de la app.</td><td><span class="lvl l3">Ejecuta con OK</span></td><td>Es de las pocas billeteras de la región que abrió la cuenta a agentes de terceros. Falta llevarlo al usuario común.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols2">
+    <div><h3>Qué aprendo del mercado</h3>
+      <ul class="plain">
+        <li>Todos arrancaron con un chat que responde. El diferencial de 2026 es lo <strong>proactivo</strong>: alertas, apartados automáticos y propuestas en la home.</li>
+        <li>El guardrail estándar ya está definido: el agente propone, el usuario aprueba con biometría, hay límites por agente y queda un registro.</li>
+        <li>Nadie en la región resolvió bien la plata en varias monedas que cruza fronteras. Ese hueco es de Belo.</li>
+      </ul></div>
+    <div><h3>La barrera es la confianza</h3>
+      <p>Una encuesta de Morning Consult citada por eMarketer muestra que al 77% de los consumidores le preocupa darle permiso a un agente para mover su plata, y solo el 27% lo usaría en el próximo año. En Belo la confianza ya está golpeada. Por eso la experiencia de control (qué puede hacer el agente, por qué propone algo, cómo deshacerlo) vale tanto como la función.</p></div>
+  </div>
+</section>
+
+<!-- PROPUESTAS -->
+<section id="propuestas">
+  <div class="head"><span class="eyebrow">05 · Propuestas</span><h2>Diez funciones agénticas para Belo</h2>
+  <p class="read">Puntué cada idea de 1 a 5 en cuatro criterios. <strong>Dolor:</strong> qué tan real y frecuente es el problema. <strong>Fit:</strong> cuánto aprovecha el posicionamiento de Belo y su MCP. <strong>Demo:</strong> qué tan factible es mostrarla bien en un hackatón. <strong>Diferencial:</strong> qué tanto se distingue de Mercado Pago. En verde, las tres que recomiendo.</p></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Idea</th><th>Dolor</th><th>Fit</th><th>Demo</th><th>Diferencial</th><th>Total /20</th></tr></thead>
+    <tbody>
+      <tr class="top3"><td>A · Piloto multimoneda</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">5</td><td class="total">19</td></tr>
+      <tr class="top3"><td>B · Copiloto freelancer</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">4</td><td class="total">18</td></tr>
+      <tr class="top3"><td>E · Modo viaje Brasil</td><td class="num">4</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="total">18</td></tr>
+      <tr><td>C · ¿Dónde está mi plata?</td><td class="num">5</td><td class="num">4</td><td class="num">4</td><td class="num">3</td><td class="total">16</td></tr>
+      <tr><td>G · Tarjeta por suscripción</td><td class="num">3</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="total">15</td></tr>
+      <tr><td>H · Remesas inteligentes</td><td class="num">4</td><td class="num">4</td><td class="num">3</td><td class="num">4</td><td class="total">15</td></tr>
+      <tr><td>F · Pagá con una captura</td><td class="num">4</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="total">14</td></tr>
+      <tr><td>D · Escudo antiestafa</td><td class="num">4</td><td class="num">3</td><td class="num">4</td><td class="num">2</td><td class="total">13</td></tr>
+      <tr><td>J · Vaquita multimoneda</td><td class="num">3</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="total">13</td></tr>
+      <tr><td>I · Plan anticuotas</td><td class="num">5</td><td class="num">2</td><td class="num">3</td><td class="num">2</td><td class="total">12</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="ideas">
+    <article class="idea pick"><div class="row"><h3>A · Piloto multimoneda</h3><span class="score">19/20</span></div>
+      <dl><dt>Problema</dt><dd>Plata quieta en pesos que pierde contra la inflación, dólares sin rendimiento y dudas sobre cuándo convertir.</dd>
+      <dt>Qué hace</dt><dd>El usuario define reglas con sus palabras, por ejemplo: “dejá 400 mil pesos para el mes y el resto ponelo a rendir en dólares”. El agente vigila saldos, cotización y rendimientos, y cuando corresponde propone mover la plata, mostrando el costo real con spread incluido.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">account.balances</span> <span class="tool">account.yields</span> <span class="tool">exchange.fx</span> <span class="tool">transaction.approve</span></dd>
+      <dt>Momento wow</dt><dd>Una tarjeta en la home: “Te sobran $180.000 este mes. ¿Los paso a dólares con rendimiento? Te cuesta $1.200 de spread.” Aprobás con Face ID.</dd></dl></article>
+
+    <article class="idea pick"><div class="row"><h3>B · Copiloto freelancer</h3><span class="score">18/20</span></div>
+      <dl><dt>Problema</dt><dd>Cobrar del exterior es fácil. Lo difícil es saber cuánto separar para impuestos, cuánto convertir y no pasarse de la categoría del monotributo.</dd>
+      <dt>Qué hace</dt><dd>Detecta un cobro del exterior y propone repartirlo: un porcentaje para el monotributo, una parte en pesos según tu gasto promedio y el resto a rendir en dólares. Avisa vencimientos y arma un resumen mensual para el contador. Las alertas sobre el tope de categoría van como aviso para que consultes, no como asesoramiento fiscal.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">account.activity</span> <span class="tool">account.balances</span> <span class="tool">exchange.fx</span> <span class="tool">account.yields</span></dd>
+      <dt>Momento wow</dt><dd>“Llegaron USD 1.200 de Acme Inc. Te propongo: USD 150 al apartado Monotributo, USD 300 a pesos para el mes, USD 750 a rendir.”</dd></dl></article>
+
+    <article class="idea pick"><div class="row"><h3>E · Modo viaje Brasil</h3><span class="score">18/20</span></div>
+      <dl><dt>Problema</dt><dd>Viajar a Brasil implica cambiar plata, usar Pix, controlar cuánto gastás en tu moneda y decidir qué hacer con lo que sobra.</dd>
+      <dt>Qué hace</dt><dd>Le decís “me voy a Floripa del 10 al 20 de enero con 800 dólares”. Arma el presupuesto, propone convertir a reales en tandas, activa LUX con límites diarios, te muestra cuánto gastaste en pesos equivalentes y, al volver, propone pasar el sobrante a rendimiento. Si perdés la tarjeta, la congelás hablando.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">exchange.fx</span> <span class="tool">card.manage</span> <span class="tool">account.activity</span> <span class="tool">account.balances</span></dd>
+      <dt>Momento wow</dt><dd>“Perdí la tarjeta” → congelada en 2 segundos → “¿Te emito una virtual nueva para seguir pagando hoy?”. El verano 2027 empieza justo después del hackatón.</dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>C · ¿Dónde está mi plata?</h3><span class="score">16/20</span></div>
+      <dl><dt>Problema</dt><dd>Transferencias trabadas, cuentas pausadas, verificaciones rechazadas y soporte que no responde.</dd>
+      <dt>Qué hace</dt><dd>Explica en lenguaje simple el estado de cada movimiento, por qué está demorado, qué falta y cuánto suele tardar. Guía la verificación de identidad paso a paso, revisa la foto antes de enviarla, junta la documentación que pide cumplimiento y deriva a una persona con todo el contexto armado.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">account.activity</span> más datos internos de estado y tickets (hoy fuera del MCP)</dd>
+      <dt>Momento wow</dt><dd>Un ticket que llega a soporte ya resuelto en un 80%. Ataca el dolor número uno de las reseñas.</dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>G · Tarjeta por suscripción</h3><span class="score">15/20</span></div>
+      <dl><dt>Problema</dt><dd>Suscripciones en dólares que suben de precio o se renuevan sin que te des cuenta.</dd>
+      <dt>Qué hace</dt><dd>Emite una tarjeta virtual LUX por servicio, con tope propio. Detecta aumentos y te propone pausar o dar de baja congelando esa tarjeta. Es el patrón de tokens por agente que impulsan Visa y Mastercard.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">card.manage</span> <span class="tool">account.activity</span></dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>H · Remesas inteligentes</h3><span class="score">15/20</span></div>
+      <dl><dt>Problema</dt><dd>Migrantes que mandan plata a su familia todos los meses, con costos altos y sin saber cuándo conviene.</dd>
+      <dt>Qué hace</dt><dd>Programa envíos recurrentes, elige el riel y el momento más baratos y le avisa al familiar. Encaja con la expansión a Perú, Bolivia y Paraguay.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">exchange.fx</span> <span class="tool">ramp.fiat_crypto</span> <span class="tool">transaction.approve</span></dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>F · Pagá con una captura</h3><span class="score">14/20</span></div>
+      <dl><dt>Problema</dt><dd>Pagar a alguien implica copiar alias, CBU, QR de Pix o direcciones cripto, y equivocarse de red cripto hace perder plata.</dd>
+      <dt>Qué hace</dt><dd>Mandás una captura o una foto y el agente arma el pago eligiendo la moneda y el riel más barato. Valida la red y los mínimos antes de enviar. Mercado Pago ya hace la parte de la captura; el diferencial es elegir entre monedas y rieles.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">account.balances</span> <span class="tool">exchange.fx</span> <span class="tool">transaction.approve</span> (Pix desde el agente figura como próximo)</dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>D · Escudo antiestafa</h3><span class="score">13/20</span></div>
+      <dl><dt>Problema</dt><dd>Estafas por WhatsApp y redes, sobre todo a jóvenes y adultos mayores.</dd>
+      <dt>Qué hace</dt><dd>Antes de aprobar un pago, evalúa señales de riesgo: destinatario nuevo, urgencia o montos inusuales. Explica por qué frena y ofrece un “modo familia” con un contacto de confianza que también aprueba.</dd>
+      <dt>Herramientas</dt><dd><span class="tool">transaction.approve</span> como punto de control, <span class="tool">account.activity</span></dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>J · Vaquita multimoneda</h3><span class="score">13/20</span></div>
+      <dl><dt>Problema</dt><dd>Viajes en grupo con gastos en reales, pesos y dólares que nadie sabe dividir.</dd>
+      <dt>Qué hace</dt><dd>Registra los gastos del grupo, divide en la moneda de cada uno y cobra a cada persona por su riel.</dd></dl></article>
+
+    <article class="idea"><div class="row"><h3>I · Plan anticuotas</h3><span class="score">12/20</span></div>
+      <dl><dt>Problema</dt><dd>Ocho de cada diez personas atrasaron algún pago y la mayoría tiene cuotas en la tarjeta.</dd>
+      <dt>Qué hace</dt><dd>Lee el resumen de tarjeta de otro banco a partir de una foto, arma un plan de pago y aparta plata cada semana. El dolor es enorme, pero Belo no da crédito, así que el fit es bajo.</dd></dl></article>
+  </div>
+</section>
+
+<!-- PLAN -->
+<section id="plan">
+  <div class="head"><span class="eyebrow">06 · Recomendación</span><h2>Qué haría yo: Copiloto multimoneda</h2>
+  <p class="read">Una sola historia de producto que junta A y B como flujo estrella, E como segundo momento y C como red de confianza. Todo se apoya en un centro de permisos que resuelve lo que Belo dejó para después.</p></div>
+
+  <div class="split">
+    <div style="display:grid; gap:1rem; min-width:0">
+      <h3>El flujo estrella</h3>
+      <div class="flow">
+        <div class="step"><span class="k">Detecta</span><p>Entra un cobro del exterior. El agente lee la actividad, tus saldos y tus reglas.</p></div>
+        <div class="step"><span class="k">Propone</span><p>Arma el reparto con números exactos, el costo real y el porqué de cada parte.</p></div>
+        <div class="step"><span class="k">Vos decidís</span><p>Aprobás con biometría, editás los montos o rechazás. Nada se mueve sin tu OK.</p></div>
+        <div class="step"><span class="k">Ejecuta y registra</span><p>Belo ejecuta y queda en un historial auditable que podés deshacer o revisar.</p></div>
+      </div>
+      <h3>Pantallas para diseñar en Figma</h3>
+      <ul class="plain">
+        <li><strong>Home agéntica:</strong> un saldo unificado en tu moneda de referencia y debajo un feed de propuestas del agente, en lugar de una lista de botones.</li>
+        <li><strong>Hoja de aprobación:</strong> la pieza central. Muestra qué, cuánto, costo con spread, por qué, cómo deshacerlo y la confirmación biométrica.</li>
+        <li><strong>Mis reglas:</strong> reglas escritas en lenguaje natural que el agente convierte en condiciones legibles y editables.</li>
+        <li><strong>Permisos y límites:</strong> qué puede hacer cada agente (el de la app, Claude, ChatGPT), con topes diarios y por tarjeta. Es la función que Belo marcó como próxima.</li>
+        <li><strong>Actividad explicada:</strong> cada movimiento con su estado en lenguaje simple. Cubre el flujo C.</li>
+        <li><strong>Modo viaje:</strong> presupuesto, gasto en pesos equivalentes, tarjeta y regreso.</li>
+        <li><strong>Conversación:</strong> chat y voz como atajo, no como pantalla principal.</li>
+      </ul>
+    </div>
+    <div class="proposal" role="img" aria-label="Ejemplo de propuesta del agente en la home">
+      <span class="who">COPILOTO · hace 2 min</span>
+      <strong>Llegaron USD 1.200 de Acme Inc.</strong>
+      <div class="lines">
+        <div><span>Apartado Monotributo</span><span>USD 150</span></div>
+        <div><span>A pesos para el mes</span><span>USD 300 → $ 382.500</span></div>
+        <div><span>Dólares con rendimiento</span><span>USD 750</span></div>
+        <div><span>Costo total (spread)</span><span>$ 2.870</span></div>
+      </div>
+      <p class="why">Por qué: tu regla dice “dejar 1 mes de gastos en pesos”. Tu gasto promedio de los últimos 3 meses es $ 690.000 y ya tenés $ 307.500.</p>
+      <div class="btns"><span class="ok">Aprobar</span><span class="edit">Ajustar</span></div>
+    </div>
+  </div>
+  <p class="soon">Los montos son de ejemplo, para mostrar el tono y la estructura de la propuesta.</p>
+
+  <div class="cols2">
+    <div><h3>Guion de demo (3 minutos)</h3>
+      <ul class="plain">
+        <li><strong>0:00</strong> · Presentar a la persona: Caro, diseñadora freelance en Rosario, cobra en dólares de un cliente de Miami y se va a Florianópolis en enero.</li>
+        <li><strong>0:20</strong> · El dolor: hoy hace seis pasos y tres apps para repartir un cobro, y no sabe cuánto le cuesta.</li>
+        <li><strong>0:40</strong> · Entra el cobro → propuesta → aprobación con Face ID → historial.</li>
+        <li><strong>1:30</strong> · Modo viaje: “me voy a Floripa” → presupuesto → “perdí la tarjeta” → congelada y nueva virtual.</li>
+        <li><strong>2:15</strong> · Permisos: Caro conecta Claude con un tope de USD 50 por día y solo lectura de actividad.</li>
+        <li><strong>2:40</strong> · Cierre con impacto: más dólares rindiendo dentro de Belo, menos tickets de soporte y un uso semanal en lugar de esporádico.</li>
+      </ul></div>
+    <div><h3>Cómo construirlo</h3>
+      <ul class="plain">
+        <li>El front puede estar mayormente hardcodeado, pero conviene que <strong>una llamada sea real</strong>: un modelo de IA llamando herramientas con los mismos nombres del MCP de Belo, sobre datos simulados o sobre el sandbox si lo dan el viernes. Eso convierte la maqueta en producto.</li>
+        <li>Rediseñar solo las pantallas que recorre la demo. Cada pantalla extra le quita horas al flujo estrella.</li>
+        <li>Usar su vocabulario: los nombres de las herramientas y su lema de “el agente propone, vos decidís”.</li>
+        <li>Cerrar con métricas de negocio, no solo de experiencia.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- VIERNES -->
+<section id="viernes">
+  <div class="head"><span class="eyebrow">07 · Próximos pasos</span><h2>Riesgos y preguntas para el viernes</h2></div>
+  <div class="cols2">
+    <div><h3>Riesgos a cuidar en la propuesta</h3>
+      <ul class="plain">
+        <li><strong>Asesoramiento de inversión:</strong> después del caso ARGt, cualquier “te conviene invertir” es delicado. Por eso todo sale de reglas del usuario, con el costo a la vista.</li>
+        <li><strong>Nada automático sin OK:</strong> respetar el principio de Belo. Lo automático, como mucho, son los avisos.</li>
+        <li><strong>Datos inventados:</strong> el agente solo afirma lo que devuelven las herramientas. Si no sabe, lo dice y deriva.</li>
+        <li><strong>Privacidad:</strong> mostrar qué datos ve cada agente y permitir revocar el acceso.</li>
+        <li><strong>Impuestos:</strong> el copiloto freelancer avisa y ordena, pero no reemplaza al contador.</li>
+      </ul></div>
+    <div><h3>Preguntas para los organizadores</h3>
+      <ul class="plain">
+        <li>¿Hay sandbox o credenciales de prueba del MCP? ¿Qué herramientas están activas hoy? (¿Pix ya funciona?)</li>
+        <li>¿Cuáles son los criterios de evaluación y cuánto pesa el diseño frente a la parte técnica?</li>
+        <li>¿Se puede usar la marca y los assets de Belo en un rediseño?</li>
+        <li>¿Esperan app móvil, web o da igual?</li>
+        <li>¿Pueden compartir datos o insights de soporte, como los motivos de contacto más frecuentes?</li>
+        <li>¿Hay resultados públicos del hackatón del 28/10, para no repetir ideas?</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- VALIDACIÓN -->
+<section id="validacion">
+  <div class="head"><span class="eyebrow">08 · Validación</span><h2>Cómo validamos el problema</h2>
+  <p class="read">Antes de escribir una línea de código cruzamos cinco miradas distintas. Ninguna sola alcanza, pero juntas apuntan al mismo lugar: la gente que cobra en dólares tiene demasiadas decisiones con su plata y nadie que le explique qué pasa.</p></div>
+  <div class="flow">
+    <div class="step"><span class="k">1 · Usuarios de belo</span><p>Leímos reseñas en Trustpilot, App Store, Google Play y tuQuejaSuma. Las quejas se repiten: plata que no aparece, cuentas pausadas y soporte que no contesta. De ahí salió que la confianza tenía que ser el eje.</p></div>
+    <div class="step"><span class="k">2 · La gente con su plata</span><p>El 79,2% dejó al menos un pago pendiente en los últimos tres meses y cada persona usa 4 entidades en promedio. El problema no es usar la app, es llegar a fin de mes con la plata repartida en todos lados.</p></div>
+    <div class="step"><span class="k">3 · El público de belo</span><p>El 93% de los freelancers argentinos cobra en dólares, según Deel, y los que cobran del exterior crecieron 27% entre 2025 y 2026, según Takenos. Es justo a quien belo le habla.</p></div>
+    <div class="step"><span class="k">4 · Lo que pide el sponsor</span><p>La consigna del reto proponía un agente para freelancers que cobra, convierte, guarda lo de impuestos y paga gastos fijos. Belo ya había abierto su MCP con el lema “el agente propone, vos decidís”.</p></div>
+    <div class="step"><span class="k">5 · El mercado</span><p>Revisamos doce casos de banca agéntica. Todos tienen un chat; pocos actúan por vos y nadie resolvió la plata en varias monedas entre países. La barrera es la confianza: al 77% le preocupa darle permiso a un agente.</p></div>
+  </div>
+  <div class="cols2">
+    <div><h3>Cómo elegimos qué construir</h3>
+      <p>Puntuamos diez ideas por dolor, fit con belo, demo y diferencial (la tabla de <a href="#propuestas">Propuestas</a>). Ganó la historia del freelancer que cobra en dólares, y la persona de la demo es Anto, diseñadora freelance: cobra de clientes de afuera, un mes cobra tres veces más que otro y es monotributista. No sabe cuánto va a entrar, cuánto separar para impuestos ni cómo hacer rendir lo que tiene.</p></div>
+    <div><h3>Cómo validamos la solución</h3>
+      <ul class="plain">
+        <li><strong>20 de 20 casos difíciles</strong> salen bien: intentos de engañar al agente, datos que no tiene, cuentas que tienen que dar exacto y plata que necesita tu OK. Corrido con Claude Sonnet 5.5 y con Claude Opus 5.5.</li>
+        <li><strong>Cuánto cuesta:</strong> unos USD 0,01 por interacción con Sonnet 5.5 y USD 0,02 con Opus 5.5, medido en esas mismas pruebas.</li>
+        <li><strong>De punta a punta y en producción:</strong> la app está publicada, el agente llama a Claude de verdad y Beli Air conecta dos cuentas reales.</li>
+        <li>En la semana de preparación de la hackatón pidieron evidencia medible en lugar de adjetivos. Por eso medimos en vez de prometer.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- QUÉ CONSTRUIMOS -->
+<section id="final">
+  <div class="head"><span class="eyebrow">09 · Resultado</span><h2>Qué construimos: Beli, la app que te conoce</h2>
+  <p class="read">El radar recomendaba un Copiloto multimoneda. Lo que construimos es Beli, un agente dentro de belo que mira tu cuenta, entiende cuánto cobrás y cuánto gastás, y te arma un plan para que la plata rinda. Se apoya en cuatro pilares.</p></div>
+  <div class="pillars">
+    <div class="pillar"><span class="k">01</span><h3>Una belo rediseñada</h3><p>Inicio, cuentas, tarjetas, cambio, servicios y QR, rediseñados para que lo nuevo tenga su lugar.</p></div>
+    <div class="pillar"><span class="k">02</span><h3>Beli, el agente</h3><p>Lee la cuenta y arma un diagnóstico y un plan. Te habla en pesos, con tus números, y las metas las decidís vos.</p></div>
+    <div class="pillar"><span class="k">03</span><h3>Beli Card</h3><p>La plata del agente para ejecutar el plan, con límites. Lo que sale de lo pactado se aprueba con Face ID.</p></div>
+    <div class="pillar"><span class="k">04</span><h3>Beli Air</h3><p>Los agentes de dos cuentas se coordinan para dividir, cobrar o prestar. Te encuentran por cercanía o por belotag.</p></div>
+  </div>
+
+  <h3>Las decisiones que tomamos y por qué</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Decisión</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Una historia, no diez funciones</strong></td><td>Mercado Pago ya tiene asistente general. El terreno de belo es la plata en varias monedas y entre países.</td></tr>
+      <tr><td><strong>Primero el diagnóstico, después las reglas</strong></td><td>La primera versión le pedía reglas a la persona. Si no sabe qué necesita, usa el 10% de la herramienta. Mostrarle su propio comportamiento da valor antes de pedirle esfuerzo.</td></tr>
+      <tr><td><strong>Sueldo propio</strong></td><td>Convertir ingresos irregulares en un sueldo fijo el 1° de cada mes, con colchón y aguinaldo propio. Es el dolor emocional del freelancer: no saber cuánto va a cobrar.</td></tr>
+      <tr><td><strong>El motor de reglas decide, no la IA</strong></td><td>Claude propone y explica, pero cada operación pasa por reglas en código que deciden si se hace sola, espera tu OK o se bloquea. Las cuentas de plata también las hace el código. Si la IA se equivoca, el motor la frena igual.</td></tr>
+      <tr><td><strong>Beli Card: la plata del agente</strong></td><td>Una regla simple de confianza: lo de la Beli Card lo maneja Beli, lo demás no sin tu OK. Limita el daño si algo sale mal. Es el modelo de las tarjetas para agentes de WeChat Pay.</td></tr>
+      <tr><td><strong>Rendimiento, no inversiones</strong></td><td>Que un agente invierta sin preguntar es administración de carteras y requiere registro en la CNV, con el antecedente de ARGt. Invertir se muestra “con socio CNV” y las ideas son información, no recomendación.</td></tr>
+      <tr><td><strong>Beli no asume lo que no puede ver</strong></td><td>Solo afirma lo que ve en belo o lo que la persona le contó. Lo demás lo pregunta, y lo que es una estimación lo dice. Un agente que mueve plata no puede inventar.</td></tr>
+      <tr><td><strong>Air: la IA lee, el motor cuenta</strong></td><td>Para dividir una cuenta, Claude lee el ticket y el pedido; las cuentas las hace el motor. Cada persona aprueba su parte en su celular y cada celular mueve su propia plata.</td></tr>
+      <tr><td><strong>Metas compartidas entre países</strong></td><td>Las Belis de cada persona negocian un viaje entre Argentina, Brasil y Colombia con las reglas que cada una compartió. Nada se mueve hasta que firman todas.</td></tr>
+      <tr><td><strong>Medir con casos difíciles</strong></td><td>20 casos verificables y el costo por interacción, para mostrar evidencia y no adjetivos.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cols2">
+    <div><h3>Qué pasó con las ideas del radar</h3>
+      <ul class="plain">
+        <li><strong>A y B, piloto multimoneda y copiloto freelancer:</strong> se convirtieron en el plan de Beli y en el reparto de cada cobro.</li>
+        <li><strong>E, modo viaje:</strong> terminó en las metas compartidas entre países.</li>
+        <li><strong>C, ¿dónde está mi plata?:</strong> Beli concentra la ayuda, los avisos y el soporte en un solo lugar.</li>
+        <li><strong>G, tarjeta por suscripción:</strong> la Beli Card paga suscripciones dentro de un presupuesto y se puede congelar.</li>
+        <li><strong>J, vaquita multimoneda:</strong> tenía 13 de 20 y terminó siendo un pilar, Beli Air. Probándolo vimos que es el momento que todos entienden: dividir la cuenta en la mesa.</li>
+      </ul></div>
+    <div><h3>Para verlo</h3>
+      <div class="links">
+        <a href="https://belo-tau.vercel.app" target="_blank" rel="noopener">Probar la app</a>
+        <a href="https://belohackathon30x.vercel.app/presentacion/" target="_blank" rel="noopener">Ver el pitch</a>
+        <a href="https://youtu.be/Be6mLn5JolQ" target="_blank" rel="noopener">Demo en video</a>
+        <a href="https://github.com/antonellag/Belo" target="_blank" rel="noopener">Repositorio</a>
+        <a href="https://www.linkedin.com/pulse/de-la-idea-producci%C3%B3n-mi-experiencia-en-el-hackathon-30x-gonzalez-u9ujf/" target="_blank" rel="noopener">Artículo, parte 1</a>
+        <a href="https://www.linkedin.com/pulse/hackathon-30x-reto-belo-banca-ag%C3%A9ntica-parte-2-antonella-gonzalez-lrstf" target="_blank" rel="noopener">Artículo, parte 2</a>
+      </div></div>
+  </div>
+</section>
+
+<!-- FUENTES -->
+<section id="fuentes">
+  <div class="head"><span class="eyebrow">Fuentes</span><h2>De dónde sale cada dato</h2></div>
+  <p class="caveat">Varias fuentes son notas de prensa o blogs secundarios, y algunos números son de las propias empresas. No pude leer el texto de las reseñas de Google Play ni las notas de iProUP, que cargan con JavaScript, y tuQuejaSuma bloqueó el acceso. Lo que dicen esas fuentes viene de los resúmenes del buscador. Conviene confirmar fechas y cifras clave antes de ponerlas en la presentación.</p>
+  <ol class="src">
+    <li><a href="https://www.iproup.com/empleo/71195-cuantos-freelancers-argentinos-cobran-en-usdc-y-usdt" target="_blank" rel="noopener">iProUP: el 93% de los freelancers argentinos cobra en dólares (Deel)</a> · verificada el 29/11</li>
+    <li><a href="https://mercado.com.ar/tendencias/takenos-radiografio-a-argentinos-que-cobran-del-exterior-software-concentra-34" target="_blank" rel="noopener">Mercado: Takenos, +27% de argentinos que cobran del exterior</a> · verificada el 29/11</li>
+    <li><a href="https://mercado.com.ar/tendencias/stefanini-group-midio-multibancarizacion-el-usuario-argentino-opera-con-cuatro-entidades-promedio" target="_blank" rel="noopener">Mercado: Stefanini, 4 entidades financieras en promedio</a> · verificada el 29/11</li>
+    <li><a href="https://www.belo.app/agentic" target="_blank" rel="noopener">belo Agentic Banking (sitio oficial)</a></li>
+    <li><a href="https://www.startupjournal.io/article/belo-agentic-banking-mcp-agentes-ia-cuentas-pesos-reales-dolares-cripto" target="_blank" rel="noopener">Startup Journal: Belo lanza un protocolo para agentes de IA</a></li>
+    <li><a href="https://masindustrias.com.ar/belo-lanza-una-plataforma-para-que-agentes-de-ia-operen-cuentas-financieras/" target="_blank" rel="noopener">Más Industrias: plataforma para que agentes operen cuentas</a></li>
+    <li><a href="https://bankmagazine.com.ar/banca-agentica/" target="_blank" rel="noopener">Bank Magazine: columna de Manuel Beaudroit sobre banca agéntica</a></li>
+    <li><a href="https://www.descubre.vc/noticia/belo-lanza-la-banca-ag-ntica-para-que-la-ia-gestione-cuentas-financieras-en-latam-2026-10-07" target="_blank" rel="noopener">Descubre.vc: Belo lanza la banca agéntica</a></li>
+    <li><a href="https://www.iproup.com/finanzas/72121-inteligencia-artificial-bancos-como-acceder-sistema-argentino-automatiza-cuenta" target="_blank" rel="noopener">iProUP: Belo lanza la banca agéntica en Latam</a></li>
+    <li><a href="https://x.com/mbeaudroit/status/2105760328218755523" target="_blank" rel="noopener">Manuel Beaudroit en X: invitación al hackatón del 28/10</a></li>
+    <li><a href="https://www.infobae.com/tecno/2026/04/29/la-billetera-virtual-belo-asegura-su-expansion-en-latinoamerica-con-nueva-inversion-de-14-millones-de-dolares/" target="_blank" rel="noopener">Infobae: inversión de US$ 14 M</a></li>
+    <li><a href="https://www.latamfintech.co/articles/fintech-argentina-belo-inicia-expansion-en-brasil-con-el-lanzamiento-de-su-billetera-digital" target="_blank" rel="noopener">LatamFintech: expansión en Brasil</a></li>
+    <li><a href="https://www.rankia.com.ar/blog/cripto/7420144-belo-opiniones-comisiones-argentina" target="_blank" rel="noopener">Rankia: Belo, opiniones y comisiones 2026</a></li>
+    <li><a href="https://www.iproup.com/finanzas/57683-belo-lanza-pagos-con-qr-en-pesos-y-dolares-digitales-en-argentina" target="_blank" rel="noopener">iProUP: pagos con QR en pesos y dólares</a></li>
+    <li><a href="https://economis.com.ar/belo-lanza-su-tarjeta-internacional-lux-y-anuncia-su-llegada-formal-a-brasil/" target="_blank" rel="noopener">Economis: tarjeta LUX y llegada a Brasil</a></li>
+    <li><a href="https://intercom.help/belo/en/articles/13687748-how-does-the-global-visa-card-work" target="_blank" rel="noopener">Ayuda de belo: tarjeta Visa global</a></li>
+    <li><a href="https://economis.com.ar/belo-activa-rendimientos-diarios-y-suma-beneficios-para-viajar/" target="_blank" rel="noopener">Economis: rendimientos diarios en ARGt</a></li>
+    <li><a href="https://www.trustpilot.com/review/belo.app" target="_blank" rel="noopener">Trustpilot: reseñas de belo.app</a></li>
+    <li><a href="https://apps.apple.com/ar/app/belo-billetera-global/id1575614708" target="_blank" rel="noopener">App Store: belo</a></li>
+    <li><a href="https://play.google.com/store/apps/details?id=com.belo.android&hl=es_AR" target="_blank" rel="noopener">Google Play: belo</a></li>
+    <li><a href="https://neolista.com/neobanks/belo" target="_blank" rel="noopener">Neolista: calificaciones agregadas</a></li>
+    <li><a href="https://tuquejasuma.com/belo" target="_blank" rel="noopener">tuQuejaSuma: reclamos sobre Belo</a></li>
+    <li><a href="https://www.iproup.com/economia-digital/36423-la-app-belo-presento-estas-fallas-y-sus-usuarios-se-quejaron" target="_blank" rel="noopener">iProUP: fallas y quejas de usuarios</a></li>
+    <li><a href="https://www.lanacion.com.ar/economia/una-billetera-virtual-congelo-cuentas-porque-aparecieron-transferencias-falsas-o-triplicadas-nid05122022/" target="_blank" rel="noopener">La Nación: cuentas congeladas por transferencias duplicadas (2022)</a></li>
+    <li><a href="https://tiempofinanciero.com.ar/reviews/exchanges/belo/" target="_blank" rel="noopener">Tiempo Financiero: Belo, lo bueno y lo malo</a></li>
+    <li><a href="https://www.lanacion.com.ar/tecnologia/mercado-pago-presenta-su-asistente-financiero-basado-en-inteligencia-artificial-nid07012026/" target="_blank" rel="noopener">La Nación: asistente financiero de Mercado Pago</a></li>
+    <li><a href="https://insiderlatam.com/mercado-pago-presenta-su-asistente-financiero-personal-basado-en-inteligencia-artificial/" target="_blank" rel="noopener">Insider Latam: Asistente Personal de Mercado Pago</a></li>
+    <li><a href="https://www.uala.com.ar/prensa/uala-acuerdo-openai" target="_blank" rel="noopener">Ualá: acuerdo con OpenAI</a></li>
+    <li><a href="https://www.iproup.com/finanzas/71142-pagos-con-ia-uala-suma-una-funcion-para-no-olvidar-facturas" target="_blank" rel="noopener">iProUP: función de Ualá para no olvidar facturas</a></li>
+    <li><a href="https://www.iprofesional.com/tecnologia/383204-inteligencia-artificial-naranja-x-cuenta-como-la-aplica" target="_blank" rel="noopener">iProfesional: cómo aplica IA Naranja X</a></li>
+    <li><a href="https://www.fintechweekly.com/news/revolut-air-ai-assistant-uk-customers-launch-2026" target="_blank" rel="noopener">FinTech Weekly: Revolut lanza AIR</a></li>
+    <li><a href="https://www.bankingnewsai.com/fintech/revolut/payment-ecosystem-ai" target="_blank" rel="noopener">Banking News AI: Revolut y pagos agénticos</a></li>
+    <li><a href="https://www.emarketer.com/content/nubank-sees-opening-agentic-banking-us-rivals-restrict-third-party-agents" target="_blank" rel="noopener">eMarketer: Nubank y la banca agéntica</a></li>
+    <li><a href="https://www.zenml.io/llmops-database/building-an-ai-private-banker-with-agentic-systems-for-customer-service-and-financial-operations" target="_blank" rel="noopener">ZenML: AI Private Banker de Nubank</a></li>
+    <li><a href="https://www.bankingnewsai.com/fintech/nubank" target="_blank" rel="noopener">Banking News AI: estrategia de IA de Nubank</a></li>
+    <li><a href="https://www.cxtoday.com/ai-automation-in-cx/bunq-finn-financial-ai-assistant/" target="_blank" rel="noopener">CX Today: Finn de bunq</a></li>
+    <li><a href="https://app.dealroom.co/news/note/gto-for-your-financial-life-inside-cleo-s-400m-arr-bet-on-agentic-money-management" target="_blank" rel="noopener">Dealroom: Cleo y la gestión agéntica del dinero</a></li>
+    <li><a href="https://www.bankingnewsai.com/fintech/klarna" target="_blank" rel="noopener">Banking News AI: Klarna</a></li>
+    <li><a href="https://monzo.com/blog/fca-ai-live-testing-insights" target="_blank" rel="noopener">Monzo: aprendizajes del AI Live Testing de la FCA</a></li>
+    <li><a href="https://thenextweb.com/news/starling-assistant-agentic-ai-financial-assistant-uk" target="_blank" rel="noopener">The Next Web: asistente de Starling</a></li>
+    <li><a href="https://www.chime.com/newsroom/how-chime-is-using-ai-to-rewire-financial-services/" target="_blank" rel="noopener">Chime: cómo usa la IA</a></li>
+    <li><a href="https://www.pymnts.com/news/artificial-intelligence/2025/coinbase-enables-ai-agents-to-access-onchain-financial-tools/" target="_blank" rel="noopener">PYMNTS: Coinbase y agentes on-chain</a></li>
+    <li><a href="https://decrypt.co/345575" target="_blank" rel="noopener">Decrypt: protocolo de Coinbase para pagos autónomos</a></li>
+    <li><a href="https://thepaypers.com/payments/expert-views/the-road-to-agentic-commerce-the-journey-so-far" target="_blank" rel="noopener">The Paypers: el camino del comercio agéntico</a></li>
+    <li><a href="https://eco.com/support/en/articles/15192001-what-is-mastercard-agent-pay-ai-agent-commerce-protocol-in-2026" target="_blank" rel="noopener">Eco: Mastercard Agent Pay</a></li>
+    <li><a href="https://elogic.co/blog/agentic-payments/" target="_blank" rel="noopener">Elogic: pagos agénticos en 2026</a></li>
+    <li><a href="https://www.mckinsey.com/industries/financial-services/our-insights/the-end-of-inertia-agentic-ais-disruption-of-retail-and-sme-banking" target="_blank" rel="noopener">McKinsey: IA agéntica en banca minorista</a></li>
+    <li><a href="https://www.cbinsights.com/research/report/fintech-predictions-2026/" target="_blank" rel="noopener">CB Insights: predicciones fintech 2026</a></li>
+    <li><a href="https://grupolaprovincia.com/contenido/603064/encuesta-deudas-argentina-pagos-pendientes-falta-plata" target="_blank" rel="noopener">Grupo La Provincia: qué cuentas dejan de pagar los argentinos</a></li>
+    <li><a href="https://www.lanacion.com.ar/economia/negocios/el-nuevo-mapa-financiero-de-los-argentinos-en-2026-nid04052026/" target="_blank" rel="noopener">La Nación: el nuevo mapa financiero de los argentinos</a></li>
+    <li><a href="https://www.iprofesional.com/finanzas/465463-billeteras-virtuales-y-deudas-el-30-por-ciento-de-los-endeudados-tambien-invierte" target="_blank" rel="noopener">iProfesional: billeteras virtuales y deudas</a></li>
+    <li><a href="https://www.lanacion.com.ar/economia/apuestas-estafas-y-consejos-de-la-ia-los-nuevos-riesgos-financieros-que-enfrentan-los-adolescentes-nid19112026/" target="_blank" rel="noopener">La Nación: riesgos financieros de los adolescentes</a></li>
+    <li><a href="https://www.baenegocios.com/finanzas/billeteras-digitales-el-96-de-los-adolescentes-ya-las-usa-pero-cae-el-ahorro/" target="_blank" rel="noopener">BAE Negocios: adolescentes, billeteras y ahorro</a></li>
+    <li><a href="https://misionesonline.net/2026/07/18/billeteras-virtuales-4/" target="_blank" rel="noopener">Misiones Online: billeteras superan al efectivo</a></li>
+    <li><a href="https://www.sitioandino.com.ar/economia/bancos-billeteras-y-fintech-como-cambia-la-relacion-los-argentinos-el-sistema-financiero-n5725770" target="_blank" rel="noopener">Sitio Andino: cómo cambia la relación con el sistema financiero</a></li>
+    <li><a href="https://www.iprofesional.com/finanzas/452889-dejar-los-dolares-en-el-colchon-muy-mal-negocio-que-hacer-con-los-billetes" target="_blank" rel="noopener">iProfesional: los dólares del colchón</a></li>
+    <li><a href="https://www.diariodecuyo.com.ar/economia/dolar-revelan-cuantos-billetes-guardan-los-argentinos-fuera-del-sistema-n6569295" target="_blank" rel="noopener">Diario de Cuyo: dólares fuera del sistema</a></li>
+    <li><a href="https://comolocobro.com/guias/primer-trabajo/" target="_blank" rel="noopener">ComoLoCobro: cobrar del exterior desde Argentina</a></li>
+    <li><a href="https://www.rankia.com.ar/blog/cripto/7561988-cobrar-usdt-siendo-freelance-argentina-como-declararlo" target="_blank" rel="noopener">Rankia: cobrar en USDT siendo freelance</a></li>
+    <li><a href="https://yo-facturo.com/blog/cobrar-en-dolares-argentina-freelancer/" target="_blank" rel="noopener">Yo Facturo: cobrar en dólares</a></li>
+    <li><a href="https://www.cripto247.com/regulaci%C3%B3n/c%C3%B3mo-2-millones-de-freelancers-argentinos-cobran-en-usdt-y-le-ganan-a-la-inflaci%C3%B3n" target="_blank" rel="noopener">Cripto247: freelancers que cobran en USDT</a></li>
+    <li><a href="https://www.radiofueguina.com/2026/11/como-cobrar-clientes-exterior-monotributo-factura-e/" target="_blank" rel="noopener">Radio Fueguina: monotributo y Factura E</a></li>
+  </ol>
+</section>
+
+<footer class="me">
+  <span class="eyebrow">Participante</span>
+  <div class="mecard">
+    <img src="anto.jpg" alt="Antonella González">
+    <div class="who"><b>Antonella González</b><span>Hackatón 30x y belo · Reto Banca agéntica</span></div>
+    <a class="btn" href="https://www.antonellagonzalez.com" target="_blank" rel="noopener" aria-label="Conoceme: la web de Antonella González (se abre en otra pestaña)">Conoceme</a>
+  </div>
+</footer>
+</div>
+
+</body>
+</html>

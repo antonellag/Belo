@@ -7,7 +7,7 @@ actualizado: 2026-11-25
 
 | Versión | Link | Idea central |
 |---|---|---|
-| Informe | [Radar agéntico Belo](https://claude.ai/artifact/1TqQ4v2zCLosvmefDcXXna) | Investigación y propuestas |
+| Informe | [Radar agéntico Belo](https://belohackathon30x.vercel.app/radar/) | Investigación y propuestas |
 | v1 | [Copiloto multimoneda](https://claude.ai/artifact/L8LX93nvSJTsZZfWh6hBfa) | El usuario escribe reglas y aprueba el reparto de un cobro |
 | v2 | [Sueldo propio](https://claude.ai/artifact/JheKKcS8Ciokuu1vUBHDyB) | Diagnóstico, metas, sueldo propio y mandato |
 | **v3** | [Beli, la app que te conoce](https://claude.ai/artifact/XTjhMzeX6BkfAMvfWdUCHR) | Personaje, estética premium y asistente siempre presente |
