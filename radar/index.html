@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar agéntico Belo</title>
+<meta name="description" content="Investigué a belo, a su gente y al mercado, y validé el problema: el 93% de los freelancers cobra en dólares y nadie les ordena la plata. Así construí Beli, un agente dentro de belo que arma tu plan, lo ejecuta con límites y se coordina con otras cuentas.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Radar agéntico Belo · cómo validé el problema y construí Beli">
+<meta property="og:description" content="Investigué a belo, a su gente y al mercado, y validé el problema: el 93% de los freelancers cobra en dólares y nadie les ordena la plata. Así construí Beli, un agente dentro de belo que arma tu plan, lo ejecuta con límites y se coordina con otras cuentas.">
+<meta property="og:url" content="https://belohackathon30x.vercel.app/radar/">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Radar agéntico Belo · cómo validé el problema y construí Beli">
+<meta name="twitter:description" content="Investigué a belo, a su gente y al mercado, y validé el problema: el 93% de los freelancers cobra en dólares y nadie les ordena la plata. Así construí Beli, un agente dentro de belo que arma tu plan, lo ejecuta con límites y se coordina con otras cuentas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -132,8 +141,6 @@ tr.top3 td{background:var(--accent-soft)}
 ol.src{margin:0; padding-left:1.2rem; display:grid; gap:.3rem; font-size:.85rem; max-width:90ch}
 ol.src a{word-break:break-word}
 
-.update{background:var(--accent-soft); color:var(--fg); border-radius:8px; padding:.9rem 1.1rem; font-size:.95rem; max-width:80ch}
-.update a{font-weight:600}
 .pillars{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem}
 .pillar{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:1.1rem; display:grid; gap:.45rem; align-content:start}
 .pillar .k{font-family:var(--mono); font-size:.72rem; color:var(--accent)}
@@ -158,7 +165,7 @@ footer.me{padding-block:3rem 1rem; display:grid; gap:1rem}
 <header class="top">
   <span class="eyebrow">Hackatón Belo · agentic banking · relevamiento al 25/11/2026 · actualizado el 29/11/2026</span>
   <h1>Radar agéntico Belo</h1>
-  <p class="lede">Cómo está Belo hoy, qué le duele a su gente, quién ya usa agentes de IA en billeteras y qué conviene construir para ganar.</p>
+  <p class="lede">La investigación detrás de Beli: cómo está belo, qué le duele a su gente, cómo validé el problema y qué construí, con cada decisión y su porqué.</p>
   <div class="meta"><span>Fuentes: prensa, reseñas públicas, sitio de Belo y estudios 2026</span><span>Datos de terceros marcados cuando no se pudieron verificar</span><span>Por Antonella González</span></div>
 </header>
 
@@ -169,7 +176,6 @@ footer.me{padding-block:3rem 1rem; display:grid; gap:1rem}
 <!-- OPINIÓN -->
 <section id="opinion">
   <div class="head"><span class="eyebrow">Resumen</span><h2>Mi opinión, en corto</h2></div>
-  <p class="update"><strong>Actualización del 29/11:</strong> este radar es del 25/11, antes de construir. Cómo validamos el problema está en <a href="#validacion">Cómo validamos</a>, y lo que terminamos construyendo, con cada decisión y su porqué, en <a href="#final">Qué construimos</a>.</p>
   <div class="verdict">
     <p><strong>El dato que cambia todo:</strong> Belo ya lanzó su propio protocolo para agentes. El 7 de octubre presentó <em>Agentic Banking MCP V1.0</em>: ocho herramientas que permiten que un agente de IA consulte saldos, cambie monedas, mueva rendimientos y maneje tarjetas, siempre con aprobación del usuario. Su lema es <q>El agente propone. Vos decidís.</q> (belo.app/agentic). El 28/10 hicieron un hackatón en su oficina para inventar casos de uso sobre ese MCP. El jurado va a premiar a quien muestre <strong>para qué sirve eso en la vida real de su usuario</strong>.</p>
     <p>Así que mi recomendación es esta:</p>
