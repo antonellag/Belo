@@ -649,6 +649,26 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
 .vchip{margin-top:-6px}
 .vtitle{display:block; font-family:var(--ui); font-weight:700; font-size:1.45rem; letter-spacing:.01em}
 .vnum{display:block; color:rgba(255,255,255,.8); letter-spacing:.12em; font-size:.95rem; margin-top:2px}
+
+/* Cierre: la demo en video y los dos artículos como tarjetas con portada. */
+.demo-video{width:min(980px,100%); aspect-ratio:16/9; border-radius:28px; overflow:hidden; border:1px solid var(--edge-2); background:var(--card); margin-top:36px; box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.demo-video iframe, .demo-video video{width:100%; height:100%; border:0; display:block}
+.posts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; width:min(980px,100%); margin-top:36px; text-align:left}
+.post{display:grid; border-radius:28px; overflow:hidden; background:var(--card); border:1px solid var(--edge); text-decoration:none; color:inherit; transition:transform .45s cubic-bezier(.2,.8,.2,1), border-color .3s}
+.post:hover{transform:translateY(-6px); border-color:rgba(255,255,255,.16)}
+.post .cover{position:relative; height:190px; padding:24px 26px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; overflow:hidden; background:radial-gradient(90% 120% at 15% 110%, #7B3DFF 0%, transparent 60%), linear-gradient(160deg,#5818D7,#2A0E7A)}
+.post .cover.c2{background:radial-gradient(90% 120% at 85% 110%, rgba(43,245,180,.45) 0%, transparent 60%), linear-gradient(160deg,#0A5C63,#04322B)}
+.post .cover::before{content:""; position:absolute; left:26px; top:24px; width:40px; height:12px; background:var(--smile) center/contain no-repeat}
+.post .cover .tag{align-self:flex-start; font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.28); position:relative; z-index:1}
+.post .cover b{font-size:clamp(1.3rem,2.2vw,1.8rem); letter-spacing:-.03em; line-height:1.1; max-width:60%; position:relative; z-index:1}
+.post .cover img{position:absolute; right:-6px; bottom:-18px; width:52%; max-width:230px; filter:drop-shadow(0 20px 30px rgba(0,0,0,.4)); transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.post:hover .cover img{transform:translateY(-8px) rotate(-3deg)}
+.post .pbody{padding:20px 26px 24px; display:grid; gap:10px}
+.post .pbody p{color:#BDBDBD; font-size:.95rem}
+.plink{justify-self:start; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; background:#fff; color:#000; font-weight:600; font-size:.9rem}
+.post[aria-disabled="true"]{cursor:default} .post[aria-disabled="true"] .plink{background:var(--card-2); color:var(--muted)}
+.post[aria-disabled="true"]:hover{transform:none}
+@media (max-width:760px){ .posts{grid-template-columns:1fr} }
 </style>
 </head>
 <body class="locked">
@@ -1088,6 +1108,18 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
           <a href="https://belo-tau.vercel.app" target="_blank" rel="noopener">belo-tau.vercel.app</a>
         </div>
       </div>
+      <!-- La demo en video: aparece cuando DEMO_VIDEO tiene un link (ver el script). -->
+      <div class="demo-video" id="demoVideo" data-r hidden></div>
+      <div class="posts" data-r>
+        <a class="post" href="https://www.linkedin.com/pulse/de-la-idea-producci%C3%B3n-mi-experiencia-en-el-hackathon-30x-gonzalez-u9ujf/" target="_blank" rel="noopener">
+          <div class="cover"><span class="tag">Parte 1</span><b>La semana de preparación</b><img src="assets/ilus/belotag.webp" alt=""></div>
+          <div class="pbody"><span class="mono">Artículo en LinkedIn</span><p>Lo que enseñaron antes de la hackatón: agentes, software que no se puede equivocar, MCP y cómo presentar.</p><span class="plink"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z"/></svg> Leer en LinkedIn <span aria-hidden="true">↗</span></span></div>
+        </a>
+        <a class="post" id="post2" href="#" target="_blank" rel="noopener" aria-disabled="true">
+          <div class="cover c2"><span class="tag">Parte 2</span><b>Cómo construí Beli</b><img src="assets/ilus/celular-dolar.webp" alt=""></div>
+          <div class="pbody"><span class="mono">Artículo en LinkedIn</span><p>El proceso del fin de semana: los obstáculos, las decisiones y cómo se hizo el agente de punta a punta.</p><span class="plink"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z"/></svg> <span class="plabel">Muy pronto</span> <span aria-hidden="true">↗</span></span></div>
+        </a>
+      </div>
     </div>
   </section>
   <div class="wrap foot"><span>Prototipo conceptual para la hackatón de belo. No es la app oficial.</span><span>Datos de ejemplo · noviembre 2026</span></div>
@@ -1416,6 +1448,23 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
   // se mira el contenedor y se le avisa al título.
   const headIO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; en.target.querySelectorAll(':scope > .big[data-r], :scope > .giant[data-r]').forEach(h => h.classList.add('in')); headIO.unobserve(en.target); }), {threshold:.1});
   new Set([...document.querySelectorAll('.big[data-r], .giant[data-r]')].map(h => h.parentElement)).forEach(p => headIO.observe(p));
+
+  // Cierre: pegá acá el link del video (YouTube, Loom o Vimeo) y el de la parte 2 del artículo.
+  const DEMO_VIDEO = 'https://youtu.be/Be6mLn5JolQ';
+  const POST_2 = '';
+  (function closing(){
+    const v = DEMO_VIDEO.trim();
+    if (v){
+      const yt = v.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/), loom = v.match(/loom\.com\/(?:share|embed)\/(\w+)/), vimeo = v.match(/vimeo\.com\/(\d+)/);
+      const src = yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` : loom ? `https://www.loom.com/embed/${loom[1]}` : vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : '';
+      const box = $('#demoVideo');
+      box.innerHTML = src ? `<iframe src="${src}" title="Demo de Beli" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>` : `<video src="${v}" controls preload="metadata"></video>`;
+      box.hidden = false;
+    }
+    const p2 = $('#post2');
+    if (POST_2.trim()){ p2.href = POST_2.trim(); p2.removeAttribute('aria-disabled'); p2.querySelector('.plabel').textContent = 'Leer en LinkedIn'; }
+    else p2.addEventListener('click', e => e.preventDefault());
+  })();
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {threshold:.15});
   function revealCheck(){ $$('[data-r]').forEach(el => io.observe(el)); }
   const counters = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const el = en.target, to = +el.dataset.count, pre = el.dataset.pre||'', suf = el.dataset.suf||'', t0 = performance.now();
