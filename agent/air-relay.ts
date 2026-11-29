@@ -34,7 +34,7 @@ export type AirRequest = {
 export type NearbyPerson = AirPerson & { meters: number };
 
 const DAY = 86_400;
-const HERE_TTL = 45;
+const HERE_TTL = 60;
 
 // ── Almacenamiento: Redis en Vercel, memoria en local ─────────────────────────
 
@@ -172,13 +172,21 @@ export async function lookup(tag: string): Promise<AirPerson | null> {
   return { tag: p.tag, name: p.name };
 }
 
-/** Ubicación de ahora (vence en 45 s) y la gente cerca. */
-export async function nearby(me: AirPerson, pos: { lat: number; lng: number; acc: number }): Promise<NearbyPerson[]> {
-  if (![pos.lat, pos.lng].every(Number.isFinite) || Math.abs(pos.lat) > 90 || Math.abs(pos.lng) > 180) throw new AirError('invalid_location', 'No pude leer tu ubicación.');
+/**
+ * Ubicación de ahora (vence en 60 s) y la gente cerca. Cerca es una de dos:
+ *  - Por GPS: a pocos metros (ver isNear).
+ *  - Por la misma conexión: los dos celulares salen a internet por la misma IP (la misma Wi-Fi del bar o de la
+ *    casa). Sirve cuando el GPS adentro de un lugar le erra por kilómetros o la persona no dio permiso.
+ * Sin ubicación (permiso negado) igual se busca por la conexión.
+ */
+export async function nearby(me: AirPerson, pos: { lat?: number; lng?: number; acc?: number; ip?: string }): Promise<NearbyPerson[]> {
+  const hasPos = [pos.lat, pos.lng].every((n) => typeof n === 'number' && Number.isFinite(n)) && Math.abs(pos.lat!) <= 90 && Math.abs(pos.lng!) <= 180;
+  const ip = String(pos.ip ?? '').slice(0, 64);
+  if (!hasPos && !ip) throw new AirError('invalid_location', 'No pude leer tu ubicación.');
   const acc = Math.min(5000, Math.max(5, Number(pos.acc) || 100));
   const s = store();
   await register(me);
-  await s.set(`air:here:${me.tag}`, JSON.stringify({ ...me, lat: pos.lat, lng: pos.lng, acc, ts: Date.now() }), HERE_TTL);
+  await s.set(`air:here:${me.tag}`, JSON.stringify({ ...me, ...(hasPos ? { lat: pos.lat, lng: pos.lng, acc } : {}), ip, ts: Date.now() }), HERE_TTL);
   await s.sadd('air:here', me.tag, HERE_TTL * 4);
   const tags = (await s.smembers('air:here')).filter((t) => t !== me.tag);
   const raws = await s.mget(tags.map((t) => `air:here:${t}`));
@@ -189,9 +197,11 @@ export async function nearby(me: AirPerson, pos: { lat: number; lng: number; acc
       await s.srem('air:here', tags[i]);
       continue;
     }
-    const o = JSON.parse(raw) as AirPerson & { lat: number; lng: number; acc: number };
-    const d = meters(pos, o);
-    if (isNear(d, acc, o.acc)) out.push({ tag: o.tag, name: o.name, meters: Math.round(d) });
+    const o = JSON.parse(raw) as AirPerson & { lat?: number; lng?: number; acc?: number; ip?: string };
+    const d = hasPos && typeof o.lat === 'number' && typeof o.lng === 'number' ? meters({ lat: pos.lat!, lng: pos.lng! }, { lat: o.lat, lng: o.lng }) : null;
+    const byGps = d !== null && isNear(d, acc, o.acc ?? 100);
+    const byNet = !!ip && o.ip === ip;
+    if (byGps || byNet) out.push({ tag: o.tag, name: o.name, meters: d !== null && d < 1000 ? Math.round(d) : 0 });
   }
   return out.sort((a, b) => a.meters - b.meters).slice(0, 12);
 }

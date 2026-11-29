@@ -258,12 +258,21 @@ const CHAT_TOOLS: ToolName[] = [
   'commerce_search',
   'commerce_watch',
   'goal_create',
+  'goal_update',
+  'goal_delete',
   'card_purchase',
   'memory_save',
   'beli_reply',
 ];
 
 export type ChatTurn = { role: 'user' | 'beli'; text: string };
+
+/** Las metas activas, para que Beli sepa qué ya existe (y su id) antes de crear o cambiar una. */
+const goalsLine = (w: World) =>
+  w.pockets
+    .filter((p) => p.kind === 'goal' && p.status !== 'done')
+    .map((p) => `${p.name} (id ${p.id}, ${usd(p.targetUsd ?? 0)}, juntado ${usd(p.balanceUsd)}, ${p.dueDate ? `para ${p.dueDate}` : `${usd(p.monthlyUsd ?? 0)} por mes`})`)
+    .join(' · ') || '(ninguna)';
 
 const INVEST_CARD_YES = 'Sí, cargá la Beli Card';
 const INVEST_CARD_NO = 'No, de mis dólares';
@@ -307,7 +316,7 @@ export async function chat(input: World, message: string, history: ChatTurn[] = 
       await runAgent({
         ctx,
         tools: CHAT_TOOLS,
-        prompt: `${TASKS.chat}\n\nHOY: ${w.today}\nLO QUE SABÉS: ${w.profile.facts.map((f) => f.text).join(' · ') || '(nada todavía)'}\nCHARLA RECIENTE:\n${recent || '(empieza ahora)'}\n\nMENSAJE: ${text}`,
+        prompt: `${TASKS.chat}\n\nHOY: ${w.today}\nLO QUE SABÉS: ${w.profile.facts.map((f) => f.text).join(' · ') || '(nada todavía)'}\nMETAS ACTUALES: ${goalsLine(w)}\nCHARLA RECIENTE:\n${recent || '(empieza ahora)'}\n\nMENSAJE: ${text}`,
       });
       return finish(ctx, 'claude', reply('Listo, lo tengo en cuenta.', 'tranqui'));
     },

@@ -66,7 +66,7 @@ async function call<T>(action: string, me: AirPerson, body: Record<string, unkno
 export const air = {
   register: (me: AirPerson) => call<{ ok: true }>('register', me),
   lookup: (me: AirPerson, tag: string) => call<{ person: AirPerson | null }>('lookup', me, { tag }).then((r) => r.person),
-  nearby: (me: AirPerson, pos: { lat: number; lng: number; acc: number }) => call<{ people: NearbyPerson[] }>('nearby', me, pos).then((r) => r.people),
+  nearby: (me: AirPerson, pos: { lat?: number; lng?: number; acc?: number }) => call<{ people: NearbyPerson[] }>('nearby', me, pos).then((r) => r.people),
   leave: (me: AirPerson) => call<{ ok: true }>('leave', me).catch(() => undefined),
   send: (me: AirPerson, r: { to: AirPerson; kind: AirKind; currency: 'ARS' | 'USD'; amount: number; purpose: string; installments?: number; via: 'air' | 'belotag' }) => call<{ request: AirRequest }>('send', me, r).then((x) => x.request),
   update: (me: AirPerson, id: string, step: 'approve' | 'reject' | 'paid' | 'done' | 'cancel') => call<{ request: AirRequest }>('update', me, { id, step }).then((x) => x.request),

@@ -34,12 +34,19 @@ export function PeoplePicker({ me, mode, single, onDone, onClose }: { me: AirPer
     let t: ReturnType<typeof setTimeout> | null = null;
     const loop = async () => {
       try {
-        const pos = await locate();
+        // Sin permiso de ubicación igual se busca: por la misma Wi-Fi.
+        let pos: { lat?: number; lng?: number; acc?: number } = {};
+        let geoError: string | null = null;
+        try {
+          pos = await locate();
+        } catch (e) {
+          geoError = e instanceof Error ? e.message : null;
+        }
         const people = await air.nearby(me, pos);
         if (!alive.current) return;
         setNear(people);
         setStatus('searching');
-        setError(null);
+        setError(geoError);
       } catch (e) {
         if (!alive.current) return;
         setStatus('error');
@@ -106,13 +113,18 @@ export function PeoplePicker({ me, mode, single, onDone, onClose }: { me: AirPer
               <View style={styles.radar}>
                 <AirRadar size={170} found={near.length > 0} />
                 <AppText tone="muted" align="center">
-                  {status === 'locating' ? 'Buscando dónde estás…' : status === 'error' ? error : near.length ? 'Tocá a quién querés sumar.' : 'Pedile a la otra persona que abra Beli Air en su celular. Aparece acá en unos segundos.'}
+                  {status === 'locating' ? 'Buscando dónde estás…' : status === 'error' ? error : near.length ? 'Tocá a quién querés sumar.' : 'Pedile a la otra persona que abra Beli Air en su celular. Aparece acá en unos segundos. Si están en la misma Wi-Fi, mejor.'}
                 </AppText>
               </View>
               {near.map((p) => (
-                <PersonRow key={p.tag} person={p} detail={`$${p.tag} · a ${p.meters < 20 ? 'pocos metros' : `${p.meters} m`}`} on={picked.some((x) => x.tag === p.tag)} onPress={() => toggle(p, 'air')} />
+                <PersonRow key={p.tag} person={p} detail={`$${p.tag} · ${p.meters < 20 ? 'a pocos metros' : `a ${p.meters} m`}`} on={picked.some((x) => x.tag === p.tag)} onPress={() => toggle(p, 'air')} />
               ))}
-              {status === 'error' ? <Button label="Buscar por belotag" variant="secondary" onPress={() => setTab('belotag')} /> : null}
+              {status === 'searching' && error && !near.length ? (
+                <AppText variant="caption" tone="dim" align="center">
+                  {error}
+                </AppText>
+              ) : null}
+              {status === 'error' || (status === 'searching' && !near.length) ? <Button label="Buscar por belotag" variant="secondary" onPress={() => setTab('belotag')} /> : null}
             </>
           ) : (
             <>
