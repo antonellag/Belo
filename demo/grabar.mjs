@@ -6,11 +6,13 @@
  *   npm run demo:local                  → lo mismo contra la app y la API de esta compu (npm run dev:api + Expo web)
  *   npm run demo:grabar -- --desde=air  → arranca en una escena (entrar, beli, plan, meta, cobro, air)
  *   VELOCIDAD=1.3 npm run demo:grabar   → más lento (0.8 = más rápido)
+ *   PANTALLA=1 npm run demo:grabar      → en qué pantalla (por defecto, la más grande)
  *
  * Cada escena se anuncia en la terminal con el minuto en que empieza, para cortar el video después.
  * Cada corrida arranca con una cuenta nueva (perfil de Chrome limpio). Para Air abre una segunda ventana
  * con otra cuenta, al lado, y simula que las dos están en el mismo lugar.
  */
+import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
@@ -20,6 +22,28 @@ const SPEED = Number(process.env.VELOCIDAD ?? 1);
 const FROM = (process.argv.find((a) => a.startsWith('--desde=')) ?? '').split('=')[1] ?? '';
 const HERE = { latitude: -34.6037, longitude: -58.3816, accuracy: 20 };
 const SCENES = ['entrar', 'beli', 'plan', 'meta', 'cobro', 'air'];
+
+/**
+ * Pantallas de la Mac, en el sistema de coordenadas de Chrome (arriba a la izquierda de la principal).
+ * macOS las da desde abajo a la izquierda: se convierten. Si no se pueden leer, se usa 1440×900.
+ */
+function screens() {
+  try {
+    const js = 'ObjC.import("AppKit"); JSON.stringify($.NSScreen.screens.js.map(function (x) { var f = x.frame; return [f.origin.x, f.origin.y, f.size.width, f.size.height]; }))';
+    const list = JSON.parse(execFileSync('osascript', ['-l', 'JavaScript', '-e', js], { encoding: 'utf8' }));
+    const mainH = list[0][3];
+    return list.map(([x, y, w, h]) => ({ left: Math.round(x), top: Math.round(mainH - (y + h)), width: Math.round(w), height: Math.round(h) }));
+  } catch {
+    return [{ left: 0, top: 0, width: 1440, height: 900 }];
+  }
+}
+
+function pickScreen() {
+  const all = screens();
+  const n = Number(process.env.PANTALLA);
+  if (n >= 1 && n <= all.length) return all[n - 1];
+  return [...all].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+}
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms * SPEED));
 const t0 = Date.now();
@@ -124,7 +148,8 @@ async function open(name, { left, top, width, height }) {
     permissions: ['geolocation', 'microphone'],
     locale: 'es-AR',
     timezoneId: 'America/Argentina/Buenos_Aires',
-    args: [`--window-position=${left},${top}`, `--window-size=${width},${height}`, '--hide-crash-restore-bubble', '--no-default-browser-check', '--disable-infobars'],
+    // Sin el cartel de «¿Traducir esta página?» ni otros avisos de Chrome arriba de la grabación.
+    args: [`--window-position=${left},${top}`, `--window-size=${width},${height}`, '--lang=es-AR', '--disable-features=Translate,TranslateUI', '--hide-crash-restore-bubble', '--no-default-browser-check', '--disable-infobars', '--disable-notifications', '--no-first-run'],
     ignoreDefaultArgs: ['--enable-automation'],
   });
   await context.addInitScript(CURSOR);
@@ -178,7 +203,7 @@ function answerFor(text, options) {
   if (/monotribut/i.test(text)) return { one: pick(/categor[ií]a D/i) ?? options[0] };
   if (/mart[ií]n g[oó]mez/i.test(text)) return { one: pick(/alquiler/i) ?? options[0] };
   if (/cu[aá]les|ya no us[aá]s/i.test(text)) return { many: options.filter((o) => /duolingo|headspace/i.test(o)) };
-  if (/objetivo/i.test(text)) return { one: pick(/por ahora no/i) ?? options[0] };
+  if (/objetivo/i.test(text)) return { write: 'Quiero comprarme una notebook para trabajar' };
   if (/beli card/i.test(text)) return { one: pick(/s[ií], sumala/i) ?? options[0] };
   return { one: options[0] };
 }
@@ -187,8 +212,9 @@ let current = null;
 
 async function main() {
   const start = Math.max(0, SCENES.indexOf(FROM));
-  const screen = { width: Number(process.env.ANCHO ?? 1440), height: Number(process.env.ALTO ?? 900) };
-  const anto = await open('Anto', { left: 0, top: 0, width: screen.width, height: screen.height });
+  const screen = pickScreen();
+  console.log(`Pantalla: ${screen.width}×${screen.height} (desde x=${screen.left}, y=${screen.top})`);
+  const anto = await open('Anto', screen);
   const p = anto.page;
   current = p;
   console.log('Demo de Beli · empieza en 3 segundos. (Ctrl+C para cortar)');
@@ -257,7 +283,12 @@ async function main() {
       const a = answerFor(qText, options.map((o) => o.replace(/^✓\s*/, '').trim()));
       note(`Pregunta: ${qText.slice(0, 70)}…`);
       await wait(1600);
-      if (multi) {
+      if (a.write) {
+        // Respuesta con sus palabras: se escribe en el chat.
+        await type(p, p.getByLabel('Mensaje para Beli'), a.write);
+        await wait(500);
+        await p.keyboard.press('Enter');
+      } else if (multi) {
         const chosen = a.many?.length ? a.many : [options[0]];
         for (const o of chosen) {
           await go(p, checks.filter({ hasText: o }).first());
@@ -312,7 +343,16 @@ async function main() {
     }
     note('Beli anota la meta y busca el mejor precio');
     await beliReply(p, n).catch(() => undefined);
-    await wait(5000);
+    await wait(4500);
+    await scroll(p, 500);
+    await wait(2000);
+    // La meta queda en el plan: se muestra en «Tus metas».
+    await p.goto(`${URL}/plan`);
+    await p.getByText('Tus metas').waitFor({ timeout: 30_000 });
+    await wait(1200);
+    await go(p, p.getByText(/notebook/i).first(), { click: false });
+    note('La meta en el plan');
+    await wait(3000);
   }
 
   // ── 5. El momento WOW: llega un cobro ─────────────────────────────────────
@@ -332,7 +372,7 @@ async function main() {
     await beliReply(p, n, 180_000);
     await wait(1500);
     // Volver a la home y entrar a Beli tocando, como una persona.
-    await go(p, p.locator('[aria-label="Volver"]:visible').first(), { timeout: 5000 }).catch(() => undefined);
+    await go(p, p.locator('[aria-label="Volver"]:visible').first(), { timeout: 1500 }).catch(() => undefined);
     await wait(1500);
     if (!/\/inicio/.test(p.url())) await p.goto(`${URL}/inicio`);
     await go(p, p.getByRole('button', { name: 'Beli: ayuda y avisos' }));
@@ -361,8 +401,8 @@ async function main() {
   if (start <= 5) {
     scene(8, 'Belo Air: dividir la cena con alguien que está cerca');
     const half = Math.round(screen.width / 2);
-    await windowTo(p, { left: 0, top: 0, width: half, height: screen.height });
-    const juan = await open('Juan', { left: half, top: 0, width: screen.width - half, height: screen.height });
+    await windowTo(p, { left: screen.left, top: screen.top, width: half, height: screen.height });
+    const juan = await open('Juan', { left: screen.left + half, top: screen.top, width: screen.width - half, height: screen.height });
     const j = juan.page;
     // La segunda cuenta ya entró (en el video es «el celular de otra persona»).
     await j.goto(`${URL}/bienvenida`);
