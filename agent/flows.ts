@@ -16,6 +16,9 @@ import {
   money,
   monotributoStatus,
   monthNameEs,
+  itemLabel,
+  inPesos,
+  listEs,
   runInvestRules,
   setInvestFunding,
   weekSummary,
@@ -103,7 +106,10 @@ export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
       w.stage = 'diagnosed';
       const diagnosis = buildDiagnosis(w, ctx.diagnosis?.findings, ctx.diagnosis?.questions);
       ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
-      return finish(ctx, 'claude', diagnosisReply(diagnosis), diagnosis);
+      // Las preguntas son las del diagnóstico (una por vez, en la charla): el mensaje no suma otra.
+      const r = finish(ctx, 'claude', diagnosisReply(diagnosis, w.profile.name), diagnosis);
+      r.reply = { ...r.reply, question: undefined };
+      return r;
     },
     (w) => {
       const ctx = newCtx(w);
@@ -114,13 +120,18 @@ export async function diagnose(input: World): Promise<AgentResult<Diagnosis>> {
       w.stage = 'diagnosed';
       const diagnosis = buildDiagnosis(w);
       ctx.cards.push(...diagnosis.findings.map((finding): Card => ({ type: 'finding', finding })));
-      return finish(ctx, 'guion', diagnosisReply(diagnosis), diagnosis);
+      return finish(ctx, 'guion', diagnosisReply(diagnosis, w.profile.name), diagnosis);
     },
   );
 }
 
-function diagnosisReply(d: Diagnosis): BeliReply {
-  return reply(`${d.findings.length > 0 ? `Analicé tu cuenta de ${d.period} y encontré ${d.findings.length} cosas` : 'Analicé tu cuenta'} que podemos mejorar. Te hago ${d.questions.length} preguntas y te armo un plan.`, 'contento');
+function diagnosisReply(d: Diagnosis, name?: string): BeliReply {
+  const first = name?.trim().split(/\s+/)[0];
+  const found = d.findings.length > 0 ? `Ya miré tus movimientos de ${d.period} y encontré ${d.findings.length} cosas que podemos mejorar.` : `Ya miré tus movimientos de ${d.period}.`;
+  return reply(
+    `¡Hola${first ? `, ${first}` : ''}! ${found} Para armarte un plan que te sirva de verdad, te voy a hacer ${d.questions.length} preguntas cortas: hay cosas que desde belo no veo. Respondé con las opciones o escribime con tus palabras.`,
+    'contento',
+  );
 }
 
 // ── 3. Preguntas y plan ──────────────────────────────────────────────────────
@@ -128,6 +139,14 @@ function diagnosisReply(d: Diagnosis): BeliReply {
 export type Answer = { questionId: string; answer: string };
 
 /** Guarda las respuestas de las preguntas del diagnóstico de forma determinística. */
+/** Si la respuesta nombra la suscripción: el nombre entero o su primera palabra («Duolingo» por «Duolingo Super»). */
+function namesSub(answer: string, name: string) {
+  const a = answer.toLowerCase();
+  const n = name.toLowerCase();
+  const first = n.split(/\s+/)[0];
+  return a.includes(n) || (first.length >= 4 && new RegExp(`\\b${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(a));
+}
+
 function applyAnswers(w: World, answers: Answer[]) {
   for (const { questionId, answer } of answers.slice(0, 10)) {
     const a = answer.trim().slice(0, 200);
@@ -140,8 +159,9 @@ function applyAnswers(w: World, answers: Answer[]) {
         const cat = a.match(/\b([A-K])\b/)?.[1] ?? 'D';
         saveFact(w, `Es monotributista, categoría ${cat}`, 'pregunta');
       }
-    } else if (questionId === 'q_rent') {
-      saveFact(w, /^s[ií]/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
+    } else if (questionId === 'q_rent' || /(^|[^a-z])rent([^a-z]|$)|alquiler|martin|transfer/i.test(questionId)) {
+      // La IA a veces le pone otro id a la pregunta de Martín Gómez.
+      saveFact(w, /^s[ií]|alquiler/i.test(a) ? 'Las transferencias a Martín Gómez son el alquiler ($ 260.000 por mes)' : `Las transferencias a Martín Gómez son: ${a}`, 'pregunta');
     } else if (questionId === 'q_need') {
       // Puede venir en pesos («$ 930.000») o en dólares, a veces como rango («USD 600 a 900» → el medio).
       const nums = (a.replace(/\./g, '').match(/\d+/g) ?? []).map(Number);
@@ -154,6 +174,14 @@ function applyAnswers(w: World, answers: Answer[]) {
       }
     } else if (questionId === 'q_goals') {
       saveFact(w, `Quiere: ${a}`, 'pregunta');
+    } else if (questionId === 'q_card') {
+      saveFact(w, /^s[ií]|sumala/i.test(a) ? 'Quiere la Beli Card para sus suscripciones' : 'No quiere la Beli Card por ahora: paga sus suscripciones por su cuenta', 'pregunta');
+    } else if (/sub|suscrip/i.test(questionId) || w.subscriptions.some((s) => namesSub(a, s.name)) || /uso todas/i.test(a)) {
+      // Qué suscripciones ya no usa: belo ve el cobro, no el uso. Lo que no nombra queda como que la usa.
+      const active = w.subscriptions.filter((s) => s.active);
+      const notUsed = /uso todas|ninguna/i.test(a) ? [] : active.filter((s) => namesSub(a, s.name));
+      for (const s of active) s.stillUsed = !notUsed.includes(s);
+      saveFact(w, notUsed.length ? `Ya no usa: ${notUsed.map((s) => s.name).join(', ')}` : 'Usa todas sus suscripciones', 'pregunta');
     } else {
       saveFact(w, a, 'pregunta');
     }
@@ -180,7 +208,10 @@ export async function proposePlan(input: World, answers: Answer[]): Promise<Agen
         setProposedPlan(w, base);
         ctx.cards.push(planCard(w));
       }
-      return finish(ctx, 'claude', planReply(w), data(w));
+      // El plan se cierra con «Ver mi plan»: sin preguntas nuevas que corten el paso de revisarlo y activarlo.
+      const r = finish(ctx, 'claude', planReply(w), data(w));
+      r.reply = { ...r.reply, question: undefined, quickReplies: ['Ver mi plan'] };
+      return r;
     },
     (w) => {
       const ctx = newCtx(w);
@@ -197,7 +228,12 @@ export async function proposePlan(input: World, answers: Answer[]): Promise<Agen
 function planReply(w: World): BeliReply {
   const h = planHealth(w.plan, w.plan.selectedIds);
   const sep = w.plan.items.filter((i) => w.plan.selectedIds.includes(i.id)).reduce((s, i) => s + i.monthlyUsd, 0);
-  return reply(`Te armé un plan: ${usd(w.plan.salaryUsd)} de sueldo en pesos el 1° de cada mes y ${usd(sep)} por mes para tu base y tus metas. Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
+  const later = w.plan.items.filter((i) => !w.plan.selectedIds.includes(i.id) && /^Arranca en/i.test(i.detail));
+  const card = w.plan.items.find((i) => i.id === 'beli_card' && w.plan.selectedIds.includes(i.id));
+  // Si eligió $ 1.000.000 y el sueldo dice menos, es porque las suscripciones ya las paga la Beli Card.
+  const cardText = card ? ` (tus suscripciones las paga la Beli Card, ${inPesos(w, card.monthlyUsd)})` : '';
+  const laterText = later.length ? ` Para que te alcance, ${listEs(later.map(itemLabel))} ${later.length === 1 ? 'arranca' : 'arrancan'} el mes que viene.` : '';
+  return reply(`Te armé un plan: ${inPesos(w, w.plan.salaryUsd)} de sueldo el 1° de cada mes${cardText} y ${usd(sep)} por mes que separo en dólares para tu base y tus metas.${laterText} Está ${h.label.toLowerCase()}. ¿Lo revisamos?`, h.level === 'risk' ? 'preocupado' : 'contento', {
     quickReplies: ['Ver mi plan'],
   });
 }
@@ -221,6 +257,7 @@ const CHAT_TOOLS: ToolName[] = [
   'subscription_cancel',
   'commerce_search',
   'commerce_watch',
+  'goal_create',
   'card_purchase',
   'memory_save',
   'beli_reply',
@@ -562,19 +599,9 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
     trace(ctx, { tool: 'account_activity', mcp: 'account.activity', mcpStatus: 'belo', label: `Vi que cobraste ${usd(amountUsd)} de ${payer}` });
     return finish(ctx, 'guion', reply(`Te entraron ${usd(amountUsd)} de ${payer.replace(/\.$/, '')}. Todavía no tenés un plan, así que no los toqué. ¿Armamos uno para que los reparta sola?`, 'piensa', { quickReplies: ['Armemos el plan'] }));
   }
-  return withFallback(
-    prepared,
-    async (w) => {
-      const ctx = newCtx(w);
-      await runAgent({
-        ctx,
-        maxTurns: 10,
-        tools: ['plan_get', 'plan_allocate_income', 'pocket_transfer', 'exchange_fx', 'account_balances', 'commerce_search', 'card_purchase', 'commerce_watch', 'beli_reply'],
-        prompt: `${TASKS.income}\n\nHOY: ${w.today}\nCOBRO: ${usd(amountUsd)} de ${payer} (cobro del exterior).`,
-      });
-      return finish(ctx, 'claude', incomeReply(w, ctx, amountUsd, payer));
-    },
-    (w) => {
+  // Repartir un cobro son reglas, no IA: los montos salen exactos del plan y lo que supera el límite firmado
+  // siempre espera el OK (la IA a veces achicaba un paso para no pasar el límite).
+  return ((w: World) => {
       const ctx = newCtx(w);
       trace(ctx, { tool: 'plan_get', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Leí tu plan y tus reglas' });
       trace(ctx, { tool: 'plan_allocate_income', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: `Calculé cómo repartir ${usd(amountUsd)} según tu plan` });
@@ -590,8 +617,7 @@ async function onIncome(input: World, amountUsd: number, payer: string): Promise
       }
       buyReachedGoals(w, ctx);
       return finish(ctx, 'guion', incomeReply(w, ctx, amountUsd, payer));
-    },
-  );
+  })(prepared);
 }
 
 /** Si una meta se completó, busca el mejor precio y propone la compra (queda esperando aprobación si es grande). */
@@ -800,7 +826,7 @@ export function decide(input: World, d: Decision): AgentResult {
       const done = cards.find((c) => c.type === 'goal_done');
       if (done && done.type === 'goal_done') {
         return finish(ctx, 'guion', reply(`¡Listo! ${operation.title}. Cumpliste tu meta ${done.pocket.name}. ¿Qué querés lograr ahora?`, 'festeja', {
-          question: { id: 'q_new_goal', text: '¿Cuál es tu próxima meta?', options: ['Un viaje', 'Algo para la casa', 'Un curso', 'Ahorrar más'], allowFreeText: true },
+          question: { id: 'q_new_goal', text: '¿Tenés otra meta en mente? Contámela con tus palabras.', options: ['Por ahora no', 'Ahorrar, sin algo puntual'], allowFreeText: true },
           quickReplies: ['Cargar una meta nueva', 'Más tarde'],
         }));
       }
@@ -823,7 +849,7 @@ export function decide(input: World, d: Decision): AgentResult {
     case 'activate_plan': {
       const { monthlyUsd } = activatePlan(w, d.selectedIds);
       trace(ctx, { tool: 'agent_mandate', mcp: 'agent.mandate', mcpStatus: 'propuesta', label: 'Firmaste mis reglas con Face ID' });
-      return finish(ctx, 'guion', reply(`¡Plan activo! Cada vez que cobres separo ${usd(monthlyUsd)} por mes para tu base y tus metas, y te pago ${usd(w.plan.salaryUsd)} de sueldo en pesos. Todo lo que haga te lo cuento.`, 'festeja'));
+      return finish(ctx, 'guion', reply(`¡Plan activo! Cada vez que cobres separo ${usd(monthlyUsd)} por mes para tu base y tus metas, y te pago ${inPesos(w, w.plan.salaryUsd)} de sueldo. Todo lo que haga te lo cuento.`, 'festeja'));
     }
     case 'set_mandate': {
       const m = d.mandate;
@@ -848,7 +874,9 @@ export function decide(input: World, d: Decision): AgentResult {
         trace(ctx, { tool: 'commerce_search', mcp: 'commerce.search', mcpStatus: 'propuesta', label: `Busqué precios de ${found.product.name}` });
         p.productQuery = found.product.keywords[0];
       }
-      return finish(ctx, 'guion', reply(`Anotada: ${p.name}, ${usd(p.targetUsd!)}. Separo ${usd(p.monthlyUsd)} por mes${found ? ` y quedo atenta al precio: hoy lo más barato es ${found.best.store}` : ''}.`, 'contento'));
+      const months = Math.ceil(p.targetUsd! / Math.max(1, p.monthlyUsd));
+      const when = p.dueDate ? `hasta ${monthNameEs(p.dueDate)} de ${p.dueDate.slice(0, 4)}` : `de a poco: en unos ${months} ${months === 1 ? 'mes' : 'meses'} la juntás`;
+      return finish(ctx, 'guion', reply(`Anotada: ${p.name}, ${usd(p.targetUsd!)}. Cada vez que cobres separo ${usd(p.monthlyUsd)} por mes, ${when}${found ? `. Y quedo atenta al precio: hoy lo más barato es ${found.best.store}` : ''}.`, 'contento'));
     }
     case 'forget_fact': {
       w.profile.facts = w.profile.facts.filter((f) => f.id !== d.factId);

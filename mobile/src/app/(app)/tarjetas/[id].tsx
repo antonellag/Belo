@@ -186,7 +186,7 @@ export default function TarjetaDetalle() {
         ) : (
           <View style={styles.data}>
             <DataRow label="Número" value={data.number} />
-            <DataRow label="Titular" value={(session?.name ?? 'Anto').toUpperCase()} />
+            <DataRow label="Titular" value={(session?.name ?? '').toUpperCase()} />
             <View style={styles.pair}>
               <DataRow label="Vence" value={data.expiry} />
               <DataRow label="Código de seguridad" value={data.cvv} />

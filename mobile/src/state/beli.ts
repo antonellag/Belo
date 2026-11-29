@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { beliApi, BeliApiError, type Answer, type ChatTurn } from '@/data/beli-api';
 import type { AgentResult, BeliEvent, BeliReply, Decision, Diagnosis, Movement, Question, TraceStep, World } from '@/data/beli-types';
 import { storage } from '@/lib/storage';
+import { SESSION_KEY } from '@/state/session';
 
 export const BELI_STATE_KEY = 'beli.state.v1';
 const KEY = BELI_STATE_KEY;
@@ -24,6 +25,8 @@ export type BeliState = {
   world: World | null;
   diagnosis: Diagnosis | null;
   messages: ChatMessage[];
+  /** Respuestas a las preguntas del diagnóstico. Se guardan: si salís de la charla, seguís donde quedaste. */
+  answers: Answer[];
   /** Mensajes de Beli que la persona todavía no vio. Baja a medida que aparecen en la charla. */
   unread: number;
   /** Notificaciones del sistema sin leer (avisos de la cuenta). */
@@ -37,7 +40,7 @@ export type BeliState = {
   error: string | null;
 };
 
-let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, busy: false, engine: null, error: null };
+let state: BeliState = { ready: false, world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, busy: false, engine: null, error: null };
 const listeners = new Set<() => void>();
 let msgSeq = 0;
 
@@ -48,9 +51,9 @@ function set(patch: Partial<BeliState>) {
   if (patch.messages) state.unread = countUnread(state.messages);
   if (patch.world !== undefined) state.unreadNotices = state.world?.notices.filter((n) => !n.read).length ?? 0;
   listeners.forEach((l) => l());
-  if (patch.world || patch.messages || patch.diagnosis) {
-    const { world, diagnosis, messages } = state;
-    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60) }));
+  if (patch.world || patch.messages || patch.diagnosis || patch.answers) {
+    const { world, diagnosis, messages, answers } = state;
+    void storage.set(KEY, JSON.stringify({ world, diagnosis, messages: messages.slice(-60), answers }));
   }
 }
 
@@ -67,6 +70,18 @@ export function useBeli() {
 }
 
 let loading: Promise<World> | null = null;
+let diagnosing: Promise<ChatMessage & { role: 'beli' }> | null = null;
+
+/** Nombre y belotag de la sesión guardada (los pone la persona al entrar). */
+async function sessionOwner(): Promise<{ name: string; handle: string } | null> {
+  try {
+    const raw = await storage.get(SESSION_KEY);
+    const s = raw ? (JSON.parse(raw) as { name?: string; handle?: string }) : null;
+    return s?.name && s.handle ? { name: s.name, handle: s.handle } : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Trae la cuenta: primero la guardada en el teléfono; si no hay, la inicial del backend. */
 export function ensureWorld(): Promise<World> {
@@ -76,7 +91,7 @@ export function ensureWorld(): Promise<World> {
       const raw = await storage.get(KEY);
       if (raw) {
         try {
-          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages'>;
+          const saved = JSON.parse(raw) as Pick<BeliState, 'world' | 'diagnosis' | 'messages'> & { answers?: Answer[] };
           if (saved.world?.version === 1) {
             // Cuentas guardadas antes de la Beli Card: se la agregamos (igual que el backend).
             if (!saved.world.pockets.some((p) => p.kind === 'card')) {
@@ -90,6 +105,8 @@ export function ensureWorld(): Promise<World> {
             saved.world.mandate.permissions.invest ??= 'ask';
             // Cuentas guardadas antes de dejar de asumir el uso de las suscripciones.
             for (const sub of saved.world.subscriptions) sub.since ??= '2026-01-01';
+            // Rendimiento igual al que informa belo hoy (19 % pesos, 10 % dólar digital).
+            saved.world.fx.apyEstimated = { ARS: 19, USD: 10 };
             // Cuentas guardadas cuando los cobros del exterior se marcaban como «factura E» (belo no ve facturas).
             for (const m of saved.world.movements as (Movement & { invoice?: 'E' })[]) {
               if (m.invoice === 'E') m.fromAbroad = true;
@@ -100,7 +117,7 @@ export function ensureWorld(): Promise<World> {
             if (saved.diagnosis) for (const f of saved.diagnosis.findings) if (f.id === 'fd_factura') f.id = 'fd_exterior';
             const latest = [...saved.messages].reverse().find((m): m is ChatMessage & { role: 'beli' } => m.role === 'beli') ?? null;
             msgSeq = saved.messages.length;
-            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, latest });
+            set({ ready: true, world: saved.world, diagnosis: saved.diagnosis, messages: saved.messages, answers: saved.answers ?? [], latest });
             return saved.world;
           }
         } catch {
@@ -108,6 +125,9 @@ export function ensureWorld(): Promise<World> {
         }
       }
       const { world, engine } = await beliApi.world();
+      // La cuenta nueva es de quien entró: su nombre y su belotag (el mail queda solo en el teléfono).
+      const owner = await sessionOwner();
+      if (owner) world.profile = { ...world.profile, name: owner.name, handle: owner.handle };
       set({ ready: true, world, engine });
       return world;
     })().finally(() => {
@@ -150,18 +170,23 @@ export const beli = {
   chooseColor: (color: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'set_color', color }), { silent: true })),
 
   /** Paso 4: Beli analiza la cuenta y deja su mensaje en la home. */
-  diagnose: () =>
-    run(async (w) => {
+  diagnose: () => {
+    // Si ya hay un diagnóstico en curso, se reusa: dos a la vez se pisaban y duplicaban mensajes.
+    diagnosing ??= run(async (w) => {
       const r = await beliApi.diagnosis(w);
-      set({ diagnosis: r.data ?? null });
+      set({ diagnosis: r.data ?? null, answers: [] });
       return pushBeli(r);
-    }),
+    }).finally(() => {
+      diagnosing = null;
+    });
+    return diagnosing;
+  },
 
   /** Paso 5: con las respuestas, Beli propone el plan. */
   proposePlan: (answers: Answer[]) =>
     run(async (w) => {
       const r = await beliApi.plan(w, answers);
-      if (state.diagnosis && r.data) set({ diagnosis: { ...state.diagnosis, knownPct: r.data.knownPct, questions: [] } });
+      if (state.diagnosis && r.data) set({ diagnosis: { ...state.diagnosis, knownPct: r.data.knownPct, questions: [] }, answers: [] });
       return pushBeli(r);
     }),
 
@@ -187,6 +212,7 @@ export const beli = {
   /** Plata que llega por Belo Air cuando la otra persona paga la solicitud. */
   /** Belo Air · pedile algo a Beli (dividir, vaquita, préstamo). Devuelve lo que entendió; no mueve plata. */
   airPlan: (instruction: string, opts: { image?: { data: string; mediaType: string }; sampleTicket?: boolean } = {}) => run(async (w) => (await beliApi.air(w, instruction, opts)).plan),
+  airIntent: (instruction: string, opts: { image?: { data: string; mediaType: string }; sampleTicket?: boolean } = {}) => run(async (w) => beliApi.airIntent(w, instruction, opts)),
   airReceive: (currency: 'ARS' | 'USD', amount: number, from: string) => run(async (w) => pushBeli(await beliApi.decide(w, { type: 'air_receive', currency, amount, from }), { silent: true })),
 
   /** Envío que hace la persona desde Enviar (ya confirmado con Face ID). */
@@ -198,6 +224,9 @@ export const beli = {
 
   /** Decisiones de la persona: aprobar, rechazar, deshacer, activar plan, metas, reglas. */
   decide: (decision: Decision) => run(async (w) => pushBeli(await beliApi.decide(w, decision))),
+
+  /** Guarda la respuesta a una pregunta del diagnóstico. */
+  addAnswer: (a: Answer) => set({ answers: [...state.answers, a] }),
 
   /** Agrega un mensaje de la persona sin llamar al backend (por ejemplo, la respuesta a una pregunta). */
   say: (text: string) => pushUser(text),
@@ -224,10 +253,30 @@ export const beli = {
   /** Preguntas del diagnóstico que faltan responder. */
   pendingQuestions: (): Question[] => state.diagnosis?.questions ?? [],
 
+  /** Si entra otra persona, su demo arranca de cero (la cuenta guardada era de otro nombre). */
+  async resetIfOwnerChanged(name: string) {
+    let current = state.world?.profile.name;
+    if (!current) {
+      try {
+        const raw = await storage.get(KEY);
+        current = raw ? (JSON.parse(raw) as { world?: World }).world?.profile.name : undefined;
+      } catch {
+        current = undefined;
+      }
+    }
+    if (current && current !== name) {
+      // Se borra sin traer una cuenta nueva: la sesión de la persona todavía no está guardada (falta el Face ID).
+      // La cuenta se crea después, con su nombre, la primera vez que se necesita (ensureWorld).
+      await storage.remove(KEY);
+      msgSeq = 0;
+      set({ world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, error: null });
+    }
+  },
+
   async reset() {
     await storage.remove(KEY);
     msgSeq = 0;
-    set({ world: null, diagnosis: null, messages: [], unread: 0, unreadNotices: 0, latest: null, error: null });
+    set({ world: null, diagnosis: null, messages: [], answers: [], unread: 0, unreadNotices: 0, latest: null, error: null });
     await ensureWorld();
   },
 };

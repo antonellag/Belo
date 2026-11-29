@@ -456,9 +456,14 @@ export type FxRates = {
 };
 
 /** Todo el estado simulado de la cuenta. Viaja entre la app y el backend en cada pedido. */
+/** De dónde salen los datos de la cuenta: la simulada de la demo o la real de belo (solo lectura). Ver agent/data-source.ts. */
+export type DataSource = { kind: 'simulada' | 'belo'; readOnly?: boolean; syncedAt?: string; note?: string };
+
 export type World = {
   version: 1;
   today: IsoDate;
+  /** Fuente de los datos de este pedido (la pone el backend). */
+  dataSource?: DataSource;
   profile: Profile;
   balances: Record<Currency, number>;
   movements: Movement[];
@@ -491,7 +496,8 @@ export type World = {
 
 export type Mood = 'tranqui' | 'escucha' | 'piensa' | 'contento' | 'preocupado' | 'festeja';
 
-export type Question = { id: string; text: string; options: string[]; allowFreeText: boolean };
+/** multiple: se pueden elegir varias opciones (ej.: qué suscripciones ya no usa) y se confirma con un botón. */
+export type Question = { id: string; text: string; options: string[]; allowFreeText: boolean; multiple?: boolean };
 
 export type Finding = { id: string; figure: string; title: string; text: string; proposal?: string; severity: 'info' | 'attention' | 'opportunity' };
 
@@ -566,7 +572,7 @@ export type Decision =
   | { type: 'undo'; operationId: string }
   | { type: 'activate_plan'; selectedIds: string[] }
   | { type: 'set_mandate'; mandate: Partial<Pick<Mandate, 'perOperationLimitUsd' | 'monthlyLimitUsd' | 'cardBudgetUsd' | 'permissions'>> }
-  | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; productQuery?: string }
+  | { type: 'add_goal'; name: string; targetUsd: number; dueDate?: IsoDate; monthlyUsd?: number; productQuery?: string }
   | { type: 'forget_fact'; factId: string }
   | { type: 'buy_offer'; offerId: string; pocketId?: string }
   | { type: 'convert'; from: Currency; to: Currency; amount: number }

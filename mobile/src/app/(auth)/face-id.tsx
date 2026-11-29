@@ -36,7 +36,7 @@ export default function FaceId() {
 
   const activate = async () => {
     setStatus('scanning');
-    const res = await authenticate('Activá Face ID para entrar a belo');
+    const res = await authenticate('Activá Face ID para entrar a belo', { enroll: true });
     if (res.ok) {
       setSimulated(res.simulated);
       setStatus('done');
@@ -72,7 +72,7 @@ export default function FaceId() {
                 ? 'Face ID quedó activado.'
                 : 'Activá Face ID para entrar más rápido y aprobar lo que Beli te proponga.'}
         </AppText>
-        {simulated || status === 'idle' ? (
+        {simulated ? (
           <AppText variant="caption" tone="dim" align="center">
             En la versión de prueba, Face ID se simula.
           </AppText>

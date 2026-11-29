@@ -94,3 +94,9 @@ export const SunIcon = (p: IconProps) => (
 );
 export const SparkIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />;
 export const CarIcon = (p: IconProps) => <StrokeIcon {...p} d="M3 16v-3l2-5h14l2 5v3zM3 16h18M7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />;
+export const CameraIcon = (p: IconProps) => <StrokeIcon {...p} d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />;
+export const ClipIcon = (p: IconProps) => <StrokeIcon {...p} d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.1-8.1a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4" />;
+export const MicIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" />;
+export const SendIcon = (p: IconProps) => <StrokeIcon {...p} d="M12 19V5M6 11l6-6 6 6" />;
+export const AtIcon = (p: IconProps) => <StrokeIcon {...p} d="M16 12a4 4 0 1 1-1.2-2.9M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1" />;
+export const CloseIcon = (p: IconProps) => <StrokeIcon {...p} d="M6 6l12 12M18 6L6 18" />;

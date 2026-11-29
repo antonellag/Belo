@@ -1,6 +1,6 @@
 ---
 tags: [belo, producto, tecnico, agente]
-actualizado: 2026-11-26
+actualizado: 2026-11-28
 ---
 
 # Agente Beli
@@ -58,7 +58,7 @@ Ordenar plata entre los apartados propios no tiene límite: no sale de la cuenta
 La app muestra este rastro debajo de cada mensaje ("Cómo lo hice"), con la herramienta del MCP en verde cuando ya existe en belo.
 
 ## El recorrido de la demo
-1. **Inicio de sesión.**
+1. **Inicio de sesión**: mail (con Google, Apple o email) y nombre; la demo pasa a ser de esa persona.
 2. **Novedad "¡Conocé a Beli!"**: elegís el color y ves sus reglas (`decide: set_color`).
 3. **Home**: Beli analiza la cuenta sola y deja su mensaje arriba, con contador en el globito (`diagnosis`).
 4. **Diagnóstico**: 4 hallazgos (ingresos que varían 3,1 veces, pesos quietos, USD 14 en suscripciones sin uso, cobros del exterior).
@@ -93,9 +93,9 @@ Claude Opus 5.5 (`claude-opus-5-5`), con esfuerzo bajo en la charla y los evento
 - Revisar si el MCP trae límites por agente y alertas proactivas: reemplazarían el mandato propio y el panel de demo.
 
 ## Riesgos y pendientes
-- **Probar con IA de verdad**: hasta hoy solo se probó en modo guion porque no hay clave cargada.
-- **Abuso de la clave**: el backend acepta pedidos de cualquiera. Para la demo pública, definir `BELI_DEMO_TOKEN` en Vercel y en la app.
-- **Latencia**: con IA, cada respuesta tarda varios segundos. La app muestra "Beli está pensando".
+- **Abuso de la clave**: la API pide `BELI_DEMO_TOKEN`, pero el token viaja dentro de la app publicada. Mitigación: límite de gasto bajo en la consola de Anthropic.
+- **Latencia**: con IA, cada respuesta tarda entre 5 y 20 segundos (el diagnóstico es el más largo). La app muestra "Beli está pensando" y el guion tiene frases para esos momentos.
+- **Belo Air**: la conexión entre celulares está simulada en la web (los navegadores no pueden usar Bluetooth para eso) y la app lo dice.
 
 Relacionado: [[Herramientas MCP]], [[Confianza y límites]], [[Arquitectura de la app]], [[Decisiones]].
 

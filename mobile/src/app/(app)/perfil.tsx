@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/brand/Icons';
+import { UserAvatar } from '@/components/brand/UserAvatar';
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
@@ -93,7 +94,7 @@ export default function Perfil() {
       <Screen>
         <BackButton fallback="/inicio" />
         <View style={styles.head}>
-          {session?.avatar ? <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} /> : null}
+          {session?.avatar ? <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} /> : <UserAvatar size={64} label={`Perfil de ${session?.name ?? ''}`} />}
           <View>
             <AppText variant="title">{session?.name}</AppText>
             <AppText tone="mint">{session?.handle}</AppText>
@@ -138,12 +139,28 @@ export default function Perfil() {
               ))}
               <View style={styles.fact}>
                 <AppText style={styles.flex}>Claude (por el MCP de belo)</AppText>
-                <AppText variant="caption" tone="muted">
-                  Sin conectar
+                <AppText variant="caption" tone={world?.dataSource?.kind === 'belo' ? 'mint' : 'muted'}>
+                  {world?.dataSource?.kind === 'belo' ? 'Conectado · solo lectura' : 'Sin conectar'}
                 </AppText>
               </View>
             </View>
           ) : null}
+        </View>
+
+        {/* El interruptor de la fuente de datos (BELI_DATA_SOURCE en el servidor): cuenta simulada o la real de belo. */}
+        <View style={styles.panel}>
+          <View style={styles.fact}>
+            <AppText variant="bodyStrong" style={styles.flex}>
+              Datos de la cuenta
+            </AppText>
+            <AppText variant="caption" tone="mint">
+              {world?.dataSource?.kind === 'belo' ? 'belo real · solo lectura' : 'Simulada (demo)'}
+            </AppText>
+          </View>
+          <AppText variant="caption" tone="muted">
+            {world?.dataSource?.note ??
+              'La demo usa una cuenta de ejemplo para no mover plata real. Con el interruptor en belo, Beli lee tu cuenta real por el MCP de belo, solo con permisos de lectura.'}
+          </AppText>
         </View>
 
         <View style={styles.demo}>

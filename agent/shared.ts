@@ -10,6 +10,7 @@
  * Lu y Cami (y sus Belis) están simuladas en la demo. Herramientas propuestas al MCP de belo:
  * agents.negotiate (protocolo entre agentes) y pockets.shared (pozo compartido).
  */
+import { asOwner } from './owner';
 import { addMovement, EngineError, newId, planHealth, round2, usd } from './engine';
 import { FX_SHARED, SHARED_FRIENDS } from './seed';
 import type { AgentMessage, Card, Operation, SharedCost, SharedGoal, SharedMember, World } from './types';
@@ -99,8 +100,8 @@ export function proposeSharedTrip(w: World): SharedGoal {
         text: fits
           ? `Anto pone ${usd(need)} por mes: entra en lo que separa para viajes y en el margen de su plan, sin tocar sus otras metas.`
           : w.plan.status === 'active'
-            ? `Anto tiene que poner ${usd(need)} por mes. Es más que el margen de su plan (${usd(m.monthlyCapUsd)}): se lo marco para que lo decida ella al firmar.`
-            : `Anto tiene que poner ${usd(need)} por mes. Todavía no armó su plan conmigo, así que se lo marco para que lo decida ella al firmar.`,
+            ? `Anto tiene que poner ${usd(need)} por mes. Es más que el margen de su plan (${usd(m.monthlyCapUsd)}): se lo marco para que lo decida al firmar.`
+            : `Anto tiene que poner ${usd(need)} por mes. Todavía no armó su plan conmigo, así que se lo marco para que lo decida al firmar.`,
       });
       m.monthlyCapUsd = Math.max(m.monthlyCapUsd, need);
       capacity[m.id] = round2(m.savedUsd + m.monthlyCapUsd * months);
@@ -167,8 +168,10 @@ export function proposeSharedTrip(w: World): SharedGoal {
     contributedMonths: [],
     status: 'proposed',
   };
-  w.sharedGoals.push(goal);
-  return goal;
+  // Los textos usan el nombre de quien usa la demo (la dueña interna sigue siendo «anto»).
+  const mine = asOwner(w, goal);
+  w.sharedGoals.push(mine);
+  return mine;
 }
 
 /** Registra un movimiento de plata de Anto hacia el pozo, como operación ya firmada (es el acuerdo que aprobó). */

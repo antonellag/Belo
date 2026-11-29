@@ -11,6 +11,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import {
   activitySummary,
+  addGoal,
   allocateIncome,
   checkMandate,
   EngineError,
@@ -47,6 +48,7 @@ export type ToolName =
   | 'subscription_cancel'
   | 'commerce_search'
   | 'commerce_watch'
+  | 'goal_create'
   | 'card_purchase'
   | 'week_summary'
   | 'invest_assets'
@@ -95,7 +97,9 @@ function parseQuestion(v: unknown, i = 0): Question | undefined {
   const text = str(q.text, 200);
   if (!text) return undefined;
   const options = Array.isArray(q.options) ? q.options.map((o) => str(o, 60)).filter(Boolean).slice(0, 5) : [];
-  return { id: str(q.id, 40) || `q_${i}`, text, options, allowFreeText: q.allow_free_text !== false };
+  // «¿Cuáles…?» siempre admite varias respuestas, aunque la IA no lo marque.
+  const multiple = q.multiple === true || /^¿?\s*cu[aá]les\b/i.test(text);
+  return { id: str(q.id, 40) || `q_${i}`, text, options, allowFreeText: q.allow_free_text !== false, ...(multiple ? { multiple: true } : {}) };
 }
 
 const obj = (properties: Record<string, unknown>, required: string[]): Anthropic.Tool.InputSchema => ({ type: 'object', properties, required, additionalProperties: false });
@@ -328,6 +332,35 @@ export const TOOLS: Record<ToolName, ToolDef> = {
       return watchProduct(ctx.world, str(i.product_id, 40), target, str(i.pocket_id, 40) || undefined);
     },
   },
+  goal_create: {
+    mcp: 'agent.mandate',
+    mcpStatus: 'propuesta',
+    label: (i) => `Sumé la meta ${str(i.name, 60)}`,
+    definition: {
+      name: 'goal_create',
+      description:
+        'Crea una meta que la persona te PIDIÓ (con sus palabras o por audio) y la suma a su plan. Necesita el nombre, el monto en dólares y cómo juntarlo: due_date (para una fecha) o monthly_usd (de a poco, un monto por mes). Si falta alguno, NO la crees: preguntale lo que falta con opciones. Nunca crees una meta que la persona no pidió.',
+      input_schema: obj(
+        {
+          name: { type: 'string' },
+          target_usd: { type: 'number' },
+          due_date: { type: 'string', description: 'AAAA-MM-DD, si la quiere para una fecha.' },
+          monthly_usd: { type: 'number', description: 'Si la junta de a poco: cuánto por mes.' },
+          product_query: { type: 'string', description: 'Opcional: qué producto buscar para avisarle del precio (ej.: "notebook").' },
+        },
+        ['name', 'target_usd'],
+      ),
+    },
+    run: (ctx, i) => {
+      const target = num(i.target_usd);
+      const due = /^\d{4}-\d{2}-\d{2}$/.test(str(i.due_date, 10)) ? str(i.due_date, 10) : undefined;
+      const monthly = num(i.monthly_usd);
+      need(target > 0, 'target_usd tiene que ser mayor a cero.');
+      need(!!due || monthly > 0, 'Falta cómo la junta: preguntale si de a poco (cuánto por mes) o para una fecha.');
+      const p = addGoal(ctx.world, { name: str(i.name, 60), targetUsd: target, dueDate: due, monthlyUsd: due ? undefined : monthly, productQuery: str(i.product_query, 40) || undefined });
+      return { meta: p.name, id: p.id, objetivo_usd: p.targetUsd, por_mes_usd: p.monthlyUsd, fecha: p.dueDate ?? 'de a poco' };
+    },
+  },
   card_purchase: {
     mcp: 'card.manage',
     mcpStatus: 'belo',
@@ -475,6 +508,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
                 text: { type: 'string' },
                 options: { type: 'array', items: { type: 'string' } },
                 allow_free_text: { type: 'boolean' },
+                multiple: { type: 'boolean', description: 'true si puede elegir varias opciones a la vez (por ejemplo, qué suscripciones ya no usa).' },
               },
               ['id', 'text', 'options'],
             ),
@@ -528,7 +562,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
             type: 'array',
             items: obj(
               {
-                id: { type: 'string', description: 'Usá "notebook" para la notebook (ya tiene una alcancía).' },
+                id: { type: 'string', description: 'Id corto en minúscula, sin espacios.' },
                 kind: { type: 'string', enum: ['base', 'goal'] },
                 category: { type: 'string', enum: CATEGORIES },
                 name: { type: 'string' },
@@ -582,7 +616,7 @@ export const TOOLS: Record<ToolName, ToolDef> = {
         {
           text: { type: 'string' },
           mood: { type: 'string', enum: MOODS },
-          question: obj({ id: { type: 'string' }, text: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, allow_free_text: { type: 'boolean' } }, ['id', 'text', 'options']),
+          question: obj({ id: { type: 'string' }, text: { type: 'string' }, options: { type: 'array', items: { type: 'string' } }, allow_free_text: { type: 'boolean' }, multiple: { type: 'boolean' } }, ['id', 'text', 'options']),
           quick_replies: { type: 'array', items: { type: 'string' } },
         },
         ['text', 'mood'],

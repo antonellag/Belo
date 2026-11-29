@@ -8,6 +8,7 @@ import { CardIcon, CarIcon, CheckIcon, DocIcon, LaptopIcon, PlusIcon, ShieldIcon
 import { AppText } from '@/components/ui/AppText';
 import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
+import { NewGoalSheet } from '@/components/plan/NewGoalSheet';
 import { Screen } from '@/components/ui/Screen';
 import { useToast } from '@/components/ui/Toast';
 import { activatePlan, getPlanProposal } from '@/data/plan';
@@ -15,7 +16,7 @@ import { authenticate } from '@/lib/biometrics';
 import type { PlanCategory, PlanItem, PlanProposal } from '@/data/types';
 import { formatNumber } from '@/lib/format';
 import { planHealth, planMonthlyUsd, type PlanHealth } from '@/lib/plan';
-import { useBeli } from '@/state/beli';
+import { beli, useBeli } from '@/state/beli';
 import { colors, motion, radius, sizes, spacing } from '@/theme/tokens';
 
 const ICON: Record<PlanCategory, (color: string) => ReactNode> = {
@@ -40,6 +41,7 @@ export default function Plan() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);
   const [activating, setActivating] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   const toast = useToast(sizes.button + spacing.md);
   const { world } = useBeli();
   // Con el plan activo, la pantalla muestra lo que pasa de verdad en tus apartados (lo mismo que la Alcancía).
@@ -93,7 +95,7 @@ export default function Plan() {
     const auth = await authenticate('Firmá las reglas de Beli');
     if (!auth.ok) {
       setActivating(false);
-      if (auth.reason !== 'cancelled') toast.show('No pude confirmar con Face ID. Probá de nuevo.');
+      toast.show(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID. Probá de nuevo.');
       return;
     }
     try {
@@ -185,9 +187,9 @@ export default function Plan() {
             <View style={styles.list}>
               {plan.items.filter((i) => i.kind === 'goal').map(renderItem)}
               <Pressable
-                onPress={() => toast.show('Decile a Beli qué querés y te arma la meta: “quiero cambiar el celu en junio”.')}
+                onPress={() => setGoalOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Nueva meta. Contámela con tus palabras"
+                accessibilityLabel="Nueva meta"
                 style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
                 <View style={styles.itemIcon}>
                   <PlusIcon color={colors.textMuted} />
@@ -195,7 +197,7 @@ export default function Plan() {
                 <View style={styles.flex}>
                   <AppText variant="bodyStrong">Nueva meta</AppText>
                   <AppText variant="caption" tone="muted">
-                    Contámela con tus palabras
+                    El monto y si juntás de a poco o para una fecha
                   </AppText>
                 </View>
               </Pressable>
@@ -207,6 +209,20 @@ export default function Plan() {
           </>
         )}
       </Screen>
+      <NewGoalSheet
+        open={goalOpen}
+        today={world?.today ?? new Date().toISOString().slice(0, 10)}
+        onClose={() => setGoalOpen(false)}
+        onSave={async (g) => {
+          await beli.decide({ type: 'add_goal', name: g.name, targetUsd: g.targetUsd, dueDate: g.dueDate, monthlyUsd: g.monthlyUsd, productQuery: g.name });
+          // La meta entra al plan elegida; lo que ya tenías marcado queda igual.
+          const p = await getPlanProposal();
+          setPlan(p);
+          setSelected((prev) => new Set([...prev, ...p.selectedIds.filter((id) => !plan?.items.some((i) => i.id === id))]));
+          setGoalOpen(false);
+          toast.show(`Anoté «${g.name}». Revisá cómo queda el plan.`);
+        }}
+      />
       {toast.node}
     </View>
   );

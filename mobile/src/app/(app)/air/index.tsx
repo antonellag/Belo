@@ -30,9 +30,9 @@ export default function Air() {
           </AppText>
         </View>
         <View style={styles.list}>
-          <ListRow badge="↓" title="Solicitar dinero" detail="Elegí el monto y acercá tu celular al de la otra persona" detailLines={2} onPress={() => router.push('/air/solicitar')} />
-          <ListRow badge="↑" title="Enviar dinero" detail="Acercá tu celular al de quien te solicita dinero y confirmá" detailLines={2} onPress={() => router.push('/air/enviar')} />
-          <ListRow badge="✦" title="Pedile algo a Beli" detail="Dividí un ticket, armá una vaquita o prestale plata a quien tenés cerca" detailLines={2} onPress={() => router.push('/air/pedido')} />
+          <ListRow badge="↓" title="Solicitar dinero" detail="Mostrá un QR, o pedíselo a alguien cerca o por belotag" detailLines={2} onPress={() => router.push('/air/solicitar')} />
+          <ListRow badge="↑" title="Enviar dinero" detail="A alguien cerca con Beli Air, o por su belotag" detailLines={2} onPress={() => router.push('/air/enviar')} />
+          <ListRow badge="✦" title="Pedile algo a Beli" detail="Dividí una cuenta, armá una vaquita o prestá plata: Beli lo arma" detailLines={2} onPress={() => router.push('/air/pedido')} />
         </View>
       </Screen>
       <HowSheet open={how} onClose={() => setHow(false)} />

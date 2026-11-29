@@ -36,7 +36,7 @@ export default function Codigo() {
     try {
       const session = await verifyEmailCode(email, next);
       setPending(session);
-      router.replace('/face-id');
+      router.replace('/nombre');
     } catch (e) {
       setError(e instanceof AuthError ? e.message : 'No pudimos validar el código. Probá de nuevo.');
       setCode('');

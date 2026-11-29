@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 
 import { AirGlow, AirRadar, HowButton, HowSheet } from '@/components/air/AirParts';
 import { CheckIcon, ChevronDownIcon } from '@/components/brand/Icons';
@@ -9,8 +10,9 @@ import { BackButton } from '@/components/ui/BackButton';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
+import { newRequestId, payLink, verifyCode, type AirRequest } from '@/lib/airLink';
 import { formatNumber } from '@/lib/format';
-import { beli, ensureWorld } from '@/state/beli';
+import { beli, ensureWorld, useBeli } from '@/state/beli';
 import { colors, motion, noFocusRing, radius, spacing, type } from '@/theme/tokens';
 
 type Ccy = 'ARS' | 'USD';
@@ -21,7 +23,6 @@ const CCY: Record<Ccy, { code: string; symbol: string; name: string; dec: number
 const fmt = (c: Ccy, n: number) => `${CCY[c].symbol} ${formatNumber(n, CCY[c].dec)}`;
 
 /** Personas de la demo que "acercan su celular" y pagan la solicitud. */
-const PAYERS = ['Lucía Fernández', 'Martín Gómez', 'Carolina Ríos', 'Juli Benítez', 'Tomás Acosta', 'Sofi Herrera', 'Nico Paz', 'Vale Castro', 'Fede Luna', 'Agus Ríos'];
 /** En monto abierto, lo que elige pagar cada persona en la demo. */
 const OPEN_AMOUNT: Record<Ccy, number> = { ARS: 15000, USD: 20 };
 
@@ -46,6 +47,14 @@ export default function AirSolicitar() {
   const [paid, setPaid] = useState<{ name: string; amount: number }[]>([]);
   const [found, setFound] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const { world } = useBeli();
+  // Pedido real por QR: otro celular lo escanea, paga y le da un código a quien pide.
+  const [request, setRequest] = useState<AirRequest | null>(null);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [usedCodes, setUsedCodes] = useState<string[]>([]);
+  const [simulating, setSimulating] = useState(false);
 
   useEffect(() => {
     ensureWorld().catch(() => undefined);
@@ -64,36 +73,50 @@ export default function AirSolicitar() {
     setText(d !== undefined ? `${int},${d.slice(0, CCY[ccy].dec)}` : int);
   };
 
-  // Simulación de la demo: cada tanto alguien acerca su celular y paga.
+  // Con monto cerrado, el pedido sale como QR para que otro celular lo pague de verdad.
   const start = () => {
-    setStep('waiting');
+    // Monto abierto: lo arma Beli con la gente cerca o por belotag.
+    if (mode === 'open') return router.push({ pathname: '/air/pedido', params: { texto: 'Quiero cobrarles a los que están conmigo.' } });
     setPaid([]);
-    const pay = (i: number) => {
-      const t = setTimeout(async () => {
-        setFound(true);
-        const value = Math.round(each * 100) / 100;
-        try {
-          await beli.airReceive(ccy, value, PAYERS[i]);
-          setPaid((p) => [...p, { name: PAYERS[i], amount: value }]);
-        } catch {
-          // Si el backend no responde, la solicitud sigue esperando.
-        }
-        const t2 = setTimeout(() => {
-          setFound(false);
-          if (i + 1 < payers) pay(i + 1);
-          else setStep('done');
-        }, 1400);
-        timers.current.push(t2);
-      }, i === 0 ? 5000 : 3000);
-      timers.current.push(t);
-    };
-    pay(0);
+    setCode('');
+    setCodeError(null);
+    setUsedCodes([]);
+    setSimulating(false);
+    setRequest({ id: newRequestId(), name: world?.profile.name ?? 'Anto', tag: world?.profile.handle ?? '', amount: Math.round(each * 100) / 100, currency: ccy, concept: '' });
+    setStep('waiting');
   };
+
+  /** Quien pide escribe el código que le muestra el otro celular: si cierra, le llega la plata. */
+  const confirmCode = async () => {
+    if (!request || confirming) return;
+    const clean = code.replace(/\D/g, '');
+    if (usedCodes.includes(clean)) return setCodeError('Ese código ya lo usaste.');
+    if (!verifyCode(request, clean)) return setCodeError('El código no coincide. Revisalo en el otro celular.');
+    setConfirming(true);
+    setCodeError(null);
+    try {
+      await beli.airReceive(ccy, request.amount, 'Pago por Belo Air');
+      setUsedCodes((u) => [...u, clean]);
+      setPaid((p) => [...p, { name: `Pago ${p.length + 1} · código ${clean}`, amount: request.amount }]);
+      setCode('');
+      setFound(true);
+      timers.current.push(setTimeout(() => setFound(false), 1400));
+      if (paid.length + 1 >= payers) setStep('done');
+    } catch {
+      setCodeError('No pude acreditarlo. Probá de nuevo.');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+
 
   const cancel = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setFound(false);
+    setRequest(null);
+    setSimulating(false);
     setStep('form');
   };
 
@@ -109,9 +132,9 @@ export default function AirSolicitar() {
             <HowButton onPress={() => setHow(true)} />
           </View>
           <View style={styles.hero}>
-            <AirRadar found={found || step === 'done'} />
+            {request && !simulating && step === 'waiting' ? null : <AirRadar found={found || step === 'done'} />}
             <AppText variant="title" align="center">
-              {step === 'done' ? `¡Recibiste ${fmt(ccy, total)}!` : 'Acercá tu celular al de la otra persona'}
+              {step === 'done' ? `¡Recibiste ${fmt(ccy, total)}!` : request && !simulating ? 'Mostrale este QR a quien te paga' : 'Acercá tu celular al de la otra persona'}
             </AppText>
             <AppText tone="muted" align="center">
               {requestText}
@@ -122,6 +145,39 @@ export default function AirSolicitar() {
               </AppText>
             ) : null}
           </View>
+          {request && !simulating && step === 'waiting' ? (
+            <View style={styles.qrBlock}>
+              <View style={styles.qrCard} accessibilityLabel="Código QR del pedido para pagar desde otro celular">
+                <QRCode value={payLink(request)} size={200} color="#050507" backgroundColor="#FFFFFF" />
+              </View>
+              <AppText variant="caption" tone="muted" align="center">
+                Pedile que lo escanee con la cámara de su celular. Cuando pague, le aparece un código de 6 números.
+              </AppText>
+              <View style={styles.codeRow}>
+                <TextInput
+                  value={code}
+                  onChangeText={(t) => {
+                    setCode(t.replace(/\D/g, '').slice(0, 6));
+                    setCodeError(null);
+                  }}
+                  placeholder="Código"
+                  placeholderTextColor={colors.textDim}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  onSubmitEditing={confirmCode}
+                  style={styles.codeInput}
+                  accessibilityLabel="Código de confirmación del pago"
+                />
+                <Button label="Confirmar" onPress={confirmCode} loading={confirming} disabled={code.length !== 6} />
+              </View>
+              {codeError ? (
+                <AppText variant="caption" tone="danger" align="center" accessibilityLiveRegion="polite">
+                  {codeError}
+                </AppText>
+              ) : null}
+              <Button variant="link" label="Cobrar con Beli Air o por belotag" onPress={() => router.push({ pathname: '/air/pedido', params: { texto: `Cobrales ${fmt(ccy, request.amount)} a cada uno.` } })} />
+            </View>
+          ) : null}
           {paid.length ? (
             <View style={styles.paid}>
               {paid.map((p) => (
@@ -262,6 +318,10 @@ const styles = StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.transparent },
   optionOn: { borderColor: colors.mint },
   paid: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface },
+  qrBlock: { alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+  qrCard: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.white },
+  codeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'stretch' },
+  codeInput: { flex: 1, minWidth: 0, height: 52, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surface, color: colors.text, fontSize: 18, letterSpacing: 2, ...noFocusRing },
   paidRow: { flexDirection: 'row', justifyContent: 'space-between' },
   flex: { flex: 1 },
   pressed: { transform: [{ scale: motion.pressScale }] },

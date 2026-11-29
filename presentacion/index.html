@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+  // Abierta como /presentacion (sin la barra final), las rutas relativas buscan las imágenes en la raíz y se rompen todas.
+  if (location.pathname.endsWith('/presentacion')) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Belo, la app que te conoce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -812,11 +816,11 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
       <div class="chap-head"><span class="mono" data-r>04 · Cómo llegamos</span><h2 class="big" data-r="2">Cuatro versiones.<br><span class="vio">Cada una corrigió a la anterior.</span></h2></div>
       <div class="timeline" id="timeline"><div class="line"><span id="tline"></span></div>
         <div class="tl" data-r><div><span class="mono">Investigación</span><h3>Radar agéntico</h3><p class="lead">Belo hoy, sus falencias, lo que le pasa a la gente y diez ideas puntuadas.</p></div>
-          <div class="why glass"><b>Qué aprendimos</b>Una función estrella, no diez. Jugar donde Mercado Pago no llega: varias monedas y entre países.</div></div>
+          <div class="why glass"><b>Qué aprendimos</b>Una función estrella, no diez. Jugar donde Mercado Pago no llega: varias monedas y entre países. <a href="https://claude.ai/artifact/1TqQ4v2zCLosvmefDcXXna" target="_blank" rel="noopener">Ver la investigación →</a></div></div>
         <div class="tl" data-r><div><span class="mono">Versión 1</span><h3>Copiloto multimoneda</h3><p class="lead">El usuario escribía reglas y el agente repartía cada cobro.</p></div>
-          <div class="why glass"><b>Por qué cambiamos</b>Si la persona no sabe qué necesita, usa el 10% de la herramienta. Había que empezar por conocerla.</div></div>
+          <div class="why glass"><b>Por qué cambiamos</b>Si la persona no sabe qué necesita, usa el 10% de la herramienta. Había que empezar por conocerla. <a href="../prototipos/v1-copiloto.html">Ver prototipo →</a></div></div>
         <div class="tl" data-r><div><span class="mono">Versión 2</span><h3>Sueldo propio</h3><p class="lead">Diagnóstico de 6 meses, metas, un sueldo fijo para freelancers y un mandato con límites.</p></div>
-          <div class="why glass"><b>Por qué cambiamos</b>Se sentía un flujo, no un asistente. Faltaba presencia, voz y una marca que se sintiera nueva.</div></div>
+          <div class="why glass"><b>Por qué cambiamos</b>Se sentía un flujo, no un asistente. Faltaba presencia, voz y una marca que se sintiera nueva. <a href="../prototipos/v2-sueldo-propio.html">Ver prototipo →</a></div></div>
         <div class="tl" data-r><div><span class="mono">Versión 3</span><h3>Beli</h3><p class="lead">Un personaje siempre presente, diagnóstico automático, metas sin límite, compras al mejor precio y su propia tarjeta.</p></div>
           <div class="why glass"><b>Por qué cambiamos</b>Era un prototipo que mostraba la idea. Faltaba que Beli pensara de verdad y que la app entera funcionara. <a href="../prototipos/v3-beli.html">Ver prototipo →</a></div></div>
         <div class="tl now" data-r><div><span class="mono">Versión 4 · hoy</span><h3>La app con Beli</h3><p class="lead">Una app real con toda belo rediseñada y Beli funcionando con IA: analiza, arma el plan, reparte cada cobro, paga, invierte y te cuenta todo.</p></div>
@@ -1179,7 +1183,7 @@ img.avatar{object-fit:cover; display:block; background:none; border-radius:50%}
       <div><small>Tu plata, todo junto</small><div class="amt">USD 2.739<span>,74</span></div><small style="color:var(--mint); font-weight:600">+ USD 0,33 hoy · rindiendo</small></div>
       <div class="qa"><span><i></i>Ingresar</span><span><i></i>Enviar</span><span><i></i>Cambiar</span><span><i></i>Pagar</span></div>
       <div class="diag">${beli(40,'happy')}<span><b style="display:block">Ya te conozco un poco</b><small style="color:#CFC8EA">Encontré 3 cosas de tu plata.</small></span></div>
-      <div class="row" style="gap:8px"><div class="g" style="flex:1; padding:11px; background:linear-gradient(145deg,#2B2838,#15131D)"><small>Dólares</small><b style="display:block">USD 2.340</b><small style="color:var(--mint)">5,2% anual</small></div><div class="g" style="flex:1; padding:11px"><small>Pesos</small><b style="display:block">$ 412.300</b><small style="color:var(--mint)">21% TNA</small></div></div>
+      <div class="row" style="gap:8px"><div class="g" style="flex:1; padding:11px; background:linear-gradient(145deg,#2B2838,#15131D)"><small>Dólares</small><b style="display:block">USD 2.340</b><small style="color:var(--mint)">10% anual</small></div><div class="g" style="flex:1; padding:11px"><small>Pesos</small><b style="display:block">$ 412.300</b><small style="color:var(--mint)">21% TNA</small></div></div>
       <div class="dock g"><i class="on"></i><i></i><i></i><i></i></div><div class="globo">${beli(36,'idle')}<span class="badge">2</span></div></div>`,
     cuenta: () => `<div class="ps">${SB()}<b style="text-align:center">Tu cuenta</b>
       <div class="g row" style="padding:12px; justify-content:flex-start; gap:12px"><div style="width:52px; height:52px; border-radius:50%; background:conic-gradient(var(--mint) 72%, var(--glass-2) 0); display:grid; place-items:center"><span style="width:40px; height:40px; border-radius:50%; background:#0C0B12; display:grid; place-items:center; font-weight:800; font-size:12px">72%</span></div><div><b>Qué tan bien te conozco</b><small style="display:block">Completá tu perfil</small></div></div>

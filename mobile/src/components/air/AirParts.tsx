@@ -58,9 +58,9 @@ export function AirGlow({ found = false }: { found?: boolean }) {
 }
 
 const STEPS = [
-  { title: 'Creá o recibí una solicitud', text: 'Quien solicita el dinero elige el monto o lo deja abierto.' },
-  { title: 'Acercá los celulares', text: 'Quien envía encuentra la solicitud al acercar su celular.' },
-  { title: 'Revisá y confirmá', text: 'Quien envía confirma el monto y el dinero se acredita al instante.' },
+  { title: 'Contale a Beli qué querés hacer', text: 'Cobrar, dividir una cuenta, armar una vaquita o prestar plata. Escribiendo, con audio o con la foto del ticket.' },
+  { title: 'Elegí con quién', text: 'Beli Air encuentra a quien tiene la app abierta cerca tuyo (con la ubicación). Si no aparece, lo buscás por su belotag.' },
+  { title: 'Su Beli le avisa', text: 'Le llega el pedido, lo aprueba con Face ID y la plata se mueve sola en las dos cuentas. También podés cobrar con un QR.' },
 ];
 
 /** Botón "¿Cómo funciona?" a la altura del título. */

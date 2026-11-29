@@ -7,9 +7,11 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Beli } from '@/components/brand/Beli';
+import { UserAvatar } from '@/components/brand/UserAvatar';
 import { AirIcon, ArrowInIcon, ArrowOutIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SwapIcon, TrendIcon } from '@/components/brand/Icons';
 import { BottomNav } from '@/components/home/BottomNav';
 import { CurrencySheet } from '@/components/home/CurrencySheet';
+import { KnowingOverlay } from '@/components/home/KnowingOverlay';
 import { DiagnosisCard, Highlight, MovementRow, QuickAction, type HighlightKind } from '@/components/home/HomeParts';
 import { Carousel } from '@/components/ui/Carousel';
 import { AppText } from '@/components/ui/AppText';
@@ -33,7 +35,7 @@ const NEWS: { key: string; kind: HighlightKind; title: string; subtitle: string;
   { key: 'abroad', kind: 'abroad', title: 'Cobrá de afuera', subtitle: 'Deel, Payoneer, PayPal y más', to: '/ingresar/platforms' },
   { key: 'laptop', kind: 'laptop', title: 'Comprá afuera', subtitle: 'con tu tarjeta en dólares' },
   { key: 'pix', kind: 'pix', title: 'Pagá con Pix', subtitle: 'en Brasil, con tus pesos' },
-  { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '21% anual estimado' },
+  { key: 'invest', kind: 'invest', title: 'Tus pesos rinden', subtitle: '19% anual estimado' },
 ];
 
 type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
@@ -49,6 +51,10 @@ export default function Inicio() {
   const [ccy, setCcy] = useState<Currency>('ARS');
   const [sheet, setSheet] = useState(false);
   const { world, latest, unread: unreadChat, unreadNotices, busy, diagnosis } = useBeli();
+  // La home no se muestra hasta saber si ya conociste a Beli: si no, se va directo a la novedad
+  // (antes se veía la home un instante y después saltaba a «Conocé a Beli»).
+  const [checked, setChecked] = useState(!!world && world.stage !== 'new');
+  const [knowing, setKnowing] = useState(false);
   // El globito suma los mensajes de Beli y las notificaciones sin leer.
   const unread = unreadChat + unreadNotices;
   const beliColor = (world?.profile.beliColor ?? 'violeta') as BeliColor;
@@ -68,17 +74,31 @@ export default function Inicio() {
   }, [world, load]);
 
   // Paso 2 y 4 del flujo: primero la novedad de Beli; después, Beli analiza la cuenta y deja su mensaje.
+  // Depende de toast.show (estable) y no de toast: si no, cada aviso volvía a disparar el diagnóstico.
+  const showToast = toast.show;
   useEffect(() => {
     ensureWorld()
       .then((w) => {
-        if (w.stage === 'new') router.replace('/novedad');
-        else if (w.stage === 'onboarded' && !beli.pendingQuestions().length) beli.diagnose().catch(() => toast.show('Beli no pudo analizar tu cuenta. Probá de nuevo.'));
+        if (w.stage === 'new') {
+          router.replace('/novedad');
+          return;
+        }
+        setChecked(true);
+        if (w.stage === 'onboarded' && !beli.pendingQuestions().length) {
+          // La primera vez: cartel «Beli te está conociendo» hasta que termina. Se queda en la home: la tarjeta de Beli lleva a su mensaje.
+          setKnowing(true);
+          beli
+            .diagnose()
+            .catch(() => showToast('Beli no pudo analizar tu cuenta. Probá de nuevo.'))
+            .finally(() => setKnowing(false));
+        }
       })
       .catch(() => {
+        setChecked(true);
         setSummary({ status: 'error' });
         setMoves({ status: 'error' });
       });
-  }, [router, toast]);
+  }, [router, showToast]);
 
   const planActive = world?.plan.status === 'active';
   const pendingCount = world?.operations.filter((o) => o.status === 'pending').length ?? 0;
@@ -114,6 +134,8 @@ export default function Inicio() {
 
   const soon = (what: string) => toast.show(`${what} llega en el próximo paso del prototipo.`);
 
+  if (!checked) return <View style={styles.root} />;
+
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.safe}>
@@ -125,11 +147,7 @@ export default function Inicio() {
                 {session?.avatar ? (
                   <Image source={session.avatar} style={styles.avatar} contentFit="cover" accessibilityLabel={`Foto de ${session.name}`} />
                 ) : (
-                  <LinearGradient colors={gradients.avatar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-                    <AppText variant="bodyStrong" style={styles.avatarText}>
-                      {session?.name.charAt(0) ?? 'B'}
-                    </AppText>
-                  </LinearGradient>
+                  <UserAvatar size={sizes.avatar} label={`Perfil de ${session?.name ?? 'quien usa la demo'}`} />
                 )}
                 <View>
                   <AppText>Hola,</AppText>
@@ -258,6 +276,7 @@ export default function Inicio() {
         <BottomNav active="inicio" onUnavailable={soon} onQr={() => router.push('/qr')} />
       </View>
       <CurrencySheet open={sheet} value={ccy} onSelect={setCcy} onClose={() => setSheet(false)} />
+      {knowing ? <KnowingOverlay color={beliColor} /> : null}
       {toast.node}
     </View>
   );
@@ -271,7 +290,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   avatar: { width: sizes.avatar, height: sizes.avatar, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.mintInk },
   beliBtn: { width: sizes.beliButton, height: sizes.beliButton, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', right: -2, top: -2, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, backgroundColor: colors.mint, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   dotText: { fontSize: 11, lineHeight: 14 },

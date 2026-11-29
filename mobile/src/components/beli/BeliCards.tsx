@@ -63,7 +63,7 @@ export function BeliCard({ card, world, onToast }: Props) {
         </View>
       );
     case 'plan':
-      return <PlanCard card={card} />;
+      return <PlanCard card={card} fx={world.fx.usdArsSell} />;
     case 'finding':
       return (
         <View style={styles.card}>
@@ -127,9 +127,12 @@ function SharedGoalCard({ goal, onToast }: { goal: SharedGoalT; onToast: (msg: s
 
   const act = async (kind: 'approve' | 'reject') => {
     if (kind === 'approve') {
+      // Ocupado desde antes del Face ID: un segundo toque no abre otra verificación.
+      setBusy(kind);
       const auth = await authenticate('Firmá el acuerdo con Lu y Cami');
       if (!auth.ok) {
-        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        setBusy(null);
+        onToast(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID.');
         return;
       }
     }
@@ -240,7 +243,7 @@ function SharedGoalCard({ goal, onToast }: { goal: SharedGoalT; onToast: (msg: s
       {showLog ? (
         <View style={styles.weekGoals}>
           {goal.log.map((m, i) => {
-            const mine = m.from.endsWith('Anto');
+            const mine = !/\b(Lu|Cami)$/.test(m.from); // la Beli de quien usa la demo
             return (
               <View key={i} style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleOther]}>
                 <AppText variant="caption" tone={mine ? 'mint' : 'muted'}>
@@ -392,9 +395,12 @@ function OperationCard({ op, onToast }: { op: Operation; onToast: (msg: string) 
 
   const act = async (kind: 'approve' | 'reject' | 'undo') => {
     if (kind === 'approve') {
+      // Ocupado desde antes del Face ID: un segundo toque no abre otra verificación ni aprueba dos veces.
+      setBusy(kind);
       const auth = await authenticate('Aprobá la operación de Beli');
       if (!auth.ok) {
-        if (auth.reason !== 'cancelled') onToast('No pude confirmar con Face ID.');
+        setBusy(null);
+        onToast(auth.reason === 'cancelled' ? 'No se confirmó con Face ID. Probá de nuevo.' : 'No pude confirmar con Face ID.');
         return;
       }
     }
@@ -523,7 +529,7 @@ function OffersCard({ card, world, onToast }: { card: Extract<Card, { type: 'off
   );
 }
 
-function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
+function PlanCard({ card, fx }: { card: Extract<Card, { type: 'plan' }>; fx: number }) {
   const router = useRouter();
   const color = card.health.level === 'ok' ? colors.mint : card.health.level === 'warn' ? colors.amber : colors.danger;
   const selected = card.plan.items.filter((i) => card.plan.selectedIds.includes(i.id));
@@ -536,7 +542,7 @@ function PlanCard({ card }: { card: Extract<Card, { type: 'plan' }> }) {
         </AppText>
       </View>
       <AppText variant="caption" tone="muted">
-        Sueldo propio: {usd(card.plan.salaryUsd)} por mes, en pesos
+        Sueldo propio: $ {formatNumber(Math.round((card.plan.salaryUsd * fx) / 1000) * 1000, 0)} por mes ({usd(card.plan.salaryUsd)})
       </AppText>
       {selected.map((i) => (
         <View key={i.id} style={styles.rowBetween}>
