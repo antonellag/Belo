@@ -148,7 +148,8 @@ async function open(name, { left, top, width, height }) {
     permissions: ['geolocation', 'microphone'],
     locale: 'es-AR',
     timezoneId: 'America/Argentina/Buenos_Aires',
-    args: [`--window-position=${left},${top}`, `--window-size=${width},${height}`, '--hide-crash-restore-bubble', '--no-default-browser-check', '--disable-infobars'],
+    // Sin el cartel de «¿Traducir esta página?» ni otros avisos de Chrome arriba de la grabación.
+    args: [`--window-position=${left},${top}`, `--window-size=${width},${height}`, '--lang=es-AR', '--disable-features=Translate,TranslateUI', '--hide-crash-restore-bubble', '--no-default-browser-check', '--disable-infobars', '--disable-notifications', '--no-first-run'],
     ignoreDefaultArgs: ['--enable-automation'],
   });
   await context.addInitScript(CURSOR);
@@ -202,7 +203,7 @@ function answerFor(text, options) {
   if (/monotribut/i.test(text)) return { one: pick(/categor[ií]a D/i) ?? options[0] };
   if (/mart[ií]n g[oó]mez/i.test(text)) return { one: pick(/alquiler/i) ?? options[0] };
   if (/cu[aá]les|ya no us[aá]s/i.test(text)) return { many: options.filter((o) => /duolingo|headspace/i.test(o)) };
-  if (/objetivo/i.test(text)) return { one: pick(/por ahora no/i) ?? options[0] };
+  if (/objetivo/i.test(text)) return { write: 'Quiero comprarme una notebook para trabajar' };
   if (/beli card/i.test(text)) return { one: pick(/s[ií], sumala/i) ?? options[0] };
   return { one: options[0] };
 }
@@ -282,7 +283,12 @@ async function main() {
       const a = answerFor(qText, options.map((o) => o.replace(/^✓\s*/, '').trim()));
       note(`Pregunta: ${qText.slice(0, 70)}…`);
       await wait(1600);
-      if (multi) {
+      if (a.write) {
+        // Respuesta con sus palabras: se escribe en el chat.
+        await type(p, p.getByLabel('Mensaje para Beli'), a.write);
+        await wait(500);
+        await p.keyboard.press('Enter');
+      } else if (multi) {
         const chosen = a.many?.length ? a.many : [options[0]];
         for (const o of chosen) {
           await go(p, checks.filter({ hasText: o }).first());
@@ -337,7 +343,16 @@ async function main() {
     }
     note('Beli anota la meta y busca el mejor precio');
     await beliReply(p, n).catch(() => undefined);
-    await wait(5000);
+    await wait(4500);
+    await scroll(p, 500);
+    await wait(2000);
+    // La meta queda en el plan: se muestra en «Tus metas».
+    await p.goto(`${URL}/plan`);
+    await p.getByText('Tus metas').waitFor({ timeout: 30_000 });
+    await wait(1200);
+    await go(p, p.getByText(/notebook/i).first(), { click: false });
+    note('La meta en el plan');
+    await wait(3000);
   }
 
   // ── 5. El momento WOW: llega un cobro ─────────────────────────────────────
@@ -357,7 +372,7 @@ async function main() {
     await beliReply(p, n, 180_000);
     await wait(1500);
     // Volver a la home y entrar a Beli tocando, como una persona.
-    await go(p, p.locator('[aria-label="Volver"]:visible').first(), { timeout: 5000 }).catch(() => undefined);
+    await go(p, p.locator('[aria-label="Volver"]:visible').first(), { timeout: 1500 }).catch(() => undefined);
     await wait(1500);
     if (!/\/inicio/.test(p.url())) await p.goto(`${URL}/inicio`);
     await go(p, p.getByRole('button', { name: 'Beli: ayuda y avisos' }));
