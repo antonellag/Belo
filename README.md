@@ -14,6 +14,8 @@ Beli es un agente financiero dentro de belo. Mira tu cuenta real, entiende cuán
 | **Pitch** (presentación web) | [belohackathon30x.vercel.app/presentacion](https://belohackathon30x.vercel.app/presentacion/) |
 | **Demo en video** | [youtu.be/Be6mLn5JolQ](https://youtu.be/Be6mLn5JolQ) |
 | **Diapositivas** | [belohackathon30x.vercel.app/diapositivas](https://belohackathon30x.vercel.app/diapositivas/) |
+| **Investigación** (Radar: mercado, belo y cómo validamos el problema) | [belohackathon30x.vercel.app/radar](https://belohackathon30x.vercel.app/radar/) |
+| **Artículo** (cómo se investigó, se descartó y se construyó) | [Hackathon 30X – Reto belo «Banca agéntica» (parte 2)](https://www.linkedin.com/pulse/hackathon-30x-reto-belo-banca-ag%C3%A9ntica-parte-2-antonella-gonzalez-lrstf/) |
 
 ## Qué hace la app
 
