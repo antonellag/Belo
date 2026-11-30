@@ -136,6 +136,10 @@ Beli puede trabajar con dos fuentes de datos, y se elige con una variable del se
 - `npm run check:belo` prueba el interruptor contra un MCP falso (sin red), y corre en cada PR.
 - Para mostrar la conexión real sin tocar la app, en Claude Code: `/belo-real` (lee la cuenta con el MCP autenticado, solo lectura).
 
+## Handover
+
+Para llevar Beli a producción (arquitectura, variables, pruebas, qué está simulado y qué hay que cambiar) está [HANDOVER.md](HANDOVER.md).
+
 ## Cómo contribuir
 
 Trabajamos con ramas y PRs chicos (uno por sección o funcionalidad), commits en formato *Conventional Commits* en español y chequeos automáticos en cada PR. Todo está en [CONTRIBUTING.md](CONTRIBUTING.md).
