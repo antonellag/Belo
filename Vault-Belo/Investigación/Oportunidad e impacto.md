@@ -1,11 +1,19 @@
 ---
 tags: [belo, investigacion, final]
-actualizado: 2026-11-30
+actualizado: 2026-12-01
 ---
 
 # Oportunidad e impacto para belo
 
 Datos para la presentación de la final: la oportunidad de mercado, la validación de la solución y cuánta plata le puede dar Beli a belo. Cada cifra tiene su fuente al final. Lo que es supuesto mío está marcado como supuesto.
+
+> [!important] Qué uso en la final (revisado el 1/12)
+> Después de ensayarlo, me quedo solo con lo que puedo defender:
+> - **Costo de la IA:** lo medido por consulta en las 20 pruebas, con Claude Opus 5.5 a precio de lista. Una charla con Beli cuesta unos USD 0,03, un cobro USD 0,06 (el código reparte y la IA escribe el porqué) y un pedido de Beli Air USD 0,01. Aprobar, rechazar y validar no usan IA. Saqué los USD 0,45 por usuario al mes, porque suponían un uso que no medí, y las bajas estimadas a 0,29, 0,20 y 0,12.
+> - **Impacto:** en la final no muestro números de impacto. El modelo de tres años quedó validado (corregí la tarjeta de 1 % a 0,5 %: USD 3,6 M, 10,1 M y 21,5 M), pero sigue dependiendo de adopción y márgenes que solo conoce belo. En su lugar, la presentación cierra con un roadmap funcional frente a Revolut: ver [[Revolut frente a Beli]].
+> - **Competencia:** Nubank lanzó Nu Global en septiembre de 2026, una cuenta en dólares y euros para más de 35 países, y Revolut llevó AIR a Europa. Por eso el hueco del mapa es «en Argentina», no «en el mundo».
+>
+> Lo que sigue en esta nota queda como trabajo de investigación, no como números de la presentación.
 
 ## 1. La oportunidad
 

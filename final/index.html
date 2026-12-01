@@ -102,7 +102,7 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 #posicion { padding: 56px 96px 64px; }
 .dots { position: absolute; top: 56px; right: 96px; display: flex; gap: 10px; z-index: 3; }
 .dots i { width: 12px; height: 12px; border-radius: 6px; background: var(--edge); transition: background .4s, width .4s; }
-#posicion[data-step="0"] .dots i:nth-child(1), #posicion[data-step="1"] .dots i:nth-child(2), #posicion[data-step="2"] .dots i:nth-child(3) { background: var(--mint); width: 32px; }
+#posicion[data-step="0"] .dots i:nth-child(1), #posicion[data-step="1"] .dots i:nth-child(2), #posicion[data-step="2"] .dots i:nth-child(3)  { background: var(--mint); width: 32px; }
 .map { position: relative; flex: 1; }
 .ax { position: absolute; background: var(--muted); }
 .ax.v { left: 50%; top: 7%; bottom: 7%; width: 3px; translate: -50% 0; }
@@ -122,12 +122,15 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 @keyframes beloPulse { 50% { box-shadow: 0 0 0 16px rgba(123, 77, 255, .1); } }
 .pl.belo small { color: #E6DDFF; }
 .pl.belo .with { display: none; }
-#posicion:not([data-step="0"]) .pl.belo { left: 80.4%; top: 19%; box-shadow: 0 0 0 10px rgba(43, 245, 180, .18), 0 30px 80px rgba(88, 24, 215, .6); animation: none; }
+#posicion:not([data-step="0"]) .pl.belo { left: 77%; top: 19%; box-shadow: 0 0 0 10px rgba(43, 245, 180, .18), 0 30px 80px rgba(88, 24, 215, .6); animation: none; }
 #posicion:not([data-step="0"]) .pl.belo .now { display: none; }
 #posicion:not([data-step="0"]) .pl.belo .with { display: block; }
 .ghost { position: absolute; left: 80.4%; top: 80.2%; translate: -50% -50%; padding: 12px 22px; border-radius: 999px; border: 2px dashed var(--dim); color: var(--dim); font-size: 23px; font-weight: 600; opacity: 0; transition: opacity .6s ease 1s; }
 #posicion:not([data-step="0"]) .ghost { opacity: .7; }
-.gapbox { position: absolute; left: 60.5%; top: 0; width: 39.5%; height: 33%; border: 2.5px dashed var(--mint); border-radius: 28px; background: rgba(43, 245, 180, .05); opacity: 0; transition: opacity .8s ease, background .8s ease; text-align: center; padding-top: 14px; }
+.pl.out { background: var(--bg2); border: 2px dashed #5C5868; }
+.maplegend { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 12px; font-size: 19px; color: var(--muted); }
+.maplegend i { width: 44px; height: 22px; border-radius: 999px; border: 2px dashed #5C5868; }
+.gapbox { position: absolute; left: 58%; top: 0; width: 42%; height: 42%; border: 2.5px dashed var(--mint); border-radius: 28px; background: rgba(43, 245, 180, .05); opacity: 0; transition: opacity .8s ease, background .8s ease; text-align: center; padding-top: 14px; }
 .on .gapbox { animation: gapIn .8s ease 1.4s both, gapGlow 2.6s ease-in-out 2.2s infinite; }
 @keyframes gapIn { to { opacity: .85; } }
 #posicion[data-step="2"] .gapbox { opacity: 1; border-width: 3px; background: rgba(43, 245, 180, .12); }
@@ -145,20 +148,6 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .stat .unit { display: block; font-size: 26px; font-weight: 700; letter-spacing: 0; color: var(--ink); margin-top: 10px; }
 .stat .what { font-size: 27px; line-height: 1.35; color: var(--ink); }
 .stat .src { margin-top: auto; }
-
-/* ---------- El caso: funciones ---------- */
-.split { display: flex; gap: 72px; align-items: center; flex: 1; }
-.split .text { flex: 1; display: flex; flex-direction: column; gap: 28px; }
-.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
-.fcard { background: var(--card); border: 1px solid var(--edge); border-radius: 30px; padding: 30px 34px; display: flex; flex-direction: column; gap: 12px; }
-.fcard h3 { font-size: 32px; }
-.fcard p { font-size: 23px; line-height: 1.35; }
-.num { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--mint); color: var(--mint-ink); font-size: 26px; font-weight: 800; flex: none; }
-.phone { position: relative; width: 340px; height: 736px; border-radius: 48px; overflow: hidden; border: 8px solid #26232F; box-shadow: 0 40px 100px rgba(0, 0, 0, .55); flex: none; }
-.phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.phone .scan { position: absolute; left: 0; right: 0; height: 120px; background: linear-gradient(to bottom, transparent, rgba(43, 245, 180, .28), transparent); top: -120px; }
-.on .phone .scan { animation: scan 2.6s ease-in-out .6s 2 both; }
-@keyframes scan { to { top: 100%; } }
 
 /* ---------- Lo que ya existe ---------- */
 .mkt { margin-top: 40px; border-collapse: separate; border-spacing: 0; }
@@ -257,38 +246,112 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .er.go .vl { opacity: 1; }
 .er.last .vl { color: var(--mint); }
 
-/* ---------- Impacto ---------- */
-.impact { display: flex; gap: 64px; margin-top: 40px; flex: 1; }
-.cols3 { flex: 1; position: relative; background: var(--card); border: 1px solid var(--edge); border-radius: 36px; padding: 70px 72px 30px; display: flex; flex-direction: column; }
-.yrs { flex: 1; display: flex; gap: 72px; align-items: flex-end; border-bottom: 2px solid var(--edge); padding: 0 24px; }
-.yr { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; position: relative; }
-.yr i { display: block; height: 0; transition: height 1s var(--ease); }
-.yr i:last-of-type { border-radius: 14px 14px 0 0; }
-.yr .tot { position: absolute; left: 50%; translate: -50% 0; font-size: 34px; font-weight: 800; white-space: nowrap; opacity: 0; transition: opacity .5s ease, bottom 1s var(--ease); bottom: 0; }
-.yr.go .tot { opacity: 1; }
-.yr .tot.mint { font-size: 44px; }
-.yl { display: flex; gap: 72px; padding: 16px 24px 0; }
-.yl span { flex: 1; text-align: center; font-size: 22px; color: var(--muted); font-weight: 600; }
-.kinds { display: flex; gap: 28px; margin-top: 22px; flex-wrap: wrap; }
-.kinds span { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; color: var(--muted); }
-.kinds i { width: 18px; height: 18px; border-radius: 5px; }
-.notes { width: 480px; display: flex; flex-direction: column; gap: 24px; }
+.levers { margin: 6px 0 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+.levers li { font-size: 23px; line-height: 1.35; color: var(--ink); }
 
-/* ---------- Nueva era ---------- */
-.hub { position: relative; flex: 1; margin-top: 10px; }
-.hub svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hub .spoke { stroke: var(--violet2); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .8; }
-.on .hub .spoke { animation: draw .8s var(--ease) both; animation-delay: calc(var(--d) * 1ms); }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-.core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.core::before { content: ''; position: absolute; left: 50%; top: 42%; width: 300px; height: 300px; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(43, 245, 180, .45); opacity: 0; }
-.on .core::before { animation: ringOut 2.4s ease-out 2.6s infinite; }
-@keyframes ringOut { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
-.core b { font-size: 34px; }
-.node { position: absolute; translate: -50% -50%; padding: 20px 28px; border-radius: 26px; background: var(--card); border: 1px solid var(--edge); text-align: center; min-width: 270px; white-space: nowrap; }
-.node b { display: block; font-size: 28px; }
-.node span { display: block; font-size: 19px; color: var(--muted); margin-top: 4px; }
-.brain { align-self: center; display: flex; align-items: center; gap: 22px; padding: 22px 40px; border-radius: 999px; background: var(--violet); font-size: 30px; font-weight: 700; }
+/* ---------- El belo que viene: radar frente a Revolut ---------- */
+#viene { padding: 56px 96px 60px; }
+#viene h2 { font-size: 56px; }
+.rdgrid { display: grid; grid-template-columns: 340px minmax(0, 1fr) 390px; gap: 20px; flex: 1; min-height: 0; align-items: center; margin-top: 10px; }
+.rcenter { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; }
+.radar { width: 100%; flex: 1; min-height: 0; overflow: visible; }
+.radar .ring { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.radar .ring:last-child { fill: rgba(255, 255, 255, .015); }
+.radar .spoke2 { stroke: var(--edge); stroke-width: 1.5; }
+.radar .labels text { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.radar .shape { transform-box: view-box; transform-origin: 0 0; opacity: 0; transform: scale(.2); transition: opacity .6s ease, transform 1s var(--ease); }
+.radar .shape polygon { stroke-width: 4; stroke-linejoin: round; }
+.radar .rev polygon { fill: rgba(199, 160, 255, .16); stroke: var(--lilac); }
+.radar .rev .d { fill: var(--lilac); }
+.radar .hoy polygon { fill: rgba(255, 255, 255, .05); stroke: #8E8A9A; stroke-dasharray: 10 8; }
+.radar .hoy .d { fill: #8E8A9A; }
+.radar .beli polygon { fill: rgba(43, 245, 180, .16); stroke: var(--mint); }
+.radar .beli .d { fill: var(--mint); }
+#viene.on .radar .rev { opacity: 1; transform: none; transition-delay: .5s; }
+#viene:is([data-step="1"], [data-step="2"]) .radar .hoy { opacity: 1; transform: none; }
+#viene[data-step="2"] .radar .beli { opacity: 1; transform: none; }
+#viene[data-step="2"] .radar .rev { opacity: .75; }
+#viene[data-step="2"] .radar .hoy { opacity: .45; }
+.rlegend { display: flex; gap: 28px; font-size: 19px; color: var(--muted); }
+.rlegend span { display: inline-flex; align-items: center; gap: 10px; transition: opacity .5s; }
+.rlegend i { width: 30px; height: 0; border-top: 4px solid; border-radius: 2px; }
+.rlegend .lr i { border-color: var(--lilac); }
+.rlegend .lh i { border-top-style: dashed; border-color: #8E8A9A; }
+.rlegend .lb i { border-color: var(--mint); }
+#viene[data-step="0"] .rlegend :is(.lh, .lb), #viene[data-step="1"] .rlegend .lb { opacity: .25; }
+.rside { background: var(--card); border: 1px solid var(--edge); border-radius: 30px; padding: 28px 28px; display: flex; flex-direction: column; gap: 14px; transition: opacity .6s, border-color .6s; }
+.rside .rk { font-size: 20px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.rside ul, .rside ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+.rside li { font-size: 22px; line-height: 1.3; color: var(--ink); }
+.rside.left li::marker { color: var(--lilac); }
+.rside.right li::marker { color: var(--mint); font-weight: 800; }
+.rnote { font-size: 18px; line-height: 1.4; color: var(--muted); margin: 4px 0 0; }
+.rside.right { opacity: 0; transform: translateX(30px); transition: opacity .7s ease .9s, transform .7s var(--ease) .9s; }
+#viene[data-step="2"] .rside.right { opacity: 1; transform: none; border-color: rgba(43, 245, 180, .45); }
+#viene[data-step="2"] .rside.left { opacity: .7; }
+.rsrc { position: absolute; left: 96px; bottom: 22px; }
+#viene[data-step="0"] .dots i:nth-child(1), #viene[data-step="1"] .dots i:nth-child(2), #viene[data-step="2"] .dots i:nth-child(3) { background: var(--mint); width: 32px; }
+
+/* ---------- Antes y después ---------- */
+.ba { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 30px; flex: 1; }
+.bap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.bap b { font-size: 32px; margin-top: 8px; }
+.bap p { font-size: 22px; line-height: 1.4; margin: 0; color: var(--muted); }
+.phones { position: relative; width: 430px; height: 520px; }
+.ph { position: absolute; margin: 0; width: 215px; }
+.ph img { display: block; width: 100%; border-radius: 26px; border: 3px solid var(--edge); box-shadow: 0 30px 60px rgba(0, 0, 0, .55); }
+.ph figcaption { position: absolute; top: -18px; left: 50%; translate: -50% 0; padding: 6px 16px; border-radius: 999px; font-size: 17px; font-weight: 700; background: var(--card2); border: 1px solid var(--edge); white-space: nowrap; }
+.ph.hoy { left: 22px; top: 40px; rotate: -5deg; }
+.ph.con { right: 22px; top: 8px; rotate: 4deg; opacity: 0; }
+.ph.con figcaption { background: var(--mint); color: var(--mint-ink); border-color: var(--mint); }
+.on .ph.con { animation: conIn .9s var(--ease) both; animation-delay: calc(var(--x) * 1ms); }
+@keyframes conIn { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
+.on .ph.hoy img { animation: hoyDim .7s ease both; animation-delay: calc(var(--x) * 1ms); }
+@keyframes hoyDim { to { filter: brightness(.62) saturate(.7); } }
+
+/* ---------- Beli te conoce: una función resaltada por vez ---------- */
+#deck > section[data-focus] .fx { transition: border-color .5s, box-shadow .5s, filter .5s; }
+section[data-focus] .fx.isfocus { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint), 0 0 70px rgba(43, 245, 180, .16); }
+section[data-focus] .fx:not(.isfocus) { filter: brightness(.45) saturate(.5); }
+.again .rise { animation: none !important; opacity: 1; transform: none; }
+.on.again .trio .fx.isfocus { animation: focusPop .8s var(--ease) .15s both !important; }
+@keyframes focusPop { from { transform: scale(.95); } 60% { transform: scale(1.03); } to { transform: none; } }
+
+/* ---------- Así se ve: capturas que avanzan solas ---------- */
+.dm { display: flex; gap: 90px; align-items: center; flex: 1; margin-top: 6px; padding-bottom: 40px; }
+.steps { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: st; }
+.steps li { display: flex; gap: 22px; align-items: center; font-size: 30px; line-height: 1.3; color: var(--dim); padding: 16px 26px; border-radius: 24px; border: 1px solid transparent; cursor: pointer; transition: color .4s, background .4s, border-color .4s; }
+.steps li i { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--edge); display: grid; place-items: center; font-style: normal; font-size: 20px; font-weight: 800; counter-increment: st; transition: background .4s, border-color .4s, color .4s; }
+.steps li i::before { content: counter(st); }
+.steps li.done { color: var(--muted); }
+.steps li.done i { background: var(--card2); }
+.steps li.now { color: var(--ink); background: var(--card); border-color: var(--edge); }
+.steps li.now i { background: var(--mint); border-color: var(--mint); color: var(--mint-ink); }
+.phs { display: flex; gap: 40px; }
+.phw { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.phw > span { font-size: 20px; font-weight: 700; color: var(--lilac); }
+.phone { position: relative; box-sizing: content-box; width: 322px; height: 697px; flex: none; border-radius: 46px; border: 10px solid #26232F; background: #000; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, .6), 0 0 0 1px #3A3646; transition: box-shadow .5s; }
+.dm.two .phone { width: 296px; height: 641px; }
+.phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .55s ease; }
+.phone img.vis { opacity: 1; }
+.phone.ping { box-shadow: 0 40px 90px rgba(0, 0, 0, .6), 0 0 0 4px var(--mint); }
+
+/* ---------- Cómo está hecha ---------- */
+.flow { display: flex; align-items: stretch; gap: 18px; margin-top: 36px; }
+.flow > div { flex: 1; background: var(--card); border: 1px solid var(--edge); border-radius: 26px; padding: 22px 26px; display: flex; flex-direction: column; gap: 6px; }
+.flow > div.hl { border-color: var(--violet2); background: rgba(123, 77, 255, .14); }
+.flow b { font-size: 28px; }
+.flow span { font-size: 19px; color: var(--muted); line-height: 1.3; }
+.flow > i { align-self: center; font-style: normal; font-size: 32px; color: var(--dim); }
+.tcols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 28px; margin-bottom: 44px; flex: 1; }
+.tcol { background: var(--card); border: 1px solid var(--edge); border-radius: 32px; padding: 28px 38px; }
+.tcol.todo { border-color: rgba(255, 193, 94, .35); }
+.tcol h3 { font-size: 34px; margin: 0 0 22px; }
+.tcol ul, .tcol ol { margin: 0; padding-left: 30px; display: flex; flex-direction: column; gap: 16px; }
+.tcol li { font-size: 26px; line-height: 1.35; color: var(--ink); }
+.tcol li em { font-style: normal; font-size: 16px; font-weight: 700; color: var(--amber); margin-left: 8px; white-space: nowrap; border: 1px solid rgba(255, 193, 94, .4); border-radius: 999px; padding: 2px 10px; }
+.amber { color: var(--amber); }
+.notes { width: 480px; display: flex; flex-direction: column; gap: 24px; }
 
 /* ---------- Fin y cierre ---------- */
 #fin { align-items: center; justify-content: center; text-align: center; }
@@ -328,52 +391,11 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 #gracias .sign img { width: 96px; height: 54px; object-fit: contain; }
 
 /* ---------- Anexo ---------- */
-.annex-tag { display: inline-block; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--edge); font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 14px; vertical-align: middle; }
-.seals { display: flex; gap: 40px; margin-top: 70px; }
-.seal { flex: 1; aspect-ratio: 1; max-height: 500px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2A2635, var(--card)); border: 2px solid var(--edge); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: 48px; position: relative; }
-.seal::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 2px dashed rgba(43, 245, 180, .35); }
-.on .seal::after { animation: spin 26s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.seal .v { font-size: 80px; white-space: nowrap; font-weight: 800; letter-spacing: -4px; color: var(--mint); line-height: 1; font-variant-numeric: tabular-nums; }
-.seal .k { font-size: 26px; color: var(--ink); line-height: 1.3; font-weight: 600; }
-.value { display: flex; gap: 72px; margin-top: 56px; align-items: center; flex: 1; }
-.value .left { width: 640px; }
-.value .huge { font-size: 196px; font-weight: 800; letter-spacing: -8px; line-height: .9; color: var(--mint); font-variant-numeric: tabular-nums; }
-.value .per { font-size: 32px; color: var(--ink); margin-top: 16px; }
-.value .right { flex: 1; display: flex; flex-direction: column; gap: 28px; }
-.stack { display: flex; height: 92px; border-radius: 24px; overflow: hidden; background: var(--card2); }
-.stack i { display: block; height: 100%; width: 0; transition: width 1.1s var(--ease); }
-.parts { display: flex; flex-direction: column; gap: 18px; }
-.part { display: flex; align-items: baseline; gap: 18px; font-size: 28px; color: var(--ink); }
-.part i { width: 22px; height: 22px; border-radius: 6px; flex: none; translate: 0 2px; }
-.part b { width: 150px; flex: none; font-size: 32px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.part span { color: var(--muted); }
-.ia { display: inline-flex; align-items: center; gap: 14px; align-self: flex-start; padding: 14px 26px; border-radius: 999px; border: 1px solid var(--edge); background: var(--card); font-size: 26px; font-weight: 600; }
-.road { position: relative; margin-top: 70px; height: 560px; }
-.track { position: absolute; left: 90px; right: 90px; top: 64px; height: 4px; background: var(--edge); border-radius: 2px; }
-.track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet2), var(--mint)); border-radius: 2px; transition: width 4.6s linear; }
-.runner { position: absolute; top: 64px; left: 90px; translate: -50% -50%; transition: left 4.6s linear; z-index: 2; }
-.stops { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-.stop { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; opacity: .35; transition: opacity .6s ease; }
-.stop.lit { opacity: 1; }
-.stop .nd { width: 128px; height: 128px; border-radius: 50%; background: var(--card); border: 2px solid var(--edge); display: grid; place-items: center; transition: border-color .6s, box-shadow .6s, background .6s; }
-.stop.lit .nd { border-color: var(--mint); box-shadow: 0 0 0 10px rgba(43, 245, 180, .1); background: var(--card2); }
-.stop .nd svg { width: 56px; height: 56px; }
-.stop h3 { font-size: 30px; }
-.stop .when { font-size: 20px; font-weight: 700; color: var(--mint); text-transform: uppercase; letter-spacing: .08em; }
-.stop p { font-size: 21px; line-height: 1.35; }
-.has { margin-top: 4px; padding: 12px 18px; border-radius: 16px; background: rgba(43, 245, 180, .08); border: 1px solid rgba(43, 245, 180, .3); font-size: 18px; color: var(--ink); line-height: 1.35; }
-.has b { color: var(--mint); }
 table { border-collapse: collapse; width: 100%; font-size: 23px; }
 th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--edge); }
 th { color: var(--muted); font-weight: 600; font-size: 20px; }
 td { color: var(--ink); }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 40px; }
-.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
-.facts li { font-size: 22px; line-height: 1.4; color: var(--muted); padding-left: 22px; position: relative; }
-.facts li::before { content: ''; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; border-radius: 4px; background: var(--mint); }
-.facts b { color: var(--ink); }
 .srcs { columns: 2; column-gap: 64px; margin-top: 36px; padding: 0; list-style: none; }
 .srcs li { break-inside: avoid; font-size: 20px; line-height: 1.4; color: var(--muted); margin-bottom: 14px; }
 .srcs b { color: var(--ink); font-weight: 600; }
@@ -428,17 +450,18 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
     <span class="axl b">IA para la persona (−)</span>
     <span class="axl l">Multimoneda (−)</span>
     <span class="axl r">Multimoneda (+)</span>
-    <div class="gapbox"><span>El hueco</span><small>IA que te conoce + varias monedas: nadie lo ocupa</small></div>
-    <div class="pl other" style="left:31%; top:22.3%; --d:400">Mercado Pago<small>Asistente que ejecuta, en pesos</small></div>
-    <div class="pl other" style="left:44.3%; top:34%; --d:550">Nubank<small>Banquero privado con IA · Brasil</small></div>
-    <div class="pl other" style="left:80%; top:42%; --d:700">Revolut<small>Su asistente, solo en Reino Unido</small></div>
-    <div class="pl other" style="left:17.7%; top:34%; --d:850">Cleo<small>Coach afuera de tu cuenta</small></div>
-    <div class="pl other" style="left:32.9%; top:44.5%; --d:1000">Ualá<small>Atención y vencimientos</small></div>
-    <div class="pl other" style="left:31%; top:64.7%; --d:1150">Naranja X<small>IA interna: riesgo y fraude</small></div>
+    <div class="gapbox"><span>El hueco en Argentina</span><small>IA que te conoce + muchas monedas. Afuera, los grandes ya van para ahí.</small></div>
+    <div class="pl other" style="left:38%; top:20%; --d:400">Mercado Pago<small>Asistente que ejecuta · pesos y dólares</small></div>
+    <div class="pl other out" style="left:67%; top:40%; --d:550">Nubank<small>IA que ejecuta · cuenta global desde sep. 2026</small></div>
+    <div class="pl other out" style="left:86%; top:33%; --d:700">Revolut<small>Asistente en Europa · llega en 2027</small></div>
+    <div class="pl other out" style="left:14%; top:30%; --d:850">Cleo<small>Coach con IA · solo dólares o libras</small></div>
+    <div class="pl other" style="left:40%; top:42%; --d:1000">Ualá<small>Pesos, dólares y cripto · IA que sugiere</small></div>
+    <div class="pl other" style="left:36%; top:64%; --d:1150">Naranja X<small>Pesos y dólares · IA interna</small></div>
     <span class="ghost" aria-hidden="true">belo hoy</span>
-    <div class="pl belo" id="beloPill"><span class="now">belo hoy<small>Varias monedas y cripto · sin IA en la app</small></span><span class="with">belo + Beli<small>El agente que te conoce, adentro de la app</small></span></div>
+    <div class="pl belo" id="beloPill"><span class="now">belo hoy<small>Muchas monedas y cripto · sin IA en la app</small></span><span class="with">belo + Beli<small>El agente que te conoce, adentro de la app</small></span></div>
+    <div class="maplegend fade" style="--d:1300"><i></i>No opera en Argentina</div>
   </div>
-  <p class="src mapsrc">Posiciones orientativas según el Radar agéntico belo</p>
+  <p class="src mapsrc">Posiciones orientativas · Radar agéntico belo y anuncios, dic. 2026</p>
 </section>
 
 <!-- 3 · Tendencias globales -->
@@ -471,7 +494,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
       <p class="src">EY, 18.000 personas en 23 países, 2026</p>
     </div>
   </div>
-  <div class="foot rise" style="--d:1800"><span>Personas, comercios y empresas ya se cruzan todos los días, entre monedas y países.</span><span>Más datos en el anexo</span></div>
+  <div class="foot rise" style="--d:1800"><span>Personas, comercios y empresas ya se cruzan todos los días, entre monedas y países.</span><span>Fuentes en el anexo</span></div>
 </section>
 
 <!-- 4 · Lo que ya existe en el mercado -->
@@ -492,8 +515,28 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div class="foot"><span>Lo que ya existe, según el Radar agéntico belo. Lo que no tiene nadie es el diferencial.</span><span></span></div>
 </section>
 
+<!-- Antes y después -->
+<section id="antes">
+  <p class="eyebrow rise">Lo que cambia</p>
+  <h2 class="rise" style="--d:120">De una app que usás a una app <span class="mint">que te conoce</span>.</h2>
+  <div class="ba">
+    <div class="bap rise" style="--d:300; --x:1500">
+      <div class="phones"><figure class="ph hoy"><img src="img/app/hoy-inicio.jpg" alt="Inicio de belo hoy"><figcaption>Hoy</figcaption></figure><figure class="ph con"><img src="img/app/cmp-inicio.jpg" alt="Inicio de belo con Beli"><figcaption>Con Beli</figcaption></figure></div>
+      <b>Inicio</b><p>Hoy, saldos por moneda y atajos.<br><span class="mint">Con Beli, te avisa qué encontró en tu cuenta.</span></p>
+    </div>
+    <div class="bap rise" style="--d:450; --x:2300">
+      <div class="phones"><figure class="ph hoy"><img src="img/app/hoy-alcancia.jpg" alt="Mis alcancías en belo hoy"><figcaption>Hoy</figcaption></figure><figure class="ph con"><img src="img/app/cmp-plan.jpg" alt="El plan de Beli"><figcaption>Con Beli</figcaption></figure></div>
+      <b>Ahorro</b><p>Hoy, alcancías que configurás vos.<br><span class="mint">Con Beli, un plan que te propone ella.</span></p>
+    </div>
+    <div class="bap rise" style="--d:600; --x:3100">
+      <div class="phones"><figure class="ph hoy"><img src="img/app/hoy-air.jpg" alt="belo air hoy"><figcaption>Hoy</figcaption></figure><figure class="ph con"><img src="img/app/air-3-propuesta.jpg" alt="Beli Air con un pedido"><figcaption>Con Beli</figcaption></figure></div>
+      <b>belo air</b><p>Hoy, acercás el celular y mandás plata.<br><span class="mint">Con Beli, le pedís y ella arma todo.</span></p>
+    </div>
+  </div>
+</section>
+
 <!-- 5 · Beli te conoce -->
-<section id="conoce">
+<section id="conoce" class="alt" data-focus="1">
   <p class="eyebrow rise">La solución</p>
   <h2 class="rise" style="--d:120">Beli te conoce, seas persona o empresa.</h2>
   <div class="who-chips rise" style="--d:300"><span class="chip">Persona</span><span class="chip">Empresa</span><span class="arrow" style="font-size:26px; color:var(--dim);">→</span><span class="chip hot">El ejemplo: quien cobra de afuera</span></div>
@@ -519,6 +562,16 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   </div>
 </section>
 
+<section id="vasistente" class="demo">
+  <p class="eyebrow rise">Beli asistente · así se ve</p>
+  <h2 class="rise" style="--d:120">Reconoce tu cuenta y <span class="mint">te propone el plan</span>.</h2>
+  <div class="dm">
+    <ol class="steps rise" style="--d:300"><li data-a="hola"><i></i><span>Conocés a Beli: qué hace y cuáles son sus reglas.</span></li><li data-a="inicio"><i></i><span>Lee tu cuenta sola y te avisa en el inicio.</span></li><li data-a="diagnostico"><i></i><span>Te muestra lo que encontró: cobros, gastos y suscripciones.</span></li><li data-a="preguntas"><i></i><span>Lo que no puede ver, te lo pregunta.</span></li><li data-a="plan"><i></i><span>Arma tu plan, y lo activás vos.</span></li></ol>
+    <div class="phs"><div class="phw"><div class="phone a"></div></div></div>
+  </div>
+  <div class="foot"><span>Capturas de la app publicada: belo-tau.vercel.app</span><span></span></div>
+</section>
+
 <!-- 5 · El sueldo -->
 <section id="sueldo" class="alt">
   <p class="eyebrow rise">El plan</p>
@@ -540,6 +593,65 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div class="foot"><span>Cobros reales de Anto, de mayo a octubre. El sueldo es un ejemplo del plan.</span><span></span></div>
 </section>
 
+<section id="conoce2" data-from="conoce" data-focus="2"></section>
+
+<section id="vcard" class="demo">
+  <p class="eyebrow rise">Beli Card · así se ve</p>
+  <h2 class="rise" style="--d:120">El poder de Beli: <span class="mint">ejecuta el plan, con límites</span>.</h2>
+  <div class="dm">
+    <ol class="steps rise" style="--d:300"><li data-a="cmp-plan"><i></i><span>Activás el plan y la Beli Card queda con su límite.</span></li><li data-a="cobro"><i></i><span>Llega un cobro y Beli lo reparte según el plan.</span></li><li data-a="aprobacion"><i></i><span>Lo que supera tu límite espera tu OK con Face ID.</span></li><li data-a="alcancia"><i></i><span>Tus metas y reservas se van llenando solas.</span></li></ol>
+    <div class="phs"><div class="phw"><div class="phone a"></div></div></div>
+  </div>
+  <div class="foot"><span>Capturas de la app publicada: belo-tau.vercel.app</span><span></span></div>
+</section>
+
+<section id="conoce3" data-from="conoce" data-focus="3"></section>
+
+<section id="vair" class="demo">
+  <p class="eyebrow rise">Beli Air · así se ve</p>
+  <h2 class="rise" style="--d:120">Una tarea, resuelta <span class="mint">entre dos cuentas</span>.</h2>
+  <div class="dm two">
+    <ol class="steps rise" style="--d:300"><li data-a="air-2-pedido" data-b="air-8-juan-pagado"><i></i><span>Le pedís: «Dividí la cena de $ 60.000».</span></li><li data-a="air-3-propuesta"><i></i><span>Beli entiende el pedido.</span></li><li data-a="air-5-elegido"><i></i><span>Encuentra a Juan cerca, por ubicación.</span></li><li data-a="air-6-resumen"><i></i><span>Arma la cuenta: $ 30.000 cada uno.</span></li><li data-b="air-7-juan-pedido"><i></i><span>A Juan le llega el pedido y lo paga con Face ID.</span></li><li data-a="air-9-anto-listo" data-b="air-8-juan-pagado"><i></i><span>Listo: cada uno movió su propia plata.</span></li></ol>
+    <div class="phs"><div class="phw"><span>Mi celular</span><div class="phone a"></div></div><div class="phw"><span>El celular de Juan</span><div class="phone b"></div></div></div>
+  </div>
+  <div class="foot"><span>Capturas de la app publicada: belo-tau.vercel.app</span><span></span></div>
+</section>
+
+<!-- Cómo está hecha -->
+<section id="tecnica" class="alt">
+  <p class="eyebrow rise">Cómo está hecha</p>
+  <h2 class="rise" style="--d:120">Ya lee la cuenta real. <span class="mint">Para operar, falta esto</span>.</h2>
+  <div class="flow rise" style="--d:300">
+    <div><b>App</b><span>Expo + React Native: iPhone, Android y web</span></div><i>→</i>
+    <div><b>API</b><span>Funciones en Vercel</span></div><i>→</i>
+    <div class="hl"><b>Beli</b><span>Claude propone · un motor de reglas decide</span></div><i>→</i>
+    <div><b>MCP de belo</b><span>La cuenta real, solo lectura</span></div>
+  </div>
+  <div class="tcols">
+    <div class="tcol rise" style="--d:500">
+      <h3><span class="mint">✓</span> Ya funciona</h3>
+      <ul>
+        <li>Lee saldos y movimientos reales por el MCP de belo.</li>
+        <li>La IA nunca calcula montos: el código hace cada cuenta y valida los límites.</li>
+        <li>Beli Air entre dos celulares reales, por ubicación o belotag.</li>
+        <li>Face ID con la biometría del teléfono.</li>
+        <li>20 pruebas automáticas: seguridad, no inventar, cuentas exactas y control humano.</li>
+      </ul>
+    </div>
+    <div class="tcol todo rise" style="--d:700">
+      <h3><span class="amber">→</span> Falta, en este orden</h3>
+      <ol>
+        <li>Que cada persona entre con su cuenta de belo. <em>Depende de belo</em></li>
+        <li>Permiso para operar: cada operación, aprobada en belo. <em>Depende de belo</em></li>
+        <li>Que los avisos (un cobro, un vencimiento) lleguen desde belo.</li>
+        <li>Guardar el plan de cada persona en el servidor.</li>
+        <li>Frenar órdenes escondidas en tickets y documentos.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>Por la consigna, hoy no sale plata real a belo.</span><span>El detalle, en el handover del repo</span></div>
+</section>
+
 <!-- 6 · Lo que exploré y descarté -->
 <section id="caminos">
   <p class="eyebrow rise">Lo que descarté</p>
@@ -558,69 +670,45 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div class="foot"><span>Ideas que hoy se están probando en banca agéntica. Todas suman, pero sacan a la gente de belo o le piden trabajo.</span><span></span></div>
 </section>
 
-<!-- 7 · Eficiencia -->
-<section id="eficiencia" class="alt">
-  <p class="eyebrow rise">Sólida y mejorable</p>
-  <h2 class="rise" style="--d:120">Hoy ya funciona. Y puede ser <span class="mint">más barata y mejor</span>.</h2>
-  <div class="effwrap">
-    <div class="eff" id="eff">
-      <div class="er rise" style="--d:300"><span class="lb">Hoy, medido en las pruebas<small>Las cuentas de plata ya las hace el código</small></span><span class="tr"><i data-w="100"></i></span><span class="vl">USD 0,45</span></div>
-      <div class="er rise" style="--d:400"><span class="lb">Automatizar los pedidos frecuentes<small>Reglas y respuestas listas, sin IA</small></span><span class="tr"><i data-w="65"></i></span><span class="vl">USD 0,29</span></div>
-      <div class="er rise" style="--d:500"><span class="lb">RAG: solo el contexto necesario<small>De tu cuenta y de la ayuda de belo</small></span><span class="tr"><i data-w="45.5"></i></span><span class="vl">USD 0,20</span></div>
-      <div class="er last rise" style="--d:600"><span class="lb">Caché y un modelo según el pedido<small>Lo simple, a un modelo más chico</small></span><span class="tr"><i data-w="27.3"></i></span><span class="vl">USD 0,12</span></div>
-      <p class="src rise" style="--d:700">Costo de la IA por usuario activo al mes. Los pasos siguientes son una estimación.</p>
+<!-- 9 · El belo que viene: frente a Revolut -->
+<section id="viene" class="alt" data-steps="3">
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="eyebrow rise">El belo que viene · frente a Revolut</p>
+  <h2 class="rise" style="--d:120">Igualar lo básico, <span class="mint">ganar donde no hay nadie</span>.</h2>
+  <div class="rdgrid">
+    <div class="rside left">
+      <span class="rk lilac">Donde Revolut está adelante</span>
+      <ul>
+        <li>Es banco, con depósitos garantizados</li>
+        <li>Acciones, ETFs y más de 30 monedas</li>
+        <li>Tarjetas virtuales desechables</li>
+        <li>AIR, su asistente, en Europa</li>
+      </ul>
+      <p class="rnote">Llega a Argentina en 2027: esa es la ventana.</p>
     </div>
-    <div class="notes">
-      <div class="box rise" style="--d:2600"><span class="k">La IA sobre lo que genera cada usuario</span><span class="v">3 % → <span class="mint">1 %</span></span></div>
-      <div class="box rise" style="--d:2900"><span class="k">Y responde mejor</span><p style="font-size:24px; color:var(--ink);">Con la ayuda de belo como contexto, contesta sobre belo con precisión y le saca consultas al soporte.</p></div>
+    <div class="rcenter">
+      <svg class="radar" viewBox="-470 -318 940 646" role="img" aria-label="Radar de funciones: Revolut, belo hoy y belo con Beli, en ocho ejes.">
+        <g class="grid"><polygon class="ring" points="0.0,-50.0 35.4,-35.4 50.0,0.0 35.4,35.4 0.0,50.0 -35.4,35.4 -50.0,0.0 -35.4,-35.4"/><polygon class="ring" points="0.0,-100.0 70.7,-70.7 100.0,0.0 70.7,70.7 0.0,100.0 -70.7,70.7 -100.0,0.0 -70.7,-70.7"/><polygon class="ring" points="0.0,-150.0 106.1,-106.1 150.0,0.0 106.1,106.1 0.0,150.0 -106.1,106.1 -150.0,0.0 -106.1,-106.1"/><polygon class="ring" points="0.0,-200.0 141.4,-141.4 200.0,0.0 141.4,141.4 0.0,200.0 -141.4,141.4 -200.0,0.0 -141.4,-141.4"/><polygon class="ring" points="0.0,-250.0 176.8,-176.8 250.0,0.0 176.8,176.8 0.0,250.0 -176.8,176.8 -250.0,0.0 -176.8,-176.8"/><line class="spoke2" x1="0" y1="0" x2="0.0" y2="-250.0"/><line class="spoke2" x1="0" y1="0" x2="176.8" y2="-176.8"/><line class="spoke2" x1="0" y1="0" x2="250.0" y2="0.0"/><line class="spoke2" x1="0" y1="0" x2="176.8" y2="176.8"/><line class="spoke2" x1="0" y1="0" x2="0.0" y2="250.0"/><line class="spoke2" x1="0" y1="0" x2="-176.8" y2="176.8"/><line class="spoke2" x1="0" y1="0" x2="-250.0" y2="0.0"/><line class="spoke2" x1="0" y1="0" x2="-176.8" y2="-176.8"/></g>
+        <g class="labels"><text x="0.0" y="-283.5" text-anchor="middle">Asistente con IA</text><text x="196.2" y="-188.2" text-anchor="start">Plan que te conoce</text><text x="277.5" y="8.0" text-anchor="start">Agente que paga</text><text x="196.2" y="204.2" text-anchor="start">Gastos compartidos</text><text x="0.0" y="299.5" text-anchor="middle">Conexión con empresas</text><text x="-196.2" y="204.2" text-anchor="end">Pagar en la región</text><text x="-277.5" y="8.0" text-anchor="end">Monedas y cripto</text><text x="-196.2" y="-188.2" text-anchor="end">Banco e inversiones</text></g>
+        <g class="shape rev"><polygon points="0.0,-200.0 70.7,-70.7 50.0,0.0 141.4,141.4 0.0,100.0 -70.7,70.7 -250.0,0.0 -176.8,-176.8"/><circle class="d" cx="0.0" cy="-200.0" r="7"/><circle class="d" cx="70.7" cy="-70.7" r="7"/><circle class="d" cx="50.0" cy="0.0" r="7"/><circle class="d" cx="141.4" cy="141.4" r="7"/><circle class="d" cx="0.0" cy="100.0" r="7"/><circle class="d" cx="-70.7" cy="70.7" r="7"/><circle class="d" cx="-250.0" cy="0.0" r="7"/><circle class="d" cx="-176.8" cy="-176.8" r="7"/></g>
+        <g class="shape hoy"><polygon points="0.0,-15.0 35.4,-35.4 15.0,0.0 70.7,70.7 0.0,150.0 -176.8,176.8 -200.0,0.0 -35.4,-35.4"/><circle class="d" cx="0.0" cy="-15.0" r="7"/><circle class="d" cx="35.4" cy="-35.4" r="7"/><circle class="d" cx="15.0" cy="0.0" r="7"/><circle class="d" cx="70.7" cy="70.7" r="7"/><circle class="d" cx="0.0" cy="150.0" r="7"/><circle class="d" cx="-176.8" cy="176.8" r="7"/><circle class="d" cx="-200.0" cy="0.0" r="7"/><circle class="d" cx="-35.4" cy="-35.4" r="7"/></g>
+        <g class="shape beli"><polygon points="0.0,-250.0 176.8,-176.8 200.0,0.0 176.8,176.8 0.0,250.0 -176.8,176.8 -200.0,0.0 -35.4,-35.4"/><circle class="d" cx="0.0" cy="-250.0" r="7"/><circle class="d" cx="176.8" cy="-176.8" r="7"/><circle class="d" cx="200.0" cy="0.0" r="7"/><circle class="d" cx="176.8" cy="176.8" r="7"/><circle class="d" cx="0.0" cy="250.0" r="7"/><circle class="d" cx="-176.8" cy="176.8" r="7"/><circle class="d" cx="-200.0" cy="0.0" r="7"/><circle class="d" cx="-35.4" cy="-35.4" r="7"/></g>
+      </svg>
+      <div class="rlegend"><span class="lr"><i></i>Revolut</span><span class="lh"><i></i>belo hoy</span><span class="lb"><i></i>belo con Beli</span></div>
+    </div>
+    <div class="rside right">
+      <span class="rk mint">Lo que suma belo</span>
+      <ol>
+        <li>Un agente que te conoce y te propone el plan</li>
+        <li>Un sueldo para ingresos que cambian</li>
+        <li>Beli Card: el agente paga, con límites</li>
+        <li>Beli Air entre personas, y después entre países</li>
+        <li>Beli MCP para comercios y empresas</li>
+      </ol>
+      <p class="rnote">Y para no quedar atrás: bajas de suscripciones, dividir con quien no tiene belo y una tarjeta virtual.</p>
     </div>
   </div>
-</section>
-
-<!-- 8 · Impacto -->
-<section id="impacto">
-  <p class="eyebrow rise">El impacto en belo</p>
-  <h2 class="rise" style="--d:120">En tres años, unos <span class="mint">USD 25 millones por año</span>.</h2>
-  <div class="impact">
-    <div class="cols3 rise" style="--d:250">
-      <div class="yrs" id="yrs">
-        <div class="yr" data-segs="15.7"><span class="tot">USD 4,1 M</span></div>
-        <div class="yr" data-segs="31.3,11.5,2.1"><span class="tot">USD 11,7 M</span></div>
-        <div class="yr" data-segs="47,26.5,6.4,14.5"><span class="tot mint">USD 24,6 M</span></div>
-      </div>
-      <div class="yl"><span>Año 1 · freelancers</span><span>Año 2 · + personas y comercios</span><span>Año 3 · + empresas</span></div>
-      <div class="kinds"><span><i style="background:var(--violet2)"></i>Freelancers</span><span><i style="background:var(--lilac)"></i>Personas</span><span><i style="background:var(--amber)"></i>Comercios</span><span><i style="background:var(--mint)"></i>Empresas</span></div>
-    </div>
-    <div class="notes">
-      <div class="box rise" style="--d:2400"><span class="k">Con 314.000 cuentas usando Beli</span><span class="v">9,5 %</span><span class="small">de los 3,3 millones de usuarios de belo. Nubank logró que el 11 % de sus clientes use su asesor con IA.</span></div>
-      <div class="box rise" style="--d:2700"><span class="k">Ninguna es una comisión nueva</span><p style="font-size:23px; color:var(--ink);">Es el cambio, el saldo que se queda rindiendo y la tarjeta, de plata que hoy pasa por otro lado.</p></div>
-      <p class="src rise" style="--d:3000">Escenario base. Supuestos a la vista para que belo los cambie por los reales. <a href="#perfiles" style="color:var(--lilac)">Ver el modelo →</a></p>
-    </div>
-  </div>
-</section>
-
-<!-- 9 · Una nueva era -->
-<section id="era" class="alt">
-  <p class="eyebrow rise">El belo que viene</p>
-  <h2 class="rise" style="--d:120">Las billeteras que vienen <span class="mint">no se usan: te conocen</span>.</h2>
-  <div class="hub">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line class="spoke" pathLength="1" style="--d:700" x1="50" y1="50" x2="13" y2="16" vector-effect="non-scaling-stroke"/>
-      <line class="spoke" pathLength="1" style="--d:900" x1="50" y1="50" x2="8" y2="52" vector-effect="non-scaling-stroke"/>
-      <line class="spoke" pathLength="1" style="--d:1100" x1="50" y1="50" x2="13" y2="86" vector-effect="non-scaling-stroke"/>
-      <line class="spoke" pathLength="1" style="--d:1300" x1="50" y1="50" x2="87" y2="16" vector-effect="non-scaling-stroke"/>
-      <line class="spoke" pathLength="1" style="--d:1500" x1="50" y1="50" x2="92" y2="52" vector-effect="non-scaling-stroke"/>
-      <line class="spoke" pathLength="1" style="--d:1700" x1="50" y1="50" x2="87" y2="86" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <div class="core rise" style="--d:300"><div data-beli="190" data-mood="happy"></div><b>belo</b></div>
-    <div class="node rise" style="left:13%; top:16%; --d:1100"><b>Personas</b><span>Un plan y un sueldo propio</span></div>
-    <div class="node rise" style="left:8%; top:52%; --d:1300"><b>Freelancers</b><span>Cobran de afuera, en pesos</span></div>
-    <div class="node rise" style="left:13%; top:86%; --d:1500"><b>Comercios</b><span>Beneficios como tienda propia</span></div>
-    <div class="node rise" style="left:87%; top:16%; --d:1700"><b>Empresas</b><span>Su sistema, conectado a belo</span></div>
-    <div class="node rise" style="left:92%; top:52%; --d:1900"><b>Canales</b><span>WhatsApp y Slack como puertas</span></div>
-    <div class="node rise" style="left:87%; top:86%; --d:2100"><b>Seis países</b><span>El mismo MCP en cada mercado</span></div>
-  </div>
-  <div class="brain rise" style="--d:2700"><div data-beli="52"></div>Beli le abre a belo la puerta para ser el referente de innovación de la región.</div>
+  <p class="src rsrc">Valoración propia según las funciones públicas de cada app, diciembre de 2026.</p>
 </section>
 
 <!-- 10 · belo, la app que te conoce -->
@@ -629,7 +717,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div class="rise" data-beli="220" data-mood="happy"></div>
   <h1 class="rise" style="--d:200">belo, la app que te conoce.</h1>
   <p class="rise" style="--d:400; color:#E6DDFF; margin-top:26px; font-size:32px;">Gracias · Antonella González</p>
-  <a class="annexlink rise" style="--d:700" href="#mercado">Anexo: los datos, el modelo y las fuentes →</a>
+  <a class="annexlink rise" style="--d:700" href="#fuentes">Anexo: las fuentes →</a>
 </section>
 
 <!-- 11 · Preguntas -->
@@ -637,7 +725,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div id="qmarks" aria-hidden="true"></div>
   <div class="rise" data-beli="200" data-mood="happy"></div>
   <h1 class="rise" style="--d:250">¿Me quieren<br><span class="mint">preguntar algo?</span></h1>
-  <p class="sub rise" style="--d:500">Todo lo que no entró en tres minutos está en el anexo.</p>
+  <p class="sub rise" style="--d:500">Las fuentes de cada dato están al final.</p>
 </section>
 
 <!-- Cierre -->
@@ -660,171 +748,31 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
       <a class="rise" style="--d:850" href="https://www.linkedin.com/pulse/hackathon-30x-reto-belo-banca-ag%C3%A9ntica-parte-2-antonella-gonzalez-lrstf/" target="_blank" rel="noopener"><b>Cómo lo construí</b><span>Artículo en LinkedIn</span></a>
     </div>
   </div>
-  <a class="src fade" style="--d:1000; position:absolute; right:128px; bottom:48px; color:var(--lilac); text-decoration:none; font-size:22px;" href="#mercado">Anexo: los datos, el modelo y las fuentes →</a>
+  <a class="src fade" style="--d:1000; position:absolute; right:128px; bottom:48px; color:var(--lilac); text-decoration:none; font-size:22px;" href="#fuentes">Anexo: las fuentes →</a>
 </section>
 
-<!-- Anexo · Mercado -->
-<section id="mercado">
-  <p class="eyebrow">Anexo</p>
-  <h2>Los datos que validan la oportunidad</h2>
-  <div class="cols">
-    <div>
-      <h3 style="font-size:30px; margin-bottom:22px;">En el mundo</h3>
-      <ul class="facts">
-        <li><b>Entre 154 y 435 millones</b> de personas trabajan online para clientes de cualquier país: hasta el 12 % de la fuerza laboral mundial (Banco Mundial).</li>
-        <li><b>USD 44 billones</b> movieron personas y pymes entre países en 2025, y van a ser USD 67 billones en 2033 (FXC Intelligence).</li>
-        <li><b>USD 23.000 millones</b> por año dejan las pymes de América Latina en cambio y pagos al exterior; 9 de cada 10 está abierta a cambiar de proveedor (FXC Intelligence para Mastercard).</li>
-        <li><b>USD 3 a 5 billones</b> de consumo mundial pueden pasar por agentes de IA en 2030 (McKinsey).</li>
-        <li><b>49 %</b> ya usó IA para decidir sobre ahorros o inversiones (EY) y <b>24 %</b> la usó para manejar su plata en el último año (PYMNTS).</li>
-        <li><b>Revolut superó los 70 millones de clientes</b>: la cuenta en varias monedas ya es masiva.</li>
-        <li><b>Nubank</b>: su asesor con IA llega a más de 15 millones de personas por mes, cerca del 11 % de sus clientes. <b>Erica</b> (Bank of America): 20,6 millones de usuarios.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 style="font-size:30px; margin-bottom:22px;">En Argentina y en belo</h3>
-      <ul class="facts">
-        <li><b>×30 en tres años</b>: los argentinos que cobran del exterior por Takenos. Mediana de USD 941 y promedio de USD 1.613 por mes.</li>
-        <li><b>93 %</b> de los freelancers argentinos cobra en dólares (Deel).</li>
-        <li><b>4 entidades financieras</b> usa cada persona en promedio: nadie tiene la foto completa (Stefanini).</li>
-        <li><b>79 %</b> dejó al menos una obligación pendiente en los últimos tres meses (Reale Dalla Torre).</li>
-        <li><b>77 %</b> se preocupa por darle permiso a un agente para mover su plata: por eso Beli trabaja con límites firmados y aprobación (Morning Consult).</li>
-        <li><b>belo</b>: 3,3 millones de usuarios, opera en seis países, apunta a 6 millones y lanzó su MCP de banca agéntica el 7/10.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- Anexo · Validación -->
-<section id="validacion" class="alt">
-  <p class="eyebrow">Anexo</p>
-  <h2>La solución, validada</h2>
-  <div class="seals">
-    <div class="seal rise" style="--d:200"><span class="v"><span data-count="20" data-at="400">0</span>/20</span><span class="k">casos difíciles: seguridad, no inventar, cuentas exactas y control humano</span></div>
-    <div class="seal rise" style="--d:400"><span class="v">MCP</span><span class="k">Ya lee la cuenta real de belo, con permisos de solo lectura</span></div>
-    <div class="seal rise" style="--d:600"><span class="v">USD 0,02</span><span class="k">por interacción con la IA. Repartir un cobro no usa IA</span></div>
-    <div class="seal rise" style="--d:800"><span class="v">2</span><span class="k">celulares reales coordinados con Beli Air, y probada por otras personas</span></div>
-  </div>
-</section>
-
-<!-- Anexo · Cuánto vale un freelancer -->
-<section id="valor">
-  <p class="eyebrow">Anexo</p>
-  <h2>¿Cuánto vale cada freelancer con Beli?</h2>
-  <div class="value">
-    <div class="left">
-      <div class="huge">USD <span data-count="163" data-at="300">0</span></div>
-      <p class="per">por usuario al año, en el escenario base.</p>
-      <p class="small" style="margin-top:14px;">Conservador: USD 45 · Optimista: USD 267</p>
-    </div>
-    <div class="right">
-      <div class="stack"><i style="background:var(--violet2)" data-w="59.5"></i><i style="background:var(--lilac)" data-w="18.4"></i><i style="background:var(--mint)" data-w="22.1"></i></div>
-      <div class="parts">
-        <div class="part"><i style="background:var(--violet2)"></i><b>USD 97</b><span>el cambio: Beli pasa el sueldo a pesos dentro de belo.</span></div>
-        <div class="part"><i style="background:var(--lilac)"></i><b>USD 30</b><span>el saldo: el colchón y el ahorro se quedan rindiendo en belo.</span></div>
-        <div class="part"><i style="background:var(--mint)"></i><b>USD 36</b><span>la tarjeta: los gastos fijos se pagan con la Beli Card.</span></div>
-      </div>
-      <span class="ia">Hoy la IA se lleva el <span class="mint">3 %</span> · Con las mejoras, menos del 1 %</span>
-    </div>
-  </div>
-</section>
-
-<!-- Anexo · Escala de freelancers -->
-<section id="escala" class="alt">
-  <p class="eyebrow">Anexo</p>
-  <h2>Solo con freelancers: 50.000 usuarios, <span class="mint">USD 8 millones por año</span>.</h2>
-  <div class="impact">
-    <div class="cols3" style="padding:40px;">
-      <svg viewBox="0 0 1000 560" style="width:100%; height:100%; overflow:visible;" aria-label="Ingresos por año según la cantidad de freelancers que usan Beli, en tres escenarios">
-        <g stroke="#2C2935" stroke-width="1.5">
-          <line x1="80" y1="500" x2="980" y2="500"/><line x1="80" y1="380" x2="980" y2="380"/><line x1="80" y1="260" x2="980" y2="260"/><line x1="80" y1="140" x2="980" y2="140"/><line x1="80" y1="20" x2="980" y2="20"/>
-        </g>
-        <g fill="#6E6A7A" font-size="20">
-          <text x="66" y="507" text-anchor="end">0</text><text x="66" y="387" text-anchor="end">7 M</text><text x="66" y="267" text-anchor="end">14 M</text><text x="66" y="147" text-anchor="end">21 M</text><text x="66" y="27" text-anchor="end">28 M</text>
-          <text x="80" y="540" text-anchor="middle">0</text><text x="305" y="540" text-anchor="middle">25 mil</text><text x="530" y="540" text-anchor="middle">50 mil</text><text x="755" y="540" text-anchor="middle">75 mil</text><text x="980" y="540" text-anchor="middle">100 mil usuarios</text>
-        </g>
-        <!-- y = 500 - ingreso(M) * (480/28); x = 80 + usuarios(k) * 9 -->
-        <path fill="none" stroke-width="6" stroke-linecap="round" stroke="#6E6A7A" d="M80 500 L980 422.9"/>
-        <path fill="none" stroke-width="6" stroke-linecap="round" stroke="#2BF5B4" d="M80 500 L980 220.9"/>
-        <path fill="none" stroke-width="6" stroke-linecap="round" stroke="#7B4DFF" d="M80 500 L980 42.8"/>
-        <text font-size="22" font-weight="700" fill="#8E8A9A" x="975" y="404" text-anchor="end">Conservador · USD 4,5 M</text>
-        <text font-size="22" font-weight="700" fill="#2BF5B4" x="975" y="202" text-anchor="end">Base · USD 16,3 M</text>
-        <text font-size="22" font-weight="700" fill="#9D7BFF" x="975" y="26" text-anchor="end">Optimista · USD 26,7 M</text>
-        <circle cx="530" cy="360.4" r="12" fill="#2BF5B4"/><text x="548" y="400" fill="#F4F3F7" font-size="24" font-weight="700">USD 8,1 M</text>
-      </svg>
+<!-- Después del cierre · Lo que cuesta la IA, por si preguntan -->
+<section id="eficiencia" class="alt">
+  <p class="eyebrow rise">Por si preguntan · lo que cuesta la IA</p>
+  <h2 class="rise" style="--d:120">Medido en las pruebas: <span class="mint">centavos por consulta</span>.</h2>
+  <div class="effwrap">
+    <div class="eff" id="eff">
+      <div class="er rise" style="--d:300"><span class="lb">Una charla con Beli<small>8 pruebas · de USD 0,01 a 0,04</small></span><span class="tr"><i data-w="41"></i></span><span class="vl">USD 0,03</span></div>
+      <div class="er rise" style="--d:400"><span class="lb">Llega un cobro<small>El código reparte; la IA escribe el porqué</small></span><span class="tr"><i data-w="100"></i></span><span class="vl">USD 0,06</span></div>
+      <div class="er rise" style="--d:500"><span class="lb">Un pedido de Beli Air<small>6 pruebas · dividir, vaquita, préstamo</small></span><span class="tr"><i data-w="15"></i></span><span class="vl">USD 0,01</span></div>
+      <div class="er last rise" style="--d:600"><span class="lb">Aprobar, rechazar, validar<small>5 pruebas · no usa IA</small></span><span class="tr"><i data-w="0"></i></span><span class="vl">USD 0</span></div>
+      <p class="src rise" style="--d:700">Costo promedio por consulta en las 20 pruebas, con Claude Opus 5.5 a precio de lista de la API (28/11/2026).</p>
     </div>
     <div class="notes">
-      <div class="box"><span class="k">50.000 freelancers son</span><span class="v">1,5 %</span><span class="small">de los 3,3 millones de usuarios de belo.</span></div>
-      <div class="box"><span class="k">Cada freelancer con Beli mueve por belo</span><span class="v" style="font-size:46px;">USD 11 a 19 mil</span><span class="small">por año.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- Anexo · Hoja de ruta -->
-<section id="ruta">
-  <p class="eyebrow">Anexo</p>
-  <h2>La hoja de ruta: cada idea entra en Beli.</h2>
-  <div class="road">
-    <div class="track"><i id="trackFill"></i></div>
-    <div class="runner" id="runner"><div data-beli="96" data-mood="happy"></div></div>
-    <div class="stops" id="stops">
-      <div class="stop"><div class="nd"><svg viewBox="0 0 56 56" fill="none" stroke="#2BF5B4" stroke-width="3.5" stroke-linecap="round"><circle cx="28" cy="20" r="9"/><path d="M12 46c3-9 9-13 16-13s13 4 16 13"/></svg></div><span class="when">Hoy</span><h3>Personas</h3><p>Plan, sueldo propio, Beli Card y Beli Air.</p><span class="has"><b>Funcionando</b> en la demo</span></div>
-      <div class="stop"><div class="nd"><svg viewBox="0 0 56 56" fill="none" stroke="#2BF5B4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="24" width="32" height="22" rx="6"/><path d="M19 24v-6a9 9 0 0 1 18 0v6"/></svg></div><span class="when">Después</span><h3>Cuenta real</h3><p>Cada persona entra con su cuenta y aprueba en la app de belo. Defensa contra órdenes escondidas en documentos.</p><span class="has"><b>Ya tiene:</b> lee la cuenta real por el MCP</span></div>
-      <div class="stop"><div class="nd"><svg viewBox="0 0 56 56" fill="none" stroke="#2BF5B4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20h36l-3 24H13z"/><path d="M20 20a8 8 0 0 1 16 0"/></svg></div><span class="when">Después</span><h3>Comercios</h3><p>Compras con cupo y reglas. Beneficios se vuelve una tienda propia.</p><span class="has"><b>Ya tiene:</b> metas que buscan el mejor precio</span></div>
-      <div class="stop"><div class="nd"><svg viewBox="0 0 56 56" fill="none" stroke="#2BF5B4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="10" width="32" height="38" rx="4"/><path d="M20 20h16M20 28h16M20 36h9"/></svg></div><span class="when">Después</span><h3>Empresas</h3><p>Un Beli MCP para conectar su sistema y su facturación. Vista personal y vista empresa.</p><span class="has"><b>Ya tiene:</b> lee tickets y comprobantes con foto</span></div>
-      <div class="stop"><div class="nd"><svg viewBox="0 0 56 56" fill="none" stroke="#2BF5B4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h26a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H24l-8 7v-7h-6z"/><path d="M42 24h4v18h-6v6l-7-6h-7"/></svg></div><span class="when">Después</span><h3>Canales</h3><p>WhatsApp, Slack y un calendario de vencimientos. El cerebro sigue en belo.</p><span class="has"><b>Ya tiene:</b> Belis que se hablan entre cuentas</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- Anexo · El modelo por perfil -->
-<section id="perfiles" class="alt">
-  <p class="eyebrow">Anexo</p>
-  <h2>El modelo de impacto, por perfil</h2>
-  <div class="cols" style="grid-template-columns: 1.15fr 1fr;">
-    <div style="display:flex; flex-direction:column; gap:30px;">
-      <table>
-        <tr><th>Perfil</th><th>Supuesto base</th><th class="n">Por cuenta al año</th></tr>
-        <tr><td>Freelancer</td><td>Cobra USD 1.613 por mes de afuera (detalle en la próxima)</td><td class="n">USD 163</td></tr>
-        <tr><td>Persona</td><td>Saldo de USD 300, tarjeta USD 120 y ahorro en dólares USD 80 por mes</td><td class="n">USD 30</td></tr>
-        <tr><td>Comercio</td><td>Vende USD 6.000 por mes, pasa el 30 % de moneda y deja USD 3.000 de saldo</td><td class="n">USD 276</td></tr>
-        <tr><td>Empresa</td><td>Mueve USD 20.000 por mes con el exterior, cambia la mitad y deja USD 15.000</td><td class="n">USD 1.260</td></tr>
-      </table>
-      <table>
-        <tr><th>Cuentas con Beli</th><th class="n">Año 1</th><th class="n">Año 2</th><th class="n">Año 3</th></tr>
-        <tr><td>Freelancers · personas</td><td class="n">25 mil · 0</td><td class="n">50 mil · 100 mil</td><td class="n">75 mil · 230 mil</td></tr>
-        <tr><td>Comercios · empresas</td><td class="n">0 · 0</td><td class="n">2 mil · 0</td><td class="n">6 mil · 3 mil</td></tr>
-        <tr><td><b>Ingreso por año</b></td><td class="n"><b>USD 4,1 M</b></td><td class="n"><b>USD 11,7 M</b></td><td class="n"><b class="mint">USD 24,6 M</b></td></tr>
-      </table>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:24px;">
-      <div class="box"><span class="k">Cómo se calcula</span><p style="font-size:22px; color:var(--ink);">Cambio = monto que se pasa de moneda × spread de 1 % (0,8 % para empresas). Saldo = saldo promedio × margen anual de 2 %. Tarjeta = gasto × intercambio de 1 %. Todo por 12 meses.</p></div>
-      <div class="box"><span class="k">El costo de la IA</span><p style="font-size:22px; color:var(--ink);">Hoy, USD 0,45 por usuario activo al mes: en el año 3 serían USD 1,7 M (7 % del ingreso). Con automatizaciones, RAG, caché y un modelo según el pedido, estimo USD 0,12: USD 0,46 M (menos del 2 %).</p></div>
-      <div class="box"><span class="k">Lo que no sé</span><p style="font-size:22px;">Los márgenes reales de belo y cuántos de sus usuarios cobran de afuera o tienen un comercio. Son supuestos míos, a la vista para que belo los cambie.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- Anexo · Supuestos del freelancer -->
-<section id="supuestos">
-  <p class="eyebrow">Anexo</p>
-  <h2>Los supuestos del freelancer</h2>
-  <div class="cols">
-    <div>
-      <table>
-        <tr><th>Supuesto</th><th class="n">Conservador</th><th class="n">Base</th><th class="n">Optimista</th></tr>
-        <tr><td>Ingreso mensual</td><td class="n">USD 941</td><td class="n">USD 1.613</td><td class="n">USD 1.613</td></tr>
-        <tr><td>Parte que se pasa a pesos</td><td class="n">40 %</td><td class="n">50 %</td><td class="n">60 %</td></tr>
-        <tr><td>Spread de cambio</td><td class="n">0,5 %</td><td class="n">1 %</td><td class="n">1,2 %</td></tr>
-        <tr><td>Saldo promedio en belo</td><td class="n">USD 800</td><td class="n">USD 1.500</td><td class="n">USD 2.500</td></tr>
-        <tr><td>Margen anual sobre el saldo</td><td class="n">1 %</td><td class="n">2 %</td><td class="n">2,5 %</td></tr>
-        <tr><td>Gasto mensual con la Beli Card</td><td class="n">USD 150</td><td class="n">USD 300</td><td class="n">USD 450</td></tr>
-        <tr><td>Intercambio de la tarjeta</td><td class="n">0,8 %</td><td class="n">1 %</td><td class="n">1,2 %</td></tr>
-        <tr><td><b>Por usuario al año</b></td><td class="n"><b>USD 45</b></td><td class="n"><b class="mint">USD 163</b></td><td class="n"><b>USD 267</b></td></tr>
-      </table>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:24px;">
-      <div class="box"><span class="k">Cómo se calcula</span><p style="font-size:23px; color:var(--ink);">Cambio = ingreso × parte a pesos × spread × 12. Saldo = saldo promedio × margen. Tarjeta = gasto × intercambio × 12. El ingreso sale de Takenos (mediana y promedio de 2026).</p></div>
-      <div class="box"><span class="k">Qué parte es nueva</span><p style="font-size:23px;">Si el freelancer ya usaba belo, una parte de ese ingreso ya existía. Lo nuevo es que el sueldo entre por belo y se quede.</p></div>
+      <div class="box rise" style="--d:2600"><span class="k">Y puede bajar, con el uso real</span>
+        <ul class="levers">
+          <li><b>Automatizar</b> lo que más se pide, con reglas y respuestas listas.</li>
+          <li><b>RAG:</b> darle solo el contexto que hace falta.</li>
+          <li><b>Caché</b> para lo que se repite.</li>
+          <li><b>Un modelo según la tarea:</b> lo simple, a uno más chico.</li>
+        </ul>
+      </div>
+      <p class="src rise" style="--d:2900">Cada cambio se mide con las mismas pruebas antes de usarlo.</p>
     </div>
   </div>
 </section>
@@ -835,17 +783,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <h2>Fuentes</h2>
   <ul class="srcs">
     <li><b>Banco Mundial</b>, trabajo online sin fronteras (2023): <a href="https://openknowledge.worldbank.org/entities/publication/ebc4a7e2-85c6-467b-8713-e2d77e954c6c" target="_blank" rel="noopener">Working Without Borders</a></li>
-    <li><b>FXC Intelligence</b>, pagos entre países de personas y pymes: <a href="https://www.fxcintel.com/research/press-releases/the-cross-border-payments-market-grows-to-208tn-but-revenue-take-rates-tighten" target="_blank" rel="noopener">tamaño del mercado 2026</a> · <a href="https://www.fxcintel.com/research/analysis/latin-america-sme-trends-mastercard-white-paper" target="_blank" rel="noopener">pymes de América Latina, con Mastercard</a></li>
+    <li><b>FXC Intelligence para Mastercard</b>, pymes de América Latina (2026): <a href="https://www.fxcintel.com/research/analysis/latin-america-sme-trends-mastercard-white-paper" target="_blank" rel="noopener">white paper</a></li>
     <li><b>McKinsey</b>, comercio con agentes de IA (2025): <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants" target="_blank" rel="noopener">The agentic commerce opportunity</a></li>
-    <li><b>EY</b>, IA para ahorrar e invertir (2026): <a href="https://www.ey.com/en_gl/newsroom/2026/04/nearly-half-of-global-consumers-now-use-ai-to-guide-savings-and-investment-decisions" target="_blank" rel="noopener">comunicado</a> · <b>PYMNTS</b>: <a href="https://www.pymnts.com/report/study/the-money-prompt-consumers-want-advice-without-giving-up-control/" target="_blank" rel="noopener">The Money Prompt</a></li>
-    <li><b>Revolut</b>, 70 millones de clientes: <a href="https://www.revolut.com/blog/post/revolut-number-of-customers/" target="_blank" rel="noopener">Revolut</a></li>
-    <li><b>Nubank</b>, uso de su IA: <a href="https://www.mobiletime.com.br/noticias/14/05/2026/pix-ia-nubank-10-mi/" target="_blank" rel="noopener">Mobile Time</a> · <a href="https://international.nubank.com.br/en/newsroom/company/nu-holdings-ltd-reports-second-quarter-2026-financial-results" target="_blank" rel="noopener">resultados Q2 2026</a> · <b>Erica</b>: <a href="https://newsroom.bankofamerica.com/content/newsroom/press-releases/2026/03/bofa-ai-and-digital-innovations-fuel-30-billion-client-interacti.html" target="_blank" rel="noopener">Bank of America</a></li>
-    <li><b>Takenos</b>, quienes cobran del exterior (2026): <a href="https://www.lanacion.com.ar/tecnologia/un-informe-revelo-cuanto-ganan-los-argentinos-que-trabajan-para-el-exterior-nid07082026/" target="_blank" rel="noopener">La Nación</a> · <a href="https://www.infobae.com/economia/2026/08/15/a-que-se-dedican-los-argentinos-que-trabajan-para-el-exterior-cuanto-ganan-y-como-cobran/" target="_blank" rel="noopener">Infobae</a></li>
-    <li><b>Deel</b>, 93 % en dólares: <a href="https://www.iproup.com/empleo/71195-cuantos-freelancers-argentinos-cobran-en-usdc-y-usdt" target="_blank" rel="noopener">iProUP</a> · <b>Stefanini</b>, cuatro entidades: <a href="https://mercado.com.ar/tendencias/stefanini-group-midio-multibancarizacion-el-usuario-argentino-opera-con-cuatro-entidades-promedio" target="_blank" rel="noopener">Mercado</a></li>
-    <li><b>Reale Dalla Torre</b>, 79 %: <a href="https://grupolaprovincia.com/contenido/603064/encuesta-deudas-argentina-pagos-pendientes-falta-plata" target="_blank" rel="noopener">Grupo La Provincia</a></li>
-    <li><b>belo</b>, usuarios y metas: <a href="https://www.valoraanalitik.com/?p=583712" target="_blank" rel="noopener">Valora Analitik</a> · <a href="https://infonegocios.info/amp/plus/belo-no-tiene-techo-atencion-humana-24-7-desembarco-en-brasil-y-el-lanzamiento-de-lux-para-comerse-el-mercado-regional" target="_blank" rel="noopener">Infonegocios</a> · spread: <a href="https://www.rankia.com.ar/blog/cripto/7420144-belo-opiniones-comisiones-argentina" target="_blank" rel="noopener">Rankia</a> (orientativo)</li>
-    <li><b>Mercado de asistentes</b>, confianza (Morning Consult) y Cleo: <a href="../radar/" target="_blank" rel="noopener">Radar agéntico belo</a></li>
-    <li><b>Pruebas y costo por interacción</b>: <a href="https://github.com/antonellag/Belo/tree/main/evals" target="_blank" rel="noopener">evals del repo</a></li>
+    <li><b>EY</b>, IA para ahorrar e invertir (2026): <a href="https://www.ey.com/en_gl/newsroom/2026/04/nearly-half-of-global-consumers-now-use-ai-to-guide-savings-and-investment-decisions" target="_blank" rel="noopener">comunicado</a></li>
+    <li><b>El mapa</b>: niveles de IA según el <a href="../radar/" target="_blank" rel="noopener">Radar agéntico belo</a>. Monedas: <a href="https://nu.com/en/newsroom/company/nu-united-states-nu-global" target="_blank" rel="noopener">Nubank, Nu Global</a> · <a href="https://thepaypers.com/fintech/news/revolut-launches-ai-assistant-air-in-ireland-and-europe" target="_blank" rel="noopener">Revolut AIR en Europa</a> · <a href="https://www.lanacion.com.ar/economia/mercado-pago-lanzo-la-compra-de-dolar-oficial-asi-es-el-paso-a-paso-para-la-operacion-nid29072025/" target="_blank" rel="noopener">Mercado Pago, dólares</a> · <a href="https://www.iproup.com/economia-digital/60989-como-comprar-y-vender-dolar-oficial-en-uala-requisitos" target="_blank" rel="noopener">Ualá, dólares</a> y <a href="https://www.forbesargentina.com/money/con-bitso-como-partner-uala-ya-permite-usuarios-invertir-criptomonedas-n24415" target="_blank" rel="noopener">cripto</a> · <a href="https://www.naranjax.com/cuenta-dolar" target="_blank" rel="noopener">Naranja X, dólares</a> · <a href="https://www.thepennyhoarder.com/budgeting/cleo-app-review/" target="_blank" rel="noopener">Cleo</a></li>
+    <li><b>Takenos</b>, cuánto cobran quienes trabajan para el exterior (2026): <a href="https://www.lanacion.com.ar/tecnologia/un-informe-revelo-cuanto-ganan-los-argentinos-que-trabajan-para-el-exterior-nid07082026/" target="_blank" rel="noopener">La Nación</a> · <a href="https://www.infobae.com/economia/2026/08/15/a-que-se-dedican-los-argentinos-que-trabajan-para-el-exterior-cuanto-ganan-y-como-cobran/" target="_blank" rel="noopener">Infobae</a></li>
+    <li><b>Revolut en Argentina</b>, licencia y lanzamiento en 2027: <a href="https://batimes.com.ar/news/economy/revolut-wins-argentina-central-bank-approval-plans-2027-launch.phtml" target="_blank" rel="noopener">Buenos Aires Times</a> · <a href="https://www.forbesargentina.com/negocios/revolut-avanza-argentina-apunta-lanzar-sus-servicios-publico-2027-n98698" target="_blank" rel="noopener">Forbes Argentina</a> · <b>AIR</b>: <a href="https://www.fintechweekly.com/news/revolut-air-ai-assistant-uk-customers-launch-2026" target="_blank" rel="noopener">FinTech Weekly</a> · <b>Group Bills</b>: <a href="https://help.revolut.com/en-AU/help/app-features/splitting-expenses-with-group-bills/" target="_blank" rel="noopener">Revolut</a></li>
+    <li><b>Costo por consulta y pruebas</b>: <a href="https://github.com/antonellag/Belo/tree/main/evals" target="_blank" rel="noopener">evals del repo</a>, con el precio de lista de la API de Anthropic para Claude Opus 5.5</li>
+    <li><b>Qué falta para producción</b>: <a href="https://github.com/antonellag/Belo/blob/main/HANDOVER.md" target="_blank" rel="noopener">HANDOVER.md</a></li>
   </ul>
 </section>
 
@@ -861,6 +806,18 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 <div id="nav"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
 
 <script>
+/* ---------- «Beli te conoce» se repite con otra función resaltada ---------- */
+document.querySelectorAll('[data-from]').forEach(sec => {
+  const src = document.getElementById(sec.dataset.from);
+  sec.innerHTML = src.innerHTML;
+  sec.className = src.className + ' again';
+});
+document.querySelectorAll('section[data-focus]').forEach(sec => {
+  const n = +sec.dataset.focus;
+  sec.querySelector('.eyebrow').textContent = `La solución · ${n} de 3`;
+  sec.querySelectorAll('.trio .fx')[n - 1].classList.add('isfocus');
+});
+
 /* ---------- Beli: la misma orb que en la app ---------- */
 const C = { base: '#5A34F0', c1: '#55D3FF', c2: '#C7A0FF', c3: '#3FC3C6', c4: '#4320D6', smile: '#2BF5B4' };
 let uid = 0;
@@ -953,40 +910,6 @@ const enter = {
     rows.forEach(r => { r.classList.remove('go'); r.querySelector('.tr i').style.width = '0'; });
     rows.forEach((r, k) => later(800 + k * 450, () => { r.querySelector('.tr i').style.width = r.querySelector('.tr i').dataset.w + '%'; r.classList.add('go'); }));
   },
-  impacto() {
-    const colors = ['var(--violet2)', 'var(--lilac)', 'var(--amber)', 'var(--mint)'];
-    document.querySelectorAll('#yrs .yr').forEach((yr, k) => {
-      yr.querySelectorAll('i').forEach(i => i.remove());
-      yr.classList.remove('go');
-      const tot = yr.querySelector('.tot'); tot.style.bottom = '0';
-      const segs = yr.dataset.segs.split(',').map(Number);
-      const els = segs.map((h, j) => { const i = document.createElement('i'); i.style.background = colors[j]; yr.insertBefore(i, tot); return i; });
-      later(500 + k * 500, () => {
-        els.forEach((i, j) => { i.style.height = segs[j] + '%'; });
-        tot.style.bottom = `calc(${segs.reduce((a, b) => a + b, 0)}% + 14px)`;
-        yr.classList.add('go');
-      });
-    });
-  },
-  valor(s) {
-    s.querySelectorAll('.stack i').forEach(i => { i.style.width = '0'; });
-    s.querySelectorAll('.stack i').forEach((i, k) => later(500 + k * 260, () => { i.style.width = i.dataset.w + '%'; }));
-  },
-  ruta() {
-    const fill = document.getElementById('trackFill'), runner = document.getElementById('runner'), stops = [...document.querySelectorAll('#stops .stop')];
-    const road = document.querySelector('.road');
-    // los nodos están en el centro de cada columna: calculamos su posición dentro de la ruta
-    const W = road.clientWidth, gap = 24, col = (W - gap * 4) / 5;
-    const xs = stops.map((_, k) => col / 2 + k * (col + gap));
-    fill.style.transition = 'none'; runner.style.transition = 'none';
-    fill.style.width = '0'; runner.style.left = xs[0] + 'px';
-    stops.forEach(s => s.classList.remove('lit'));
-    fill.offsetWidth;
-    fill.style.transition = ''; runner.style.transition = '';
-    stops[0].classList.add('lit');
-    later(500, () => { runner.style.left = xs[4] + 'px'; fill.style.width = (xs[4] - 90) / (W - 180) * 100 + '%'; });
-    stops.forEach((s, k) => k && later(500 + k * 1150, () => s.classList.add('lit')));
-  },
   preguntas() {
     const box = document.getElementById('qmarks');
     if (box.childElementCount || reduce) return;
@@ -1017,6 +940,41 @@ const enter = {
   }
 };
 
+/* ---------- Así se ve: las capturas avanzan solas, paso por paso ---------- */
+const STEP_MS = 2600;
+function playDemo(s) {
+  const lis = [...s.querySelectorAll('.steps li')];
+  const ph = { a: s.querySelector('.phone.a'), b: s.querySelector('.phone.b') };
+  if (!s.dataset.built) {
+    const add = (k, src) => {
+      if (!src || !ph[k] || ph[k].querySelector(`[data-src="${src}"]`)) return;
+      const im = new Image(); im.src = `img/app/${src}.jpg`; im.alt = ''; im.dataset.src = src; ph[k].appendChild(im);
+    };
+    lis.forEach(li => { add('a', li.dataset.a); add('b', li.dataset.b); });
+    lis.forEach((li, k) => li.addEventListener('click', () => { timers.splice(0).forEach(clearTimeout); go(k); }));
+    s.dataset.built = 1;
+  }
+  const cur = {};
+  const set = (k, src) => {
+    if (!src || !ph[k]) return;
+    ph[k].querySelectorAll('img').forEach(im => im.classList.toggle('vis', im.dataset.src === src));
+    if (cur[k] && cur[k] !== src && !reduce) { ph[k].classList.remove('ping'); void ph[k].offsetWidth; ph[k].classList.add('ping'); setTimeout(() => ph[k].classList.remove('ping'), 700); }
+    cur[k] = src;
+  };
+  // Cada teléfono muestra la última captura que le tocó hasta ese paso.
+  const go = k => {
+    lis.forEach((li, j) => { li.classList.toggle('done', j < k); li.classList.toggle('now', j === k); });
+    for (const key of ['a', 'b']) {
+      let src = null;
+      for (let j = k; j >= 0 && !src; j--) src = lis[j].dataset[key];
+      if (!src) src = lis.find(li => li.dataset[key])?.dataset[key];
+      set(key, src);
+    }
+  };
+  go(0);
+  lis.forEach((_, k) => k && later(600 + k * STEP_MS, () => go(k)));
+}
+
 /* ---------- Navegación (con pasos dentro de una diapositiva) ---------- */
 const deck = document.getElementById('deck');
 const slides = [...deck.querySelectorAll(':scope > section')];
@@ -1035,6 +993,7 @@ function show(n, fromEnd) {
   s.classList.add('on');
   counters(s);
   if (enter[s.id]) enter[s.id](s);
+  if (s.classList.contains('demo')) playDemo(s);
   document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
   document.getElementById('prev').disabled = i === 0;
   document.getElementById('next').disabled = i === slides.length - 1;
@@ -1062,7 +1021,7 @@ addEventListener('touchend', e => {
   if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
 });
 document.getElementById('stage').addEventListener('click', e => {
-  if (e.target.closest('a, button')) return;
+  if (e.target.closest('a, button, .steps li')) return;
   e.clientX > innerWidth / 3 ? next() : prev();
 });
 fit(); show(i);
