@@ -19,8 +19,8 @@ Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve 
 | 3. Tendencias | 0:33 – 0:50 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
 | 4. Lo que ya existe | 0:50 – 1:07 | Tomé lo que funciona como base; los agentes que se hablan no los tiene nadie |
 | 5. Beli te conoce y el sueldo | 1:07 – 1:38 | Persona o empresa: asistente, Beli Card y Beli Air, con el ejemplo del freelancer |
-| 6. Lo que descarté | 1:38 – 1:58 | Todo pasa dentro de belo, y sumo lo mejor de lo que exploré |
-| 7. Eficiencia | 1:58 – 2:10 | Es sólida y se puede hacer más barata y mejor |
+| 6. Lo que descarté | 1:38 – 2:00 | Cada idea resuelve una parte; Beli las reúne adentro de belo |
+| 7. Eficiencia | 2:00 – 2:11 | Es sólida y se puede hacer más barata y mejor |
 | 8. Impacto | 2:10 – 2:32 | Unos USD 25 millones por año con menos del 10 % de la base |
 | 9. Nueva era | 2:32 – 2:52 | belo puede marcar la próxima generación de billeteras |
 | 10. Fin | 2:52 – 3:00 | belo, la app que te conoce |
@@ -66,9 +66,21 @@ Paso 3 (clic): «Los demás tienen IA en una sola moneda. Ordenar la plata que c
 **En pantalla:** los cobros reales de Anto, de USD 700 a USD 2.200. **Animación:** las barras se acomodan en una línea pareja de USD 1.300 y el margen cuenta hasta USD 1.250.
 
 ## 6. Lo que descarté
-«También descarté caminos. Una app aparte saca a la gente de belo: propongo un Beli MCP, para que el sistema o la facturación de una empresa se conecten a belo y Beli centralice todo. Una caja de herramientas obliga a aprender: prefiero que Beli entienda el pedido y lo resuelva.»
+«También exploré otras ideas: repartir cada cobro, una consola para empresas, cargar facturas, configurar alcancías, varios agentes por WhatsApp, una caja de herramientas o leer tu correo. Cada una resuelve una parte, pero saca a la gente de belo o le pide trabajo. Mi propuesta es una sola Beli, adentro de belo, que hace ese trabajo por vos.»
 
-**En pantalla:** dos filas, «Exploré» contra «Propongo». **Animación:** lo que exploré se tacha y se apaga, y aparece la propuesta en menta.
+**En pantalla:** una tabla como la de «Lo que ya existe», con tres columnas: la idea que exploré, por qué no alcanza y lo que propongo. Son el corazón de lo que propusieron los demás finalistas, sin nombrar a nadie ni hablar mal de ningún equipo: se presentan como ideas que hoy se prueban en banca agéntica.
+
+| La idea que exploré | Por qué no alcanza | Lo que propongo |
+|---|---|---|
+| Repartir cada cobro con perfiles de riesgo | Ordena el día del cobro, pero no el mes que viene | Un sueldo con tu promedio real, colchón y aguinaldo |
+| Una consola de tesorería para empresas | Es otra herramienta más; las empresas ya tienen su sistema | Un Beli MCP: su sistema se conecta a belo, con vista personal y de empresa |
+| Cargar facturas para que el agente las pague | La persona hace el trabajo de juntar y subir cada documento | Beli lee lo que ya pasa por tu cuenta, y los tickets con una foto |
+| Alcancías y cupos con reglas que configurás | Nadie sabe de entrada qué reglas necesita | Beli te conoce primero y te propone el plan |
+| Varios agentes que te hablan por WhatsApp | La plata y la decisión salen de belo | Una sola Beli, adentro de belo; WhatsApp solo como puerta |
+| Una caja con muchas herramientas | Más que un diferencial, una curva de aprendizaje | Le pedís y Beli elige qué herramienta usar |
+| Leer tu correo para no olvidar vencimientos | Pedir acceso al mail es delicado, y belo queda como un medio de pago más | Beli detecta servicios y suscripciones en tus movimientos de belo |
+
+**Animación:** las filas entran una por una; después cada idea se tacha y se apaga, y queda encendida la columna de lo que propongo.
 
 ## 7. Eficiencia
 «Hoy ya funciona, y se puede mejorar: con automatizaciones y RAG, el costo por usuario baja de 45 a 12 centavos por mes, y responde mejor sobre belo.»

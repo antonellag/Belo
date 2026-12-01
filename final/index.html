@@ -176,6 +176,21 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 @keyframes starGlow { 50% { background: rgba(43, 245, 180, .2); } }
 .ok.solo { background: var(--mint); color: var(--mint-ink); border-color: var(--mint); font-size: 22px; padding: 9px 20px; }
 
+/* ---------- Lo que descarté: tabla ---------- */
+.disc { margin-top: 34px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.disc th { font-size: 20px; padding: 0 22px 12px; border-bottom: 1px solid var(--edge); }
+.disc th.mine { color: var(--mint); }
+.disc td { font-size: 23px; line-height: 1.3; padding: 16px 22px; border-bottom: 1px solid var(--edge); vertical-align: middle; }
+.disc td.idea { color: var(--ink); font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: transparent; }
+.on .disc td.idea { animation: strike .6s ease both, ideaDim .6s ease both; animation-delay: calc(var(--x) * 1ms); }
+@keyframes strike { to { text-decoration-color: #9A96A8; } }
+@keyframes ideaDim { to { color: #9A96A8; } }
+.disc td.why { color: var(--muted); }
+.disc td.mine { color: var(--ink); background: rgba(43, 245, 180, .06); border-left: 2px solid rgba(43, 245, 180, .45); }
+.disc td.mine b { color: var(--mint); }
+.disc tr.rise { transform: none; }
+.on .disc tr.rise { animation: fade .5s ease both; animation-delay: calc(var(--d) * 1ms); }
+
 /* ---------- Beli te conoce ---------- */
 .who-chips { display: flex; gap: 14px; align-items: center; margin-top: 26px; }
 .who-chips .chip.hot { background: var(--violet); border-color: var(--violet2); }
@@ -225,23 +240,6 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .cushion { height: 26px; border-radius: 13px; background: var(--card2); overflow: hidden; }
 .cushion i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet2), var(--mint)); border-radius: 13px; transition: width 1.6s var(--ease) .3s; }
 
-/* ---------- Exploré y descarté ---------- */
-.swaps { display: flex; flex-direction: column; justify-content: center; gap: 36px; flex: 1; padding-bottom: 40px; }
-.swap { display: grid; grid-template-columns: 1fr 100px 1.25fr; align-items: stretch; }
-.swap .arw { display: grid; place-items: center; font-size: 54px; color: var(--mint); font-weight: 700; }
-.was, .now { border-radius: 32px; padding: 32px 38px; display: flex; flex-direction: column; gap: 10px; height: 100%; }
-.was { background: var(--card); border: 1px solid var(--edge); }
-.on .was { animation: wasDim .9s ease both; animation-delay: calc(var(--x) * 1ms); }
-@keyframes wasDim { to { filter: grayscale(1) brightness(.55); } }
-.was h3 { font-size: 34px; text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: transparent; }
-.on .was h3 { animation: strike .6s ease both; animation-delay: calc(var(--x) * 1ms); }
-@keyframes strike { to { text-decoration-color: var(--muted); } }
-.was p, .now p { font-size: 24px; line-height: 1.35; }
-.tagline { font-size: 18px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
-.now { background: rgba(43, 245, 180, .07); border: 1.5px solid rgba(43, 245, 180, .55); }
-.now .tagline { color: var(--mint); }
-.now h3 { font-size: 34px; }
-.now p { color: var(--ink); }
 .adds { margin-top: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .adds .lbl { font-size: 24px; font-weight: 700; color: var(--ink); margin-right: 8px; }
 .chip { padding: 14px 24px; border-radius: 999px; background: var(--card); border: 1px solid var(--edge); font-size: 22px; font-weight: 600; color: var(--ink); }
@@ -526,22 +524,22 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <div class="foot"><span>Cobros reales de Anto, de mayo a octubre. El sueldo es un ejemplo del plan.</span><span></span></div>
 </section>
 
-<!-- 6 · Exploré y descarté -->
+<!-- 6 · Lo que exploré y descarté -->
 <section id="caminos">
   <p class="eyebrow rise">Lo que descarté</p>
-  <h2 class="rise" style="--d:120">Exploré otros caminos y los descarté.</h2>
-  <div class="swaps">
-    <div class="swap">
-      <div class="rise" style="--d:400"><div class="was" style="--x:1900"><span class="tagline">Exploré</span><h3>Una app aparte</h3><p>Otra consola, otro chat u otro número. Saca a la gente del flujo de belo.</p></div></div>
-      <div class="arw rise" style="--d:2200">→</div>
-      <div class="rise" style="--d:2400"><div class="now"><span class="tagline">Propongo</span><h3>Un Beli MCP</h3><p>Las plataformas de cada cliente, como el sistema o la facturación de una empresa, se conectan a belo. Beli centraliza sus pagos y movimientos.</p></div></div>
-    </div>
-    <div class="swap">
-      <div class="rise" style="--d:600"><div class="was" style="--x:3200"><span class="tagline">Exploré</span><h3>Una caja de herramientas</h3><p>Muchas funciones sueltas. Más que un diferencial, una curva de aprendizaje pesada.</p></div></div>
-      <div class="arw rise" style="--d:3500">→</div>
-      <div class="rise" style="--d:3700"><div class="now"><span class="tagline">Propongo</span><h3>Una Beli que resuelve pedidos</h3><p>Le pedís lo que necesitás y Beli elige cómo hacerlo. Cada herramienta nueva la hace más capaz, no más difícil.</p></div></div>
-    </div>
-  </div>
+  <h2 class="rise" style="--d:120">Exploré otras ideas. Cada una resuelve una parte.</h2>
+  <table class="disc">
+    <colgroup><col style="width:31%"><col style="width:33%"><col style="width:36%"></colgroup>
+    <tr class="rise" style="--d:250"><th>La idea que exploré</th><th>Por qué no alcanza</th><th class="mine">Lo que propongo</th></tr>
+    <tr class="rise" style="--d:400"><td class="idea" style="--x:2800">Repartir cada cobro con perfiles de riesgo</td><td class="why">Ordena el día del cobro, pero no el mes que viene.</td><td class="mine"><b>Un sueldo</b> con tu promedio real, colchón y aguinaldo.</td></tr>
+    <tr class="rise" style="--d:570"><td class="idea" style="--x:2920">Una consola de tesorería para empresas</td><td class="why">Es otra herramienta más; las empresas ya tienen su sistema.</td><td class="mine"><b>Un Beli MCP:</b> su sistema se conecta a belo, con vista personal y de empresa.</td></tr>
+    <tr class="rise" style="--d:740"><td class="idea" style="--x:3040">Cargar facturas para que el agente las pague</td><td class="why">La persona hace el trabajo de juntar y subir cada documento.</td><td class="mine"><b>Beli lee lo que ya pasa por tu cuenta</b>, y los tickets con una foto.</td></tr>
+    <tr class="rise" style="--d:910"><td class="idea" style="--x:3160">Alcancías y cupos con reglas que configurás</td><td class="why">Nadie sabe de entrada qué reglas necesita.</td><td class="mine"><b>Beli te conoce primero</b> y te propone el plan.</td></tr>
+    <tr class="rise" style="--d:1080"><td class="idea" style="--x:3280">Varios agentes que te hablan por WhatsApp</td><td class="why">La plata y la decisión salen de belo.</td><td class="mine"><b>Una sola Beli, adentro de belo.</b> WhatsApp, solo como puerta.</td></tr>
+    <tr class="rise" style="--d:1250"><td class="idea" style="--x:3400">Una caja con muchas herramientas</td><td class="why">Más que un diferencial, una curva de aprendizaje.</td><td class="mine"><b>Le pedís y Beli elige</b> qué herramienta usar.</td></tr>
+    <tr class="rise" style="--d:1420"><td class="idea" style="--x:3520">Leer tu correo para no olvidar vencimientos</td><td class="why">Pedir acceso al mail es delicado, y belo queda como un medio de pago más.</td><td class="mine"><b>Beli detecta servicios y suscripciones</b> en tus movimientos de belo.</td></tr>
+  </table>
+  <div class="foot"><span>Ideas que hoy se están probando en banca agéntica. Todas suman, pero sacan a la gente de belo o le piden trabajo.</span><span></span></div>
 </section>
 
 <!-- 7 · Eficiencia -->
