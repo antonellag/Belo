@@ -76,7 +76,7 @@ Paso 3 (clic): «Los demás tienen IA en una sola moneda. Ordenar la plata que c
 | Una consola de tesorería para empresas | Es otra herramienta más; las empresas ya tienen su sistema | Un Beli MCP: su sistema se conecta a belo, con vista personal y de empresa |
 | Cargar facturas para que el agente las pague | La persona hace el trabajo de juntar y subir cada documento | Beli lee lo que ya pasa por tu cuenta, y los tickets con una foto |
 | Alcancías y cupos con reglas que configurás | Nadie sabe de entrada qué reglas necesita | Beli te conoce primero y te propone el plan |
-| Varios agentes que te hablan por WhatsApp | La plata y la decisión salen de belo | Una sola Beli, adentro de belo; WhatsApp solo como puerta |
+| Varios agentes que te hablan por WhatsApp | La plata y la decisión salen de belo | Beli es el cerebro y vive en belo; otras apps se conectan por el MCP solo si el cliente lo necesita |
 | Una caja con muchas herramientas | Más que un diferencial, una curva de aprendizaje | Le pedís y Beli elige qué herramienta usar |
 | Leer tu correo para no olvidar vencimientos | Pedir acceso al mail es delicado, y belo queda como un medio de pago más | Beli detecta servicios y suscripciones en tus movimientos de belo |
 
