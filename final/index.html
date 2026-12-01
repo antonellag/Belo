@@ -93,7 +93,12 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 #portada h1 { margin-top: 48px; font-size: 120px; }
 #portada .sub { margin-top: 22px; font-size: 34px; color: var(--muted); }
 
-/* ---------- La pregunta: el mismo mapa, tres miradas ---------- */
+/* ---------- La pregunta, sola ---------- */
+#pregunta { justify-content: center; background: radial-gradient(800px 600px at 85% 60%, rgba(88, 24, 215, .32), transparent 70%), var(--bg); }
+#pregunta h1 { font-size: 150px; letter-spacing: -5px; line-height: 1.02; }
+.qorb { position: absolute; right: 200px; bottom: 200px; }
+
+/* ---------- El mapa: tres miradas ---------- */
 .titles { position: relative; height: 160px; }
 .titles h2 { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s var(--ease); }
 #posicion[data-step="0"] .t0, #posicion[data-step="1"] .t1, #posicion[data-step="2"] .t2 { opacity: 1; transform: none; transition-delay: .15s; }
@@ -347,12 +352,19 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <p class="sub rise" style="--d:2800">Por qué belo necesita a Beli · Antonella González</p>
 </section>
 
-<!-- 2 · La pregunta: belo frente a su competencia, tres miradas -->
+<!-- 2 · La pregunta, sola -->
+<section id="pregunta">
+  <p class="eyebrow rise">belo y la IA</p>
+  <h1 class="rise" style="--d:300">¿Saben cómo se<br>posiciona belo<br><span class="mint">frente a la IA?</span></h1>
+  <div class="qorb fade" style="--d:900"><div data-beli="180"></div></div>
+</section>
+
+<!-- 2b · El mapa: belo frente a su competencia, tres miradas -->
 <section id="posicion" class="alt" data-steps="3">
   <p class="eyebrow rise">belo y la IA</p>
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="titles rise" style="--d:100">
-    <h2 class="t0">¿Saben cómo se posiciona belo<br>frente a la IA?</h2>
+    <h2 class="t0">Así está belo hoy,<br>frente a su competencia.</h2>
     <h2 class="t1">¿Y cómo cambia <span class="mint">con Beli</span>?</h2>
     <h2 class="t2">Lo que hacen los demás,<br>y el lugar que <span class="mint">nadie ocupa</span>.</h2>
   </div>
