@@ -1,138 +1,194 @@
 ---
 tags: [belo, presentacion, final]
-actualizado: 2026-11-30
+actualizado: 2026-12-01
 ---
 
 # Pitch final · 3 minutos
 
-Guion para la final. No repite la demo, porque el jurado ya conoce a Beli. Arranca con una pregunta, muestra dónde está belo y dónde podría estar, y recién después cuenta la solución y los números. Lo digo en primera persona: lo hice yo sola.
+Guion para la final. Arranca con una pregunta y muestra dónde está belo frente a su competencia. Después enseña cómo se ve la solución, función por función, con capturas reales de la app. Cierra con un radar frente a Revolut: dónde estamos iguales, dónde gana Revolut y por dónde se abre camino belo. No hablo de números: el jurado conoce los de belo mejor que nadie. Lo digo en primera persona: lo hice yo sola.
 
-La presentación es una web, como la anterior, y queda publicada con todos los links: [belohackathon30x.vercel.app/final](https://belohackathon30x.vercel.app/final/). Los datos y sus fuentes están en [[Oportunidad e impacto]]. El análisis de los otros finalistas está en la nota privada de Finalistas: en el escenario **no se nombra a nadie**. Hablo de caminos que exploré y descarté.
+La presentación es una web y queda publicada con todos los links: [belohackathon30x.vercel.app/final](https://belohackathon30x.vercel.app/final/). Las fuentes están en [[Oportunidad e impacto]] y en el último slide. El análisis de los otros finalistas está en la nota privada de Finalistas: en el escenario **no se nombra a nadie**. Hablo de ideas que exploré y descarté.
 
-Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve y qué anima. Para avanzar, flecha derecha, espacio o clic. Después de la pregunta viene el mapa, que tiene tres pasos: cada clic es un paso.
+Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve y qué anima. Para avanzar, flecha derecha, espacio o clic.
+
+Dos cosas cambian el ritmo:
+- **El mapa del principio y el radar tienen tres pasos cada uno:** cada clic es un paso.
+- **Las tres demos avanzan solas,** un paso cada 2,6 segundos. Hablo mientras avanzan y paso cuando llegan al último. Si hace falta, puedo tocar un paso para ir directo a esa pantalla.
 
 ## Tiempos
 | Sección | Tiempo | La idea que tiene que quedar |
 |---|---|---|
-| 1. Portada | 0:00 – 0:07 | Esto no es otra demo |
-| 2. La pregunta y el mapa (tres pasos) | 0:07 – 0:33 | Frente a su competencia, a belo le falta la IA; con Beli ocupa el lugar que nadie tiene |
-| 3. Tendencias | 0:33 – 0:50 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
-| 4. Lo que ya existe | 0:50 – 1:07 | Tomé lo que funciona como base; los agentes que se hablan no los tiene nadie |
-| 5. Beli te conoce y el sueldo | 1:07 – 1:38 | Persona o empresa: asistente, Beli Card y Beli Air, con el ejemplo del freelancer |
-| 6. Lo que descarté | 1:38 – 2:00 | Cada idea resuelve una parte; Beli las reúne adentro de belo |
-| 7. Eficiencia | 2:00 – 2:11 | Es sólida y se puede hacer más barata y mejor |
-| 8. Impacto | 2:10 – 2:32 | Unos USD 25 millones por año con menos del 10 % de la base |
-| 9. Nueva era | 2:32 – 2:52 | belo puede marcar la próxima generación de billeteras |
-| 10. Fin | 2:52 – 3:00 | belo, la app que te conoce |
+| 1. Portada | 0:00 – 0:05 | Esto no es otra demo |
+| 2. La pregunta y el mapa (tres pasos) | 0:05 – 0:28 | En Argentina nadie junta IA que te conoce y muchas monedas; afuera ya van para ahí |
+| 3. Tendencias | 0:28 – 0:38 | No es un nicho |
+| 4. Lo que ya existe | 0:38 – 0:50 | Tomé lo que funciona como base; los agentes que se hablan no los tiene nadie |
+| 5. Antes y después | 0:50 – 0:56 | De una app que usás a una app que te conoce |
+| 6. Beli asistente, la demo y el sueldo | 0:56 – 1:24 | Te conoce y te propone el plan; el sueldo es la idea fuerte |
+| 7. Beli Card y la demo | 1:24 – 1:37 | Ejecuta el plan, con límites y Face ID |
+| 8. Beli Air y la demo | 1:37 – 1:55 | Una tarea resuelta entre dos cuentas |
+| 9. Cómo está hecha | 1:55 – 2:08 | Ya lee la cuenta real; esto es lo que falta para operar |
+| 10. Lo que descarté | 2:08 – 2:20 | Cada idea resuelve una parte; Beli las reúne adentro de belo |
+| 11. El belo que viene (radar, tres pasos) | 2:20 – 2:50 | Igualar lo básico y ganar donde no hay nadie, antes de que llegue Revolut |
+| 12. Fin | 2:50 – 2:56 | belo, la app que te conoce |
 
-Son unas 450 palabras. Está justo, así que hay que ensayarlo con cronómetro y tener a mano «Si el tiempo no alcanza».
+Son unas 450 palabras: queda justo. Hay que ensayarlo con cronómetro y tener a mano «Si el tiempo no alcanza».
 
 ## 1. Portada
 «Ya conocen a Beli. Hoy les quiero contar por qué belo la necesita.»
 
 **En pantalla:** la orbe de Beli sola, en negro, y «El belo que viene». **Animación:** la orbe se arma con símbolos de monedas que llegan desde los bordes.
 
-## 2. La pregunta
+## 2. La pregunta y el mapa
 «¿Saben cómo se posiciona belo frente a la IA?»
 
 **En pantalla:** la pregunta sola, grande, y Beli al costado. Dejo un segundo de silencio antes de pasar.
 
-Paso 1 (clic, el mapa): «Mercado Pago y Revolut ya tienen su asistente. belo tiene lo más difícil, varias monedas y cripto, pero todavía no tiene IA adentro de la app.»
+Paso 1 (clic, el mapa): «Mercado Pago, Ualá y Naranja X ya usan IA, con pesos y dólares. belo tiene lo más difícil, muchas monedas y cripto, pero todavía no tiene IA para la persona.»
 
-Paso 2 (clic): «¿Y con Beli? belo pasa al lugar más alto: un agente que te conoce y ordena tu plata, en todas tus monedas.»
+Paso 2 (clic): «Con Beli, belo sube a un lugar donde en Argentina no hay nadie: un agente que te conoce, en todas tus monedas.»
 
-Paso 3 (clic): «Los demás tienen IA en una sola moneda. Ordenar la plata que cruza monedas y países es un hueco que no ocupa nadie.»
+Paso 3 (clic): «Y afuera ya van para ahí: Revolut y Nubank. Es el momento de ocuparlo.»
 
-**En pantalla:** un mapa de posicionamiento en cruz, sin título, como los de marketing. Eje vertical: IA para la persona, de (−) a (+). Eje horizontal: multimoneda, de (−) a (+). Cada competidor está donde está hoy, según el Radar: Mercado Pago, Nubank, Ualá y Cleo con IA pero en una sola moneda; Revolut con varias monedas, pero su asistente solo existe en el Reino Unido; Naranja X con IA solo interna. belo está abajo a la derecha: la más fuerte en monedas, pero sin IA para la persona. Arriba a la derecha queda marcado **el hueco**: IA que te conoce y varias monedas, un lugar que no ocupa nadie. **Animación:** en el paso 1 aparecen los competidores, se dibuja el hueco vacío y belo late abajo. En el paso 2, belo sube y entra en el hueco, los demás se apagan y queda la marca de dónde estaba. En el paso 3 el hueco se ilumina.
+**En pantalla:** un mapa en cruz, sin título. Eje vertical: IA para la persona, de (−) a (+). Eje horizontal: multimoneda, de (−) a (+).
+- **Con borde lleno, en Argentina:** Mercado Pago (asistente que ejecuta, pesos y dólares), Ualá (pesos, dólares y cripto, IA que sugiere) y Naranja X (pesos y dólares, IA interna).
+- **Con borde punteado, no operan en Argentina:** Nubank, que tiene IA que ejecuta y desde septiembre de 2026 una cuenta global en dólares y euros. Revolut, con su asistente en Reino Unido y Europa. Cleo, un coach con IA en una sola moneda.
+- **belo hoy:** abajo a la derecha. Es la más fuerte en monedas, pero sin IA para la persona.
+- **El hueco:** arriba a la derecha queda marcado «El hueco en Argentina».
+
+**Animación:** en el paso 1 aparecen los competidores, se dibuja el hueco y belo late abajo. En el paso 2, belo sube al hueco, los demás se apagan y queda la marca de dónde estaba. En el paso 3, el hueco se ilumina.
+
+> [!note] Por qué el hueco es «en Argentina»
+> Nubank y Revolut ya combinan IA y varias monedas, así que decir «nadie lo ocupa» sería falso. Lo correcto es que en Argentina nadie lo ocupa todavía, y que los grandes de afuera confirman que la dirección es esa. Las fuentes de cada posición están en el slide de fuentes.
 
 ## 3. Tendencias
-«Y no es un nicho. Cientos de millones de personas ya trabajan para clientes de otros países, las pymes de la región dejan miles de millones por año en cambio y pagos, y la mitad de la gente ya usa IA para decidir qué hacer con su plata.»
+«Y no es un nicho: millones de personas cobran de otros países, y la mitad de la gente ya usa IA para decidir sobre su plata.»
 
-**En pantalla:** cuatro tarjetas, una por mundo: personas (435 millones), empresas (USD 23 mil millones), comercios (USD 3 a 5 billones de compras por agentes en 2030) e IA (49 %), cada una con su fuente. **Animación:** los números cuentan desde cero. No hace falta leerlos: quedan en pantalla y en el anexo.
+**En pantalla:** cuatro tarjetas: personas (435 millones), empresas (USD 23 mil millones), comercios (USD 3 a 5 billones en compras por agentes en 2030) e IA (49 %), cada una con su fuente. **Animación:** los números cuentan desde cero. No hace falta leerlos.
 
 ## 4. Lo que ya existe
-«Antes de construir, miré lo que ya existe: asistentes que responden y ejecutan con tu OK, avisos, tarjetas con límites y el MCP de belo. Lo tomé como base. Y sumé lo que no tiene nadie: agentes de distintas personas que se hablan entre sí.»
+«Tomé como base lo que ya funciona: asistentes, avisos, tarjetas con límites y el MCP de belo. Y sumé lo que no tiene nadie: agentes de distintas personas que se hablan entre sí.»
 
-**En pantalla:** una tabla con lo que ya se usa hoy, quién lo hace (Mercado Pago, Ualá, Revolut, Nubank, Cleo, Visa, Mastercard, Coinbase, belo) y cómo lo tomé en Beli. La última fila, agentes que se hablan entre sí, dice «Nadie» y en Beli «★ Beli Air». **Animación:** las filas entran una por una y la última queda iluminada.
+**En pantalla:** la tabla de lo que ya se usa, quién lo hace y cómo lo tomé en Beli. La última fila dice «Nadie» y «★ Beli Air». **Animación:** las filas entran una por una y la última queda iluminada.
 
-## 5. Beli te conoce
-«Beli te conoce, seas persona o empresa. Lo muestro con quien cobra de afuera. Beli asistente reconoce tu cuenta y te propone el plan. La Beli Card le da el poder de ejecutarlo, dentro de tus límites. Y con Beli Air, una tarea se resuelve sola: dividís una cena sin tocar nada, entre cuentas.»
+## 5. Antes y después
+«Así cambia belo: de una app que usás a una app que te conoce.»
 
-**En pantalla:** «Persona · Empresa → el ejemplo: quien cobra de afuera», y tres tarjetas: Beli asistente (reconoce tu cuenta), Beli Card (el poder de Beli) y Beli Air (una tarea, resuelta). **Animación:** una línea menta escanea la cuenta, la tarjeta entra girando y dos Belis se conectan.
+**En pantalla:** tres pares de capturas reales: el inicio, el ahorro y belo air. En cada par, la pantalla de hoy y, encima, la misma con Beli. **Animación:** las pantallas con Beli entran deslizándose una por una, y las de hoy se apagan un poco.
 
-## 5b. El sueldo
-«Y en vez de repartir cada cobro, te arma un sueldo: promedia tus mínimos y tu estilo de vida, y lo que sobra es margen para que la cuenta rinda.»
+## 6. Beli asistente
+Tarjeta (clic): «Beli te conoce, seas persona o empresa. El ejemplo es quien cobra de afuera. Primero, Beli asistente.»
 
-**En pantalla:** los cobros reales de Anto, de USD 700 a USD 2.200. **Animación:** las barras se acomodan en una línea pareja de USD 1.300 y el margen cuenta hasta USD 1.250.
+**En pantalla:** las tres tarjetas, con la de Beli asistente resaltada con un borde menta y las otras dos apagadas. Arriba dice «La solución · 1 de 3».
 
-## 6. Lo que descarté
-«También exploré otras ideas: repartir cada cobro, una consola para empresas, cargar facturas, configurar alcancías, varios agentes por WhatsApp, una caja de herramientas o leer tu correo. Cada una resuelve una parte, pero saca a la gente de belo o le pide trabajo. Mi propuesta es una sola Beli, adentro de belo, que hace ese trabajo por vos.»
+Demo (clic): «Lee tu cuenta sola, te muestra lo que encontró, te pregunta lo que no ve y te arma el plan.»
 
-**En pantalla:** una tabla como la de «Lo que ya existe», con tres columnas: la idea que exploré, por qué no alcanza y lo que propongo. Son el corazón de lo que propusieron los demás finalistas, sin nombrar a nadie ni hablar mal de ningún equipo: se presentan como ideas que hoy se prueban en banca agéntica.
+**En pantalla:** a la izquierda, cinco pasos. A la derecha, un celular con las capturas de la app publicada: la bienvenida, el inicio con el aviso, lo que encontró, las preguntas y el plan. **Animación:** cada 2,6 segundos se ilumina el paso siguiente y cambia la pantalla.
 
-| La idea que exploré | Por qué no alcanza | Lo que propongo |
-|---|---|---|
-| Repartir cada cobro con perfiles de riesgo | Ordena el día del cobro, pero no el mes que viene | Un sueldo con tu promedio real, colchón y aguinaldo |
-| Una consola de tesorería para empresas | Es otra herramienta más; las empresas ya tienen su sistema | Un Beli MCP: su sistema se conecta a belo, con vista personal y de empresa |
-| Cargar facturas para que el agente las pague | La persona hace el trabajo de juntar y subir cada documento | Beli lee lo que ya pasa por tu cuenta, y los tickets con una foto |
-| Alcancías y cupos con reglas que configurás | Nadie sabe de entrada qué reglas necesita | Beli te conoce primero y te propone el plan |
-| Varios agentes que te hablan por WhatsApp | La plata y la decisión salen de belo | Beli es el cerebro y vive en belo; otras apps se conectan por el MCP solo si el cliente lo necesita |
-| Una caja con muchas herramientas | Más que un diferencial, una curva de aprendizaje | Le pedís y Beli elige qué herramienta usar |
-| Leer tu correo para no olvidar vencimientos | Pedir acceso al mail es delicado, y belo queda como un medio de pago más | Beli detecta servicios y suscripciones en tus movimientos de belo |
+El sueldo (clic): «Y en vez de repartir cada cobro, te arma un sueldo: promedia tus mínimos y tu estilo de vida, y lo que sobra es margen para que la cuenta rinda.»
 
-**Animación:** las filas entran una por una; después cada idea se tacha y se apaga, y queda encendida la columna de lo que propongo.
+**En pantalla:** mis cobros reales, de USD 700 a USD 2.200. **Animación:** las barras se acomodan en una línea pareja de USD 1.300 y el margen cuenta hasta USD 1.250.
 
-## 7. Eficiencia
-«Hoy ya funciona, y se puede mejorar: con automatizaciones y RAG, el costo por usuario baja de 45 a 12 centavos por mes, y responde mejor sobre belo.»
+## 7. Beli Card
+Tarjeta (clic): «Segundo, la Beli Card: el poder de ejecutarlo.»
 
-**En pantalla:** cuatro barras que bajan: USD 0,45 hoy, 0,29, 0,20 y 0,12. Al costado, la IA pasa del 3 % al 1 % de lo que genera cada usuario. **Animación:** cada barra se llena después de la anterior.
+Demo (clic): «Llega un cobro y Beli lo reparte según el plan. Lo que supera tu límite espera tu Face ID.»
 
-## 8. Impacto
-«¿Y para belo? Si en tres años se suman freelancers, personas, comercios y empresas, Beli puede generar unos 25 millones de dólares por año. Y alcanza con que la use menos del 10 % de su base. Nubank ya llegó al 11 %.»
+**En pantalla:** la Beli Card resaltada («2 de 3»). Después, cuatro pasos con sus capturas: el plan activo, el reparto de un cobro, la aprobación pendiente y las metas que se llenan.
 
-**En pantalla:** tres columnas apiladas por perfil: USD 4,1 M, 11,7 M y 24,6 M. Al costado, 314.000 cuentas, el 9,5 % de los 3,3 millones de usuarios de belo. **Animación:** las columnas crecen una por una.
+## 8. Beli Air
+Tarjeta (clic): «Y tercero, Beli Air.»
 
-## 9. Nueva era
-«belo tiene que encarar una nueva era. Las billeteras que vienen no se usan: te conocen. belo puede ser el cerebro de las finanzas de cada persona, comercio y empresa, y Beli le abre la puerta para ser el referente de innovación de la región.»
+Demo (clic): «Le pedís dividir la cena, encuentra a Juan cerca, arma la cuenta y cada uno paga desde su celular. Sin tocar nada más.»
 
-**En pantalla:** belo en el centro y seis nodos alrededor: personas, freelancers, comercios, empresas, canales y seis países. **Animación:** las líneas salen del centro hacia cada nodo y la orbe late.
+**En pantalla:** Beli Air resaltada («3 de 3»). Después, dos celulares, el mío y el de Juan, y seis pasos. Son capturas reales de dos cuentas distintas en la app publicada. **Animación:** cuando a Juan le llega el pedido, su celular se ilumina.
 
-## 10. Fin
-«belo, la app que te conoce. Les dejé un anexo con todos los datos y las fuentes. Gracias.»
+## 9. Cómo está hecha
+«Ya lee la cuenta real por el MCP de belo, y la IA nunca calcula montos: eso lo hace el código. Para operar falta que cada persona entre con su cuenta y apruebe en belo.»
 
-**En pantalla:** fondo violeta, la orbe y la frase. **Animación:** confeti. Debajo, el acceso al anexo.
+**En pantalla:**
+- **Arriba, el recorrido:** la app, la API, Beli (Claude propone y un motor de reglas decide) y el MCP de belo.
+- **A la izquierda, lo que ya funciona:** la lectura real, el motor de reglas, Beli Air entre dos celulares, Face ID y las 20 pruebas.
+- **A la derecha, lo que falta, en orden:**
+  1. Que cada persona entre con su cuenta.
+  2. Que cada operación se apruebe en belo.
+  3. Que los avisos lleguen desde belo.
+  4. Guardar el plan en el servidor.
+  5. Frenar órdenes escondidas en documentos.
 
-## 11. Preguntas (después de los 3 minutos)
+Los dos primeros dicen «Depende de belo». Este slide está para no tener que recitarlo: si preguntan, lo señalo.
+
+## 10. Lo que descarté
+«Exploré otras ideas. Cada una resuelve una parte, pero saca a la gente de belo o le pide trabajo. Mi propuesta es una sola Beli, adentro de belo.»
+
+**En pantalla:** la tabla de tres columnas: la idea que exploré, por qué no alcanza y lo que propongo. Son ideas que hoy se prueban en banca agéntica, sin nombrar a nadie. **Animación:** cada idea se tacha y queda encendida la columna de lo que propongo.
+
+## 11. El belo que viene
+Paso 1 (clic, Revolut): «El competidor a dejar atrás es Revolut. Ya tiene banco en Argentina y llega en 2027, con su asistente. Está adelante en ser banco, en inversiones y en monedas.»
+
+Paso 2 (clic, belo hoy): «belo hoy le gana en la región, pero en todo lo que es agente está casi en cero.»
+
+Paso 3 (clic, belo con Beli): «Con Beli, belo iguala lo básico y gana donde no hay nadie: un agente que te conoce y te propone el plan, un sueldo para ingresos que cambian, un agente que paga con límites, Beli Air entre personas y países, y un MCP para empresas. Las billeteras que vienen no se usan: te conocen.»
+
+**En pantalla:** un radar con ocho ejes:
+- Asistente con IA
+- Plan que te conoce
+- Agente que paga
+- Gastos compartidos
+- Conexión con empresas
+- Pagar en la región
+- Monedas y cripto
+- Banco e inversiones
+
+A la izquierda, «Donde Revolut está adelante»: es banco, tiene acciones, ETFs y más de 30 monedas, tarjetas virtuales desechables y AIR en Europa. Debajo: «Llega a Argentina en 2027: esa es la ventana». A la derecha, en el último paso, «Lo que suma belo»: los cinco puntos, y para no quedar atrás, bajas de suscripciones, dividir con quien no tiene belo y una tarjeta virtual. Abajo: «Valoración propia según las funciones públicas de cada app».
+
+| Eje | Revolut | belo hoy | belo con Beli |
+|---|---|---|---|
+| Asistente con IA | 4 | 0 | 5 |
+| Plan que te conoce | 2 | 1 | 5 |
+| Agente que paga | 1 | 0 | 4 |
+| Gastos compartidos | 4 | 2 | 5 |
+| Conexión con empresas | 2 | 3 | 5 |
+| Pagar en la región | 2 | 5 | 5 |
+| Monedas y cripto | 5 | 4 | 4 |
+| Banco e inversiones | 5 | 1 | 1 |
+
+**Animación:** en cada clic aparece una forma: primero Revolut en lila, después belo hoy punteada, y al final belo con Beli en menta, que pasa a Revolut en los ejes del agente. Revolut sigue adelante en banco y monedas, y eso lo hace creíble.
+
+> [!note] Por qué Revolut
+> Es el que más se parece a lo que belo quiere ser: muchas monedas, cripto y un asistente que ejecuta. Y viene: el BCRA aprobó que compre el Banco Cetelem, y planea lanzar en el segundo semestre de 2027, con 150.000 personas en lista de espera. La comparativa completa está en [[Revolut frente a Beli]].
+
+## 12. Fin
+«belo, la app que te conoce. Gracias.»
+
+**En pantalla:** fondo violeta, la orbe y la frase, con confeti. Abajo, el acceso a las fuentes.
+
+## 13. Preguntas (después de los 3 minutos)
 «¿Me quieren preguntar algo?»
 
-**En pantalla:** la orbe de Beli y la pregunta grande: «¿Me quieren preguntar algo?». Abajo: «Todo lo que no entró en tres minutos está en el anexo». **Animación:** signos de pregunta que suben despacio desde abajo. Es el espacio para cerrar la propuesta de cara al jurado. Si una pregunta pide un dato, salto al anexo; si no, me quedo acá.
+**En pantalla:** la orbe y la pregunta grande. Abajo: «Las fuentes de cada dato están al final». **Animación:** signos de pregunta que suben despacio. Si preguntan algo técnico, vuelvo al slide «Cómo está hecha». Si preguntan cuánto cuesta la IA, después del cierre hay un slide con el costo medido por consulta.
 
-## 12. Cierre
-Con un clic más: la portada «Reto Banca agéntica · Hackatón 30X», con el QR y los links, y un acceso al anexo abajo a la derecha. Es la pantalla para dejar al final.
+## 14. Cierre
+La portada «Reto Banca agéntica · Hackatón 30X», con el QR y los links. Es la pantalla para dejar al final.
 
-## El anexo (no se presenta)
-Queda en la web para que el jurado lo vea después, y sirve para las preguntas:
-- **Mercado:** todos los datos globales y de Argentina, con su fuente.
-- **Validación:** 20 de 20 casos difíciles, MCP real, USD 0,02 por interacción y Beli Air entre dos celulares.
-- **Cuánto vale un freelancer:** USD 163 por año, partido en cambio, saldo y tarjeta.
-- **Escala de freelancers:** 50.000 usuarios, USD 8,1 M por año.
-- **Hoja de ruta:** personas → cuenta real → comercios → empresas → canales.
-- **El modelo por perfil** y **los supuestos del freelancer.**
-- **Fuentes.**
+## Después del cierre
+- **Por si preguntan · lo que cuesta la IA:** el costo medido por consulta en las 20 pruebas. No se presenta: está por si preguntan.
+- **Fuentes:** solo las de los datos que aparecen en la presentación, incluidas las del mapa y las de Revolut.
+- **Gracias por ver:** «Gracias a belo y a 30X por la oportunidad de participar».
 
-La web termina con una pantalla de agradecimiento, después de las fuentes: «Gracias por ver» y, chiquito, «Gracias a belo y a 30X por la oportunidad de participar». El anexo va después de la portada de cierre, así en vivo paso directo de las preguntas al cierre. Desde «belo, la app que te conoce» y desde el cierre hay un acceso directo al anexo.
+Saqué el impacto en plata y la nueva era. El impacto, porque el jurado conoce los números de belo mejor que yo y cualquier proyección mía era discutible. La nueva era, porque el radar frente a Revolut cuenta lo mismo, mejor.
 
 ## Si el tiempo no alcanza
 Recortar en este orden:
-1. En la sección 5, «Lo muestro con quien cobra de afuera» (queda en pantalla).
-2. En la sección 7, «y responde mejor sobre belo».
-3. En la sección 3, «las pymes de la región dejan miles de millones por año en cambio y pagos».
+1. En la sección 9, «y la IA nunca calcula montos: eso lo hace el código» (queda en pantalla).
+2. En el radar, el paso 2 (belo hoy) se pasa sin hablar.
+3. En la sección 2, paso 1, «con pesos y dólares».
 
 ## Preguntas probables
-- **¿De dónde salen los 25 millones?** «De tres cosas que belo ya cobra: el spread del cambio, el margen sobre los saldos y el intercambio de la tarjeta. Calculé cuánto vale cada perfil por año y cuántas cuentas podrían usar Beli en tres años. Los márgenes son supuestos míos y están en el anexo para que los cambien por los reales.»
-- **¿Por qué las empresas pesan tanto con tan pocas cuentas?** «Porque mueven mucha más plata con el exterior. Con 3.000 empresas, el 1 % de las cuentas del año 3, sale casi el 15 % del ingreso.»
-- **¿Cuántos de sus usuarios cobran del exterior?** «No es un dato público, por eso no lo supuse sobre toda la base: lo armé por cantidad de cuentas.»
-- **¿Está conectada a belo de verdad?** «Lee la cuenta real por el MCP, con permisos de solo lectura. Para operar falta que cada persona entre con su cuenta y apruebe en la app de belo. Está en el handover, con el orden de los pasos.»
+- **¿Cómo gana plata belo con esto?** «Con lo que ya cobra: el cambio, el saldo que se queda y la tarjeta. Si Beli hace que el sueldo entre por belo y se quede, todo eso crece. Los números reales los tienen ustedes; yo no quise inventarlos.»
+- **¿Y si Revolut llega con su asistente?** «Por eso el radar: AIR responde y ejecuta lo que le pedís, pero no te arma un plan, no resuelve ingresos que cambian cada mes y no coordina agentes entre personas. Si belo suma la cuenta real antes de 2027, cuando Revolut llegue, Beli ya es lo que la gente espera.»
+- **¿Revolut no divide gastos también?** «Sí, con Group Bills: cargás el gasto y cada uno salda. Beli Air lo hace sola: le pedís con palabras, encuentra a la otra persona y cada Beli cobra o paga. Lo que nos falta, y está en la lista para no quedar atrás, es sumar a quien no tiene belo.»
+- **¿Cuánto cuesta la IA?** «Lo medí por consulta: unos 3 centavos de dólar una charla, 1 centavo un pedido de Beli Air, y aprobar o rechazar no usa IA. Está en el slide que sigue al cierre.»
+- **¿Nubank no tiene varias monedas?** «Sí. Desde septiembre tiene una cuenta global, y Revolut lleva su asistente a Europa. Por eso el hueco dice "en Argentina": los grandes ya van para ahí, y acá ese lugar está libre.»
+- **¿Está conectada a belo de verdad?** «Lee la cuenta real por el MCP, con permisos de solo lectura. Para operar falta que cada persona entre con su cuenta y apruebe en la app de belo. Está en el slide de cómo está hecha y en el handover.»
 - **¿Qué pasa si la IA se equivoca?** «Las cuentas las hace un motor de reglas, no la IA. Si el modelo se equivoca, el código lo frena, y lo que supera tus límites espera tu Face ID.»
-- **¿Cómo sabés que el costo baja a 12 centavos?** «Es una estimación. Hoy repartir un cobro ya no usa IA. Si sumo más pedidos resueltos con reglas, le paso a la IA solo el contexto necesario y uso caché y un modelo más chico para lo simple, cada paso baja el costo. Lo medido es el punto de partida, 45 centavos.»
 - **¿Qué es el Beli MCP?** «Lo mismo que hizo belo con su MCP, pero al revés: que el sistema de una empresa o su facturación se conecten a belo, y Beli tenga toda la foto para ordenar pagos y cobros sin sacarte de la app.»
