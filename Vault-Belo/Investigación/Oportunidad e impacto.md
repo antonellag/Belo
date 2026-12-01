@@ -5,9 +5,19 @@ actualizado: 2026-11-30
 
 # Oportunidad e impacto para belo
 
-Datos para la presentación de la final: la oportunidad de mercado, la validación de la solución y cuánta plata le puede dar Beli a belo. Cada cifra tiene su fuente al final. Lo que es supuesto nuestro está marcado como supuesto.
+Datos para la presentación de la final: la oportunidad de mercado, la validación de la solución y cuánta plata le puede dar Beli a belo. Cada cifra tiene su fuente al final. Lo que es supuesto mío está marcado como supuesto.
 
 ## 1. La oportunidad
+
+**La tendencia global: la plata ya no vive en una sola moneda, cuenta ni país.**
+- Entre 154 y 435 millones de personas trabajan online para clientes de cualquier país: hasta el 12 % de la fuerza laboral mundial (Banco Mundial, 2023).
+- Personas y pymes movieron USD 44 billones entre países en 2025, y van a ser USD 67 billones en 2033 (FXC Intelligence).
+- Las pymes de América Latina dejan unos USD 23.000 millones por año en cambio y pagos al exterior, y 9 de cada 10 está abierta a cambiar de proveedor (FXC Intelligence para Mastercard, 2026).
+- Entre USD 3 y 5 billones de consumo mundial pueden pasar por agentes de IA en 2030 (McKinsey, 2025).
+- El 49 % ya usó IA para decidir sobre ahorros o inversiones (EY, 18.000 personas en 23 países, 2026) y el 24 % la usó para manejar su plata en el último año (PYMNTS, 2026).
+- Revolut superó los 70 millones de clientes: la cuenta en varias monedas ya es masiva.
+
+**El caso más claro, y por donde empecé: quien cobra de afuera.**
 
 **Cada vez más gente cobra del exterior, y en dólares.**
 - La cantidad de argentinos que cobran del exterior se multiplicó por 30 en tres años y subió 27 % entre 2025 y 2026 (Takenos, usuarios de su plataforma).
@@ -82,10 +92,41 @@ Cada freelancer con Beli mueve además entre USD 11.000 y USD 19.000 por año po
 | Gasto mensual con la Beli Card | USD 150 | USD 300 | USD 450 |
 | Intercambio de la tarjeta | 0,8 % | 1 % | 1,2 % |
 
-### Lo que no sabemos
+### Lo que no sé
 - **Cuántos usuarios de belo cobran hoy del exterior.** No es público. Por eso el modelo se cuenta por cada 10.000 usuarios y no sobre toda la base.
-- **El margen real de belo** sobre los saldos y la tarjeta. belo no publica sus ingresos; Dealroom los estima entre USD 1 M y 10 M por año. Los márgenes son supuestos nuestros y belo los puede reemplazar por los reales.
+- **El margen real de belo** sobre los saldos y la tarjeta. belo no publica sus ingresos; Dealroom los estima entre USD 1 M y 10 M por año. Los márgenes son supuestos míos y belo los puede reemplazar por los reales.
 - **Qué parte es nueva.** Si el freelancer ya usaba belo, una parte de ese ingreso ya existía. Lo nuevo es que el sueldo entre por belo y se quede.
+
+## 4b. Todos los perfiles, en tres años
+
+Lo que se muestra en la presentación. Mismas reglas que el freelancer: spread de 1 % (0,8 % para empresas), margen anual de 2 % sobre el saldo e intercambio de 1 % en la tarjeta. Todo es supuesto mío.
+
+| Perfil | Supuesto base | Por cuenta al año |
+|---|---|---|
+| Freelancer | Cobra USD 1.613 por mes de afuera | USD 163 |
+| Persona | Saldo de USD 300, tarjeta USD 120 y ahorro en dólares USD 80 por mes | USD 30 |
+| Comercio | Vende USD 6.000 por mes, pasa el 30 % de moneda y deja USD 3.000 de saldo | USD 276 |
+| Empresa | Mueve USD 20.000 por mes con el exterior, cambia la mitad y deja USD 15.000 | USD 1.260 |
+
+| | Año 1 | Año 2 | Año 3 |
+|---|---|---|---|
+| Freelancers | 25.000 | 50.000 | 75.000 |
+| Personas | 0 | 100.000 | 230.000 |
+| Comercios | 0 | 2.000 | 6.000 |
+| Empresas | 0 | 0 | 3.000 |
+| **Ingreso por año** | **USD 4,1 M** | **USD 11,7 M** | **USD 24,6 M** |
+
+En el año 3 son 314.000 cuentas, el 9,5 % de los 3,3 millones de usuarios de belo (Nubank llegó al 11 % con su asesor). Las empresas son el 1 % de las cuentas y casi el 15 % del ingreso.
+
+**El costo de la IA y cómo baja.** Hoy, USD 0,45 por usuario activo al mes (medido). Lo que sigue es una estimación:
+| Paso | Costo por usuario al mes |
+|---|---|
+| Hoy, medido | USD 0,45 |
+| Automatizar los pedidos frecuentes con reglas y respuestas listas (−35 %) | USD 0,29 |
+| RAG: solo el contexto necesario de la cuenta y de la ayuda de belo (−30 %) | USD 0,20 |
+| Caché y un modelo más chico para lo simple (−40 %) | USD 0,12 |
+
+En el año 3, la IA pasaría de USD 1,7 M (7 % del ingreso) a USD 0,46 M (menos del 2 %). Para un freelancer, del 3 % al 1 % de lo que genera.
 
 ## 5. Por qué crece más allá de los freelancers
 
@@ -106,3 +147,8 @@ Lo que no entra en el modelo, y es lo que más vale a largo plazo:
 - Nubank, IA: [Mobile Time](https://www.mobiletime.com.br/noticias/14/05/2026/pix-ia-nubank-10-mi/) y [resultados Q2 2026](https://international.nubank.com.br/en/newsroom/company/nu-holdings-ltd-reports-second-quarter-2026-financial-results)
 - Bank of America, Erica: [comunicado de marzo 2026](https://newsroom.bankofamerica.com/content/newsroom/press-releases/2026/03/bofa-ai-and-digital-innovations-fuel-30-billion-client-interacti.html)
 - Confianza (77 %), Cleo y el resto del contexto de mercado: [Radar](https://belohackathon30x.vercel.app/radar/)
+- Banco Mundial, trabajo online: [Working Without Borders](https://openknowledge.worldbank.org/entities/publication/ebc4a7e2-85c6-467b-8713-e2d77e954c6c)
+- FXC Intelligence: [tamaño del mercado 2026](https://www.fxcintel.com/research/press-releases/the-cross-border-payments-market-grows-to-208tn-but-revenue-take-rates-tighten) y [pymes de América Latina con Mastercard](https://www.fxcintel.com/research/analysis/latin-america-sme-trends-mastercard-white-paper)
+- McKinsey, comercio con agentes: [The agentic commerce opportunity](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants)
+- EY, IA para ahorrar e invertir: [comunicado](https://www.ey.com/en_gl/newsroom/2026/04/nearly-half-of-global-consumers-now-use-ai-to-guide-savings-and-investment-decisions) · PYMNTS: [The Money Prompt](https://www.pymnts.com/report/study/the-money-prompt-consumers-want-advice-without-giving-up-control/)
+- Revolut, 70 millones de clientes: [Revolut](https://www.revolut.com/blog/post/revolut-number-of-customers/)

@@ -5,69 +5,105 @@ actualizado: 2026-11-30
 
 # Pitch final · 3 minutos
 
-Guion para la final. No repite la demo: el jurado ya conoce a Beli. Cuenta por qué belo debería quererla, con datos. La presentación es una web, como la anterior, y queda publicada con todos los links para que el jurado la vuelva a ver.
+Guion para la final. No repite la demo, porque el jurado ya conoce a Beli. Arranca con una pregunta, muestra dónde está belo y dónde podría estar, y recién después cuenta la solución y los números. Lo digo en primera persona: lo hice yo sola.
 
-Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve y qué anima. Los datos y sus fuentes están en [[Oportunidad e impacto]]. El análisis de los otros finalistas está en la nota privada de Finalistas y **nunca se nombra a nadie**: se habla de patrones.
+La presentación es una web, como la anterior, y queda publicada con todos los links: [belohackathon30x.vercel.app/final](https://belohackathon30x.vercel.app/final/). Los datos y sus fuentes están en [[Oportunidad e impacto]]. El análisis de los otros finalistas está en la nota privada de Finalistas: en el escenario **no se nombra a nadie**. Hablo de caminos que exploré y descarté.
+
+Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve y qué anima. Para avanzar, flecha derecha, espacio o clic. La diapositiva de la pregunta tiene tres pasos: cada clic es un paso.
 
 ## Tiempos
 | Sección | Tiempo | La idea que tiene que quedar |
 |---|---|---|
-| 1. Portada | 0:00 – 0:10 | Esto no es otra demo |
-| 2. La oportunidad | 0:10 – 0:45 | Hay un mercado creciendo que nadie está ordenando, y belo tiene la puerta abierta |
-| 3. La solución | 0:45 – 1:45 | Beli hace tres cosas que ningún otro agente de esta final hace |
-| 4. El impacto en belo | 1:45 – 2:20 | Cada usuario de Beli vale plata, y hay mucho lugar para crecer |
-| 5. Cómo crece | 2:20 – 2:52 | Beli es la base donde entran todas las ideas de esta final |
-| 6. Fin | 2:52 – 3:00 | Gracias, y todo queda en la web |
+| 1. Portada | 0:00 – 0:07 | Esto no es otra demo |
+| 2. La pregunta (tres pasos) | 0:07 – 0:37 | belo tiene lo difícil, le falta la IA, y hay un lugar que nadie ocupa |
+| 3. Tendencias | 0:37 – 0:55 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
+| 4. El caso | 0:55 – 1:15 | Empecé por el freelancer, pero Beli no es solo para ellos |
+| 5. El sueldo | 1:15 – 1:30 | Tu promedio real, y el resto rinde |
+| 6. Lo que descarté | 1:30 – 1:58 | Todo pasa dentro de belo, y sumo lo mejor de lo que exploré |
+| 7. Eficiencia | 1:58 – 2:13 | Es sólida y se puede hacer más barata y mejor |
+| 8. Impacto | 2:13 – 2:33 | Unos USD 25 millones por año con menos del 10 % de la base |
+| 9. Nueva era | 2:33 – 2:52 | belo puede marcar la próxima generación de billeteras |
+| 10. Fin | 2:52 – 3:00 | belo, la app que te conoce |
 
-Son unas 455 palabras: unos 3 minutos a ritmo normal. Está justo, así que hay que ensayarlo con cronómetro y usar «Si el tiempo no alcanza».
+Son unas 470 palabras. Está justo, así que hay que ensayarlo con cronómetro y tener a mano «Si el tiempo no alcanza».
 
 ## 1. Portada
-«Ya conocen a Beli. Hoy no vengo a mostrarles qué hace, sino por qué belo la necesita.»
+«Ya conocen a Beli. Hoy les quiero contar por qué belo la necesita.»
 
-**En pantalla:** la orbe de Beli sola, en negro. **Animación:** la orbe se arma a partir de símbolos de monedas (US$, $, R$) que llegan desde los bordes y se funden en ella; aparece el título «Beli · el belo que viene».
+**En pantalla:** la orbe de Beli sola, en negro, y «El belo que viene». **Animación:** la orbe se arma con símbolos de monedas que llegan desde los bordes.
 
-## 2. La oportunidad
-«Según Takenos, en tres años se multiplicaron por treinta los argentinos que cobran del exterior por su plataforma. El 93 % cobra en dólares. Cobran de varios clientes, montos que cambian todos los meses, y manejan su plata en cuatro entidades distintas.»
+## 2. La pregunta
+Paso 1: «¿Saben dónde está parada belo hoy frente a la IA? Tiene lo más difícil: varias monedas, cripto y un MCP abierto. Pero la IA todavía no está adentro de la app.»
 
-«Los grandes jugadores apostaron a asistentes que hacen de todo. Nadie ordena la plata que vive entre monedas y fronteras, que es el terreno natural de belo. Y belo ya tiene la puerta abierta, su MCP. Falta el agente que la gente use todos los días.»
+Paso 2 (clic): «¿Y con Beli? belo pasa acá: ordena la plata de cada persona, en todas sus monedas.»
 
-**En pantalla:** tres números grandes, uno por vez: **×30**, **93 %** y **4 entidades**, cada uno con su fuente abajo, chiquita (Takenos, Deel, Stefanini). Después, un mapa de jugadores con un espacio vacío marcado como «la plata entre monedas», y belo entrando ahí. **Animación:** los números cuentan desde cero; el espacio vacío se ilumina con el violeta de belo.
+Paso 3 (clic): «Los grandes apostaron a asistentes que responden, casi siempre en una sola moneda. Las apps de IA viven afuera de tu cuenta. La plata que cruza monedas, cuentas y países no la ordena nadie.»
 
-## 3. La solución
-«Revisamos los proyectos de esta final. Casi todos resolvieron bien lo obligatorio: reglas, límites y aprobación. Y siguen uno de tres caminos: una app aparte de belo, una caja de herramientas para aprender, o un agente que espera que le configures reglas.»
+**En pantalla:** el mismo mapa en los tres pasos. Eje horizontal: de una moneda a varias monedas y países. Eje vertical: de «responde lo que le preguntás» a «te conoce y ordena tu plata». **Animación:** primero solo belo, abajo a la derecha. Con el segundo clic, belo sube y queda la marca de dónde estaba. Con el tercero aparecen los demás jugadores y se ilumina el espacio vacío.
 
-«Beli hace tres cosas distintas. Te conoce antes de pedirte nada: lee tu cuenta y te propone el plan, porque nadie sabe de entrada qué reglas necesita. No reparte un cobro, te da un sueldo: Anto cobró entre 700 y 2.200 dólares por mes, y con Beli cobra lo mismo todos los meses, con colchón y aguinaldo. Y vive dentro de belo y habla con otras cuentas: dos Belis se coordinan para dividir una cuenta o prestar plata, probado entre dos celulares reales.»
+## 3. Tendencias
+«Y no es un nicho. Cientos de millones de personas ya trabajan para clientes de otros países, las pymes de la región dejan miles de millones por año en cambio y pagos, y la mitad de la gente ya usa IA para decidir qué hacer con su plata.»
 
-«Pasa 20 de 20 casos difíciles, ya lee la cuenta real de belo y cuesta dos centavos por interacción.»
+**En pantalla:** cuatro tarjetas, una por mundo: personas (435 millones), empresas (USD 23 mil millones), comercios (USD 3 a 5 billones de compras por agentes en 2030) e IA (49 %), cada una con su fuente. **Animación:** los números cuentan desde cero. No hace falta leerlos: quedan en pantalla y en el anexo.
 
-**En pantalla:** los tres caminos como tres íconos que se apagan; después, las tres diferencias de Beli como tres tarjetas. En la del sueldo, una gráfica: los cobros de Anto en barras que suben y bajan, y encima una línea recta, el sueldo. Al final, tres sellos: **20/20**, **MCP real** y **USD 0,02**. **Animación:** las barras irregulares se acomodan hasta formar la línea pareja.
+## 4. El caso
+«Empecé por el caso más claro: quien cobra de afuera, en dólares y un monto distinto cada mes. Pero Beli no es solo para freelancers. Te conoce y te propone el plan. Lo ejecuta con la Beli Card, dentro de tus límites. Y habla con las Belis de otras personas para dividir una cuenta o prestar plata.»
 
-## 4. El impacto en belo
-«¿Cuánto vale esto para belo? Cada usuario de Beli pasa su sueldo a pesos dentro de belo, deja el colchón rindiendo y paga sus gastos con la Beli Card. En nuestro escenario base, son unos 160 dólares por año por usuario, y la IA se lleva el 3 %.»
+**En pantalla:** las cuatro funciones en tarjetas numeradas y el celular con el diagnóstico de Beli.
 
-«Con cincuenta mil usuarios, ocho millones de dólares por año: el 1,5 % de la base de belo. Nubank logró que el 11 % de sus clientes use su asesor con IA.»
+## 5. El sueldo
+«Y te arma un sueldo. Promedia lo mínimo que necesitás y tu estilo de vida, y eso cobrás todos los meses. Lo que sobra queda como margen: para el colchón, tus metas o invertir, y que la cuenta rinda más.»
 
-**En pantalla:** **USD 163 por usuario al año**, partido en tres (cambio, saldo, tarjeta). Después, una gráfica de ingresos según la cantidad de usuarios, con las tres curvas (conservador, base y optimista) y un punto marcado en 50.000. Abajo, chiquito: «Supuestos a la vista: belo los puede reemplazar por los reales». **Animación:** la curva se dibuja de izquierda a derecha y el punto de 50.000 late.
+**En pantalla:** los cobros reales de Anto, de USD 700 a USD 2.200. **Animación:** las barras se acomodan en una línea pareja de USD 1.300 y el margen cuenta hasta USD 1.250.
 
-## 5. Cómo crece
-«Y es solo el comienzo. Cada idea que vimos en esta final entra en Beli, porque Beli es la base. Hoy, personas. Después, cada persona con su cuenta real de belo y la aprobación en la app. Después, comercios: Beli ya busca precios para tus metas, y Beneficios puede ser una tienda. Después, empresas: la Beli que entiende tu caja puede leer facturas y pagar proveedores. Y por último, canales como WhatsApp o Slack. Pero el cerebro siempre vive en belo: los canales son solo puertas.»
+## 6. Lo que descarté
+«En la investigación exploré otros caminos y los descarté. Una app aparte saca a la gente de belo. En su lugar propongo un Beli MCP, para que el sistema o la facturación de una empresa se conecten a belo y Beli centralice sus pagos y movimientos. Una caja de herramientas obliga a aprender: prefiero que Beli entienda el pedido y lo resuelva. Y de lo que exploré, sumo lo mejor, con el cerebro siempre en belo.»
 
-**En pantalla:** una línea de tiempo en cinco etapas: **Personas → Cuenta real → Comercios → Empresas → Canales**. En cada etapa, lo que Beli ya tiene construido como punto de partida (el plan, el MCP, las metas con precios, la lectura de tickets, Beli Air). **Animación:** la orbe de Beli recorre la línea y en cada etapa se abre en un ícono nuevo, pero siempre vuelve al centro, que es belo.
+**En pantalla:** dos filas, «Exploré» contra «Propongo». Abajo, lo que sumo: aprobación en la app de belo, defensa contra órdenes escondidas en facturas, calendario de vencimientos y WhatsApp y Slack como puertas. **Animación:** lo que exploré se tacha y se apaga, y aparece la propuesta en menta.
 
-## 6. Fin
-«Beli: belo, la app que te conoce. Todo queda en esta web: la app, el código y los números. Gracias.»
+## 7. Eficiencia
+«Hoy ya funciona, y se puede mejorar. Si automatizo los pedidos frecuentes y uso RAG para darle a la IA solo el contexto que necesita, el costo por usuario baja de 45 a 12 centavos por mes. Y con la ayuda de belo como contexto, responde mejor.»
 
-**En pantalla:** el QR de la web y los links: app, video de la demo, repo, Radar, artículo y handover. **Animación:** confeti con la orbe, como en la presentación anterior.
+**En pantalla:** cuatro barras que bajan: USD 0,45 hoy, 0,29, 0,20 y 0,12. Al costado, la IA pasa del 3 % al 1 % de lo que genera cada usuario. **Animación:** cada barra se llena después de la anterior.
+
+## 8. Impacto
+«¿Y para belo? Si en tres años se suman freelancers, personas, comercios y empresas, Beli puede generar unos 25 millones de dólares por año. Y alcanza con que la use menos del 10 % de su base. Nubank ya llegó al 11 %.»
+
+**En pantalla:** tres columnas apiladas por perfil: USD 4,1 M, 11,7 M y 24,6 M. Al costado, 314.000 cuentas, el 9,5 % de los 3,3 millones de usuarios de belo. **Animación:** las columnas crecen una por una.
+
+## 9. Nueva era
+«belo tiene que encarar una nueva era. Las billeteras que vienen no se usan: te conocen. belo puede ser el cerebro de las finanzas de cada persona, comercio y empresa, y Beli le abre la puerta para ser el referente de innovación de la región.»
+
+**En pantalla:** belo en el centro y seis nodos alrededor: personas, freelancers, comercios, empresas, canales y seis países. **Animación:** las líneas salen del centro hacia cada nodo y la orbe late.
+
+## 10. Fin
+«belo, la app que te conoce. Les dejé un anexo con todos los datos y las fuentes. Gracias.»
+
+**En pantalla:** fondo violeta, la orbe y la frase. **Animación:** confeti. Debajo, el acceso al anexo.
+
+## El anexo (no se presenta)
+Queda en la web para que el jurado lo vea después, y sirve para las preguntas:
+- **Mercado:** todos los datos globales y de Argentina, con su fuente.
+- **Validación:** 20 de 20 casos difíciles, MCP real, USD 0,02 por interacción y Beli Air entre dos celulares.
+- **Cuánto vale un freelancer:** USD 163 por año, partido en cambio, saldo y tarjeta.
+- **Escala de freelancers:** 50.000 usuarios, USD 8,1 M por año.
+- **Hoja de ruta:** personas → cuenta real → comercios → empresas → canales.
+- **El modelo por perfil** y **los supuestos del freelancer.**
+- **Fuentes.**
+
+Cierra con la portada «Reto Banca agéntica · Hackatón 30X», el QR y los links. Para llegar directo: tecla Fin. Es la pantalla para dejar durante las preguntas.
 
 ## Si el tiempo no alcanza
 Recortar en este orden:
-1. En la sección 5, nombrar solo las etapas, sin los ejemplos.
-2. En la sección 3, el párrafo de «Y es sólida» (los sellos quedan en pantalla igual).
-3. En la sección 2, «manejan su plata en cuatro entidades distintas».
+1. En la sección 6, la última frase («Y de lo que exploré…»): lo que sumo queda en pantalla.
+2. En la sección 7, «Y con la ayuda de belo como contexto, responde mejor».
+3. En la sección 3, «las pymes de la región dejan miles de millones por año en cambio y pagos».
 
 ## Preguntas probables
-- **¿De dónde sale el número de 160 dólares?** «De tres cosas que belo ya cobra: el spread del cambio, el margen sobre los saldos y el intercambio de la tarjeta. El ingreso es el promedio de los freelancers según Takenos. Los márgenes son supuestos nuestros, y están en la web para que los cambien por los reales.»
-- **¿Cuántos de sus usuarios cobran del exterior?** «No es un dato público, por eso no lo supusimos: lo contamos por cada diez mil usuarios.»
-- **¿Está conectada a belo de verdad?** «Lee la cuenta real por el MCP, con permisos de solo lectura. Para operar falta que cada persona entre con su cuenta y que belo habilite los permisos de operar. Está en el handover, con el orden de los pasos.»
+- **¿De dónde salen los 25 millones?** «De tres cosas que belo ya cobra: el spread del cambio, el margen sobre los saldos y el intercambio de la tarjeta. Calculé cuánto vale cada perfil por año y cuántas cuentas podrían usar Beli en tres años. Los márgenes son supuestos míos y están en el anexo para que los cambien por los reales.»
+- **¿Por qué las empresas pesan tanto con tan pocas cuentas?** «Porque mueven mucha más plata con el exterior. Con 3.000 empresas, el 1 % de las cuentas del año 3, sale casi el 15 % del ingreso.»
+- **¿Cuántos de sus usuarios cobran del exterior?** «No es un dato público, por eso no lo supuse sobre toda la base: lo armé por cantidad de cuentas.»
+- **¿Está conectada a belo de verdad?** «Lee la cuenta real por el MCP, con permisos de solo lectura. Para operar falta que cada persona entre con su cuenta y apruebe en la app de belo. Está en el handover, con el orden de los pasos.»
 - **¿Qué pasa si la IA se equivoca?** «Las cuentas las hace un motor de reglas, no la IA. Si el modelo se equivoca, el código lo frena, y lo que supera tus límites espera tu Face ID.»
-- **¿Por qué no la usaron para empresas desde el principio?** «Porque una historia bien resuelta vale más que diez funciones a medias. La base ya está; empresas es una etapa.»
+- **¿Cómo sabés que el costo baja a 12 centavos?** «Es una estimación. Hoy repartir un cobro ya no usa IA. Si sumo más pedidos resueltos con reglas, le paso a la IA solo el contexto necesario y uso caché y un modelo más chico para lo simple, cada paso baja el costo. Lo medido es el punto de partida, 45 centavos.»
+- **¿Qué es el Beli MCP?** «Lo mismo que hizo belo con su MCP, pero al revés: que el sistema de una empresa o su facturación se conecten a belo, y Beli tenga toda la foto para ordenar pagos y cobros sin sacarte de la app.»
