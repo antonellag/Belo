@@ -311,6 +311,15 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .links span { font-size: 18px; color: var(--muted); }
 #cierre .orbc { position: absolute; right: 150px; top: 230px; }
 
+/* ---------- Preguntas ---------- */
+#preguntas { align-items: center; justify-content: center; text-align: center; background: radial-gradient(900px 600px at 50% 40%, rgba(88, 24, 215, .35), transparent 70%), var(--bg); }
+#preguntas h1 { font-size: 128px; letter-spacing: -4px; margin-top: 40px; }
+#preguntas .sub { font-size: 34px; color: var(--muted); margin-top: 26px; }
+#qmarks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#qmarks span { position: absolute; bottom: -80px; font-weight: 800; color: var(--lilac); opacity: 0; }
+.on #qmarks span { animation: qUp var(--t) ease-in var(--w) infinite; }
+@keyframes qUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: .5; } 85% { opacity: .35; } 100% { transform: translateY(-1200px) rotate(var(--r)); opacity: 0; } }
+
 /* ---------- Anexo ---------- */
 .annex-tag { display: inline-block; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--edge); font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 14px; vertical-align: middle; }
 .seals { display: flex; gap: 40px; margin-top: 70px; }
@@ -616,6 +625,37 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <a class="annexlink rise" style="--d:700" href="#mercado">Anexo: los datos, el modelo y las fuentes →</a>
 </section>
 
+<!-- 11 · Preguntas -->
+<section id="preguntas">
+  <div id="qmarks" aria-hidden="true"></div>
+  <div class="rise" data-beli="200" data-mood="happy"></div>
+  <h1 class="rise" style="--d:250">¿Me quieren<br><span class="mint">preguntar algo?</span></h1>
+  <p class="sub rise" style="--d:500">Todo lo que no entró en tres minutos está en el anexo.</p>
+</section>
+
+<!-- Cierre -->
+<section id="cierre">
+  <div class="top">
+    <img class="fade" src="img/belo-logo.png" alt="belo">
+    <p class="eyebrow fade" style="--d:150; margin:0;">Hackatón 30X · Final</p>
+  </div>
+  <div class="orbc rise" style="--d:300"><div data-beli="240" data-mood="happy"></div></div>
+  <h1 class="rise" style="--d:200">Reto<br><span class="mint">Banca agéntica</span></h1>
+  <p class="sub rise" style="--d:350">Beli · belo, la app que te conoce · Antonella González</p>
+  <div class="row">
+    <div class="qr rise" style="--d:500"><img src="img/qr-final.svg" alt="Código QR que abre esta presentación"></div>
+    <div class="links">
+      <a class="rise" style="--d:600" href="https://belo-tau.vercel.app" target="_blank" rel="noopener"><b>Probar la app</b><span>belo-tau.vercel.app</span></a>
+      <a class="rise" style="--d:650" href="https://youtu.be/Be6mLn5JolQ" target="_blank" rel="noopener"><b>Video de la demo</b><span>youtu.be/Be6mLn5JolQ</span></a>
+      <a class="rise" style="--d:700" href="https://github.com/antonellag/Belo" target="_blank" rel="noopener"><b>El código</b><span>github.com/antonellag/Belo</span></a>
+      <a class="rise" style="--d:750" href="https://github.com/antonellag/Belo/blob/main/HANDOVER.md" target="_blank" rel="noopener"><b>Cómo llevarla a producción</b><span>El handover para belo</span></a>
+      <a class="rise" style="--d:800" href="../radar/" target="_blank" rel="noopener"><b>La investigación</b><span>Radar agéntico belo</span></a>
+      <a class="rise" style="--d:850" href="https://www.linkedin.com/pulse/hackathon-30x-reto-belo-banca-ag%C3%A9ntica-parte-2-antonella-gonzalez-lrstf/" target="_blank" rel="noopener"><b>Cómo lo construí</b><span>Artículo en LinkedIn</span></a>
+    </div>
+  </div>
+  <a class="src fade" style="--d:1000; position:absolute; right:128px; bottom:48px; color:var(--lilac); text-decoration:none; font-size:22px;" href="#mercado">Anexo: los datos, el modelo y las fuentes →</a>
+</section>
+
 <!-- Anexo · Mercado -->
 <section id="mercado">
   <p class="eyebrow">Anexo</p>
@@ -802,28 +842,6 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   </ul>
 </section>
 
-<!-- Cierre -->
-<section id="cierre">
-  <div class="top">
-    <img class="fade" src="img/belo-logo.png" alt="belo">
-    <p class="eyebrow fade" style="--d:150; margin:0;">Hackatón 30X · Final</p>
-  </div>
-  <div class="orbc rise" style="--d:300"><div data-beli="240" data-mood="happy"></div></div>
-  <h1 class="rise" style="--d:200">Reto<br><span class="mint">Banca agéntica</span></h1>
-  <p class="sub rise" style="--d:350">Beli · belo, la app que te conoce · Antonella González</p>
-  <div class="row">
-    <div class="qr rise" style="--d:500"><img src="img/qr-final.svg" alt="Código QR que abre esta presentación"></div>
-    <div class="links">
-      <a class="rise" style="--d:600" href="https://belo-tau.vercel.app" target="_blank" rel="noopener"><b>Probar la app</b><span>belo-tau.vercel.app</span></a>
-      <a class="rise" style="--d:650" href="https://youtu.be/Be6mLn5JolQ" target="_blank" rel="noopener"><b>Video de la demo</b><span>youtu.be/Be6mLn5JolQ</span></a>
-      <a class="rise" style="--d:700" href="https://github.com/antonellag/Belo" target="_blank" rel="noopener"><b>El código</b><span>github.com/antonellag/Belo</span></a>
-      <a class="rise" style="--d:750" href="https://github.com/antonellag/Belo/blob/main/HANDOVER.md" target="_blank" rel="noopener"><b>Cómo llevarla a producción</b><span>El handover para belo</span></a>
-      <a class="rise" style="--d:800" href="../radar/" target="_blank" rel="noopener"><b>La investigación</b><span>Radar agéntico belo</span></a>
-      <a class="rise" style="--d:850" href="https://www.linkedin.com/pulse/hackathon-30x-reto-belo-banca-ag%C3%A9ntica-parte-2-antonella-gonzalez-lrstf/" target="_blank" rel="noopener"><b>Cómo lo construí</b><span>Artículo en LinkedIn</span></a>
-    </div>
-  </div>
-</section>
-
 </div></div>
 <div id="nav"><button id="prev" aria-label="Anterior">‹</button><span id="count"></span><button id="next" aria-label="Siguiente">›</button></div>
 
@@ -953,6 +971,20 @@ const enter = {
     stops[0].classList.add('lit');
     later(500, () => { runner.style.left = xs[4] + 'px'; fill.style.width = (xs[4] - 90) / (W - 180) * 100 + '%'; });
     stops.forEach((s, k) => k && later(500 + k * 1150, () => s.classList.add('lit')));
+  },
+  preguntas() {
+    const box = document.getElementById('qmarks');
+    if (box.childElementCount || reduce) return;
+    for (let k = 0; k < 18; k++) {
+      const sp = document.createElement('span');
+      sp.textContent = '?';
+      sp.style.left = (4 + Math.random() * 92) + '%';
+      sp.style.fontSize = (40 + Math.random() * 80) + 'px';
+      sp.style.setProperty('--t', (6 + Math.random() * 6) + 's');
+      sp.style.setProperty('--w', (Math.random() * 6) + 's');
+      sp.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
+      box.appendChild(sp);
+    }
   },
   fin() {
     const box = document.getElementById('confetti');

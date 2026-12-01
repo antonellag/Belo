@@ -102,6 +102,14 @@ Paso 3 (clic): «Los demás tienen IA en una sola moneda. Ordenar la plata que c
 
 **En pantalla:** fondo violeta, la orbe y la frase. **Animación:** confeti. Debajo, el acceso al anexo.
 
+## 11. Preguntas (después de los 3 minutos)
+«¿Me quieren preguntar algo?»
+
+**En pantalla:** la orbe de Beli y la pregunta grande: «¿Me quieren preguntar algo?». Abajo: «Todo lo que no entró en tres minutos está en el anexo». **Animación:** signos de pregunta que suben despacio desde abajo. Es el espacio para cerrar la propuesta de cara al jurado. Si una pregunta pide un dato, salto al anexo; si no, me quedo acá.
+
+## 12. Cierre
+Con un clic más: la portada «Reto Banca agéntica · Hackatón 30X», con el QR y los links, y un acceso al anexo abajo a la derecha. Es la pantalla para dejar al final.
+
 ## El anexo (no se presenta)
 Queda en la web para que el jurado lo vea después, y sirve para las preguntas:
 - **Mercado:** todos los datos globales y de Argentina, con su fuente.
@@ -112,7 +120,7 @@ Queda en la web para que el jurado lo vea después, y sirve para las preguntas:
 - **El modelo por perfil** y **los supuestos del freelancer.**
 - **Fuentes.**
 
-Cierra con la portada «Reto Banca agéntica · Hackatón 30X», el QR y los links. Para llegar directo: tecla Fin. Es la pantalla para dejar durante las preguntas.
+El anexo va después de la portada de cierre, así en vivo paso directo de las preguntas al cierre. Desde «belo, la app que te conoce» y desde el cierre hay un acceso directo al anexo.
 
 ## Si el tiempo no alcanza
 Recortar en este orden:
