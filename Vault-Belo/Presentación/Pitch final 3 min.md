@@ -15,17 +15,17 @@ Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve 
 | Sección | Tiempo | La idea que tiene que quedar |
 |---|---|---|
 | 1. Portada | 0:00 – 0:07 | Esto no es otra demo |
-| 2. La pregunta y el mapa (tres pasos) | 0:07 – 0:37 | Frente a su competencia, a belo le falta la IA; con Beli ocupa el lugar que nadie tiene |
-| 3. Tendencias | 0:37 – 0:55 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
-| 4. El caso | 0:55 – 1:15 | Empecé por el freelancer, pero Beli no es solo para ellos |
-| 5. El sueldo | 1:15 – 1:30 | Tu promedio real, y el resto rinde |
-| 6. Lo que descarté | 1:30 – 1:58 | Todo pasa dentro de belo, y sumo lo mejor de lo que exploré |
-| 7. Eficiencia | 1:58 – 2:13 | Es sólida y se puede hacer más barata y mejor |
-| 8. Impacto | 2:13 – 2:33 | Unos USD 25 millones por año con menos del 10 % de la base |
-| 9. Nueva era | 2:33 – 2:52 | belo puede marcar la próxima generación de billeteras |
+| 2. La pregunta y el mapa (tres pasos) | 0:07 – 0:33 | Frente a su competencia, a belo le falta la IA; con Beli ocupa el lugar que nadie tiene |
+| 3. Tendencias | 0:33 – 0:50 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
+| 4. Lo que ya existe | 0:50 – 1:07 | Tomé lo que funciona como base; los agentes que se hablan no los tiene nadie |
+| 5. Beli te conoce y el sueldo | 1:07 – 1:38 | Persona o empresa: asistente, Beli Card y Beli Air, con el ejemplo del freelancer |
+| 6. Lo que descarté | 1:38 – 1:58 | Todo pasa dentro de belo, y sumo lo mejor de lo que exploré |
+| 7. Eficiencia | 1:58 – 2:10 | Es sólida y se puede hacer más barata y mejor |
+| 8. Impacto | 2:10 – 2:32 | Unos USD 25 millones por año con menos del 10 % de la base |
+| 9. Nueva era | 2:32 – 2:52 | belo puede marcar la próxima generación de billeteras |
 | 10. Fin | 2:52 – 3:00 | belo, la app que te conoce |
 
-Son unas 470 palabras. Está justo, así que hay que ensayarlo con cronómetro y tener a mano «Si el tiempo no alcanza».
+Son unas 450 palabras. Está justo, así que hay que ensayarlo con cronómetro y tener a mano «Si el tiempo no alcanza».
 
 ## 1. Portada
 «Ya conocen a Beli. Hoy les quiero contar por qué belo la necesita.»
@@ -37,11 +37,11 @@ Son unas 470 palabras. Está justo, así que hay que ensayarlo con cronómetro y
 
 **En pantalla:** la pregunta sola, grande, y Beli al costado. Dejo un segundo de silencio antes de pasar.
 
-Paso 1 (clic, el mapa): «Mercado Pago y Revolut ya tienen asistentes que ejecutan lo que les pedís. belo tiene lo más difícil, varias monedas, cripto y un MCP, pero todavía no tiene IA adentro de la app.»
+Paso 1 (clic, el mapa): «Mercado Pago y Revolut ya tienen su asistente. belo tiene lo más difícil, varias monedas y cripto, pero todavía no tiene IA adentro de la app.»
 
 Paso 2 (clic): «¿Y con Beli? belo pasa al lugar más alto: un agente que te conoce y ordena tu plata, en todas tus monedas.»
 
-Paso 3 (clic): «Los demás responden o ejecutan lo que les pedís, casi siempre en una sola moneda. Ordenar la plata que cruza monedas, cuentas y países es un lugar que no ocupa nadie.»
+Paso 3 (clic): «Los demás tienen IA en una sola moneda. Ordenar la plata que cruza monedas y países es un hueco que no ocupa nadie.»
 
 **En pantalla:** un mapa de posicionamiento en cruz, sin título, como los de marketing. Eje vertical: IA para la persona, de (−) a (+). Eje horizontal: multimoneda, de (−) a (+). Cada competidor está donde está hoy, según el Radar: Mercado Pago, Nubank, Ualá y Cleo con IA pero en una sola moneda; Revolut con varias monedas, pero su asistente solo existe en el Reino Unido; Naranja X con IA solo interna. belo está abajo a la derecha: la más fuerte en monedas, pero sin IA para la persona. Arriba a la derecha queda marcado **el hueco**: IA que te conoce y varias monedas, un lugar que no ocupa nadie. **Animación:** en el paso 1 aparecen los competidores, se dibuja el hueco vacío y belo late abajo. En el paso 2, belo sube y entra en el hueco, los demás se apagan y queda la marca de dónde estaba. En el paso 3 el hueco se ilumina.
 
@@ -50,23 +50,28 @@ Paso 3 (clic): «Los demás responden o ejecutan lo que les pedís, casi siempre
 
 **En pantalla:** cuatro tarjetas, una por mundo: personas (435 millones), empresas (USD 23 mil millones), comercios (USD 3 a 5 billones de compras por agentes en 2030) e IA (49 %), cada una con su fuente. **Animación:** los números cuentan desde cero. No hace falta leerlos: quedan en pantalla y en el anexo.
 
-## 4. El caso
-«Empecé por el caso más claro: quien cobra de afuera, en dólares y un monto distinto cada mes. Pero Beli no es solo para freelancers. Te conoce y te propone el plan. Lo ejecuta con la Beli Card, dentro de tus límites. Y habla con las Belis de otras personas para dividir una cuenta o prestar plata.»
+## 4. Lo que ya existe
+«Antes de construir, miré lo que ya existe: asistentes que responden y ejecutan con tu OK, avisos, tarjetas con límites y el MCP de belo. Lo tomé como base. Y sumé lo que no tiene nadie: agentes de distintas personas que se hablan entre sí.»
 
-**En pantalla:** las cuatro funciones en tarjetas numeradas y el celular con el diagnóstico de Beli.
+**En pantalla:** una tabla con lo que ya se usa hoy, quién lo hace (Mercado Pago, Ualá, Revolut, Nubank, Cleo, Visa, Mastercard, Coinbase, belo) y cómo lo tomé en Beli. La última fila, agentes que se hablan entre sí, dice «Nadie» y en Beli «★ Beli Air». **Animación:** las filas entran una por una y la última queda iluminada.
 
-## 5. El sueldo
-«Y te arma un sueldo. Promedia lo mínimo que necesitás y tu estilo de vida, y eso cobrás todos los meses. Lo que sobra queda como margen: para el colchón, tus metas o invertir, y que la cuenta rinda más.»
+## 5. Beli te conoce
+«Beli te conoce, seas persona o empresa. Lo muestro con quien cobra de afuera. Beli asistente reconoce tu cuenta y te propone el plan. La Beli Card le da el poder de ejecutarlo, dentro de tus límites. Y con Beli Air, una tarea se resuelve sola: dividís una cena sin tocar nada, entre cuentas.»
+
+**En pantalla:** «Persona · Empresa → el ejemplo: quien cobra de afuera», y tres tarjetas: Beli asistente (reconoce tu cuenta), Beli Card (el poder de Beli) y Beli Air (una tarea, resuelta). **Animación:** una línea menta escanea la cuenta, la tarjeta entra girando y dos Belis se conectan.
+
+## 5b. El sueldo
+«Y en vez de repartir cada cobro, te arma un sueldo: promedia tus mínimos y tu estilo de vida, y lo que sobra es margen para que la cuenta rinda.»
 
 **En pantalla:** los cobros reales de Anto, de USD 700 a USD 2.200. **Animación:** las barras se acomodan en una línea pareja de USD 1.300 y el margen cuenta hasta USD 1.250.
 
 ## 6. Lo que descarté
-«En la investigación exploré otros caminos y los descarté. Una app aparte saca a la gente de belo. En su lugar propongo un Beli MCP, para que el sistema o la facturación de una empresa se conecten a belo y Beli centralice sus pagos y movimientos. Una caja de herramientas obliga a aprender: prefiero que Beli entienda el pedido y lo resuelva. Y de lo que exploré, sumo lo mejor, con el cerebro siempre en belo.»
+«También descarté caminos. Una app aparte saca a la gente de belo: propongo un Beli MCP, para que el sistema o la facturación de una empresa se conecten a belo y Beli centralice todo. Una caja de herramientas obliga a aprender: prefiero que Beli entienda el pedido y lo resuelva.»
 
-**En pantalla:** dos filas, «Exploré» contra «Propongo». Abajo, lo que sumo: aprobación en la app de belo, defensa contra órdenes escondidas en facturas, calendario de vencimientos y WhatsApp y Slack como puertas. **Animación:** lo que exploré se tacha y se apaga, y aparece la propuesta en menta.
+**En pantalla:** dos filas, «Exploré» contra «Propongo». **Animación:** lo que exploré se tacha y se apaga, y aparece la propuesta en menta.
 
 ## 7. Eficiencia
-«Hoy ya funciona, y se puede mejorar. Si automatizo los pedidos frecuentes y uso RAG para darle a la IA solo el contexto que necesita, el costo por usuario baja de 45 a 12 centavos por mes. Y con la ayuda de belo como contexto, responde mejor.»
+«Hoy ya funciona, y se puede mejorar: con automatizaciones y RAG, el costo por usuario baja de 45 a 12 centavos por mes, y responde mejor sobre belo.»
 
 **En pantalla:** cuatro barras que bajan: USD 0,45 hoy, 0,29, 0,20 y 0,12. Al costado, la IA pasa del 3 % al 1 % de lo que genera cada usuario. **Animación:** cada barra se llena después de la anterior.
 
@@ -99,8 +104,8 @@ Cierra con la portada «Reto Banca agéntica · Hackatón 30X», el QR y los lin
 
 ## Si el tiempo no alcanza
 Recortar en este orden:
-1. En la sección 6, la última frase («Y de lo que exploré…»): lo que sumo queda en pantalla.
-2. En la sección 7, «Y con la ayuda de belo como contexto, responde mejor».
+1. En la sección 5, «Lo muestro con quien cobra de afuera» (queda en pantalla).
+2. En la sección 7, «y responde mejor sobre belo».
 3. En la sección 3, «las pymes de la región dejan miles de millones por año en cambio y pagos».
 
 ## Preguntas probables
