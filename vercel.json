@@ -4,7 +4,7 @@
       "maxDuration": 60
     }
   },
-  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- api agent package.json package-lock.json tsconfig.json vercel.json index.html beli presentacion diapositivas prototipos radar",
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ] || git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- api agent package.json package-lock.json tsconfig.json vercel.json index.html beli presentacion diapositivas prototipos radar final",
   "redirects": [
     {
       "source": "/presentacion",
@@ -19,6 +19,11 @@
     {
       "source": "/radar",
       "destination": "/radar/",
+      "permanent": false
+    },
+    {
+      "source": "/final",
+      "destination": "/final/",
       "permanent": false
     }
   ]
