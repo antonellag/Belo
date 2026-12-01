@@ -15,7 +15,7 @@ Lo que va entre comillas es lo que se dice. Debajo de cada sección: qué se ve 
 | Sección | Tiempo | La idea que tiene que quedar |
 |---|---|---|
 | 1. Portada | 0:00 – 0:07 | Esto no es otra demo |
-| 2. La pregunta (tres pasos) | 0:07 – 0:37 | belo tiene lo difícil, le falta la IA, y hay un lugar que nadie ocupa |
+| 2. La pregunta (tres pasos) | 0:07 – 0:37 | Frente a su competencia, a belo le falta la IA; con Beli ocupa el lugar que nadie tiene |
 | 3. Tendencias | 0:37 – 0:55 | No es un nicho: personas, comercios y empresas ya viven entre monedas |
 | 4. El caso | 0:55 – 1:15 | Empecé por el freelancer, pero Beli no es solo para ellos |
 | 5. El sueldo | 1:15 – 1:30 | Tu promedio real, y el resto rinde |
@@ -33,13 +33,13 @@ Son unas 470 palabras. Está justo, así que hay que ensayarlo con cronómetro y
 **En pantalla:** la orbe de Beli sola, en negro, y «El belo que viene». **Animación:** la orbe se arma con símbolos de monedas que llegan desde los bordes.
 
 ## 2. La pregunta
-Paso 1: «¿Saben dónde está parada belo hoy frente a la IA? Tiene lo más difícil: varias monedas, cripto y un MCP abierto. Pero la IA todavía no está adentro de la app.»
+Paso 1: «¿Saben cómo se posiciona belo frente a la IA? Mercado Pago y Revolut ya tienen asistentes que ejecutan lo que les pedís. belo tiene lo más difícil, varias monedas, cripto y un MCP, pero todavía no tiene IA adentro de la app.»
 
-Paso 2 (clic): «¿Y con Beli? belo pasa acá: ordena la plata de cada persona, en todas sus monedas.»
+Paso 2 (clic): «¿Y con Beli? belo pasa al lugar más alto: un agente que te conoce y ordena tu plata, en todas tus monedas.»
 
-Paso 3 (clic): «Los grandes apostaron a asistentes que responden, casi siempre en una sola moneda. Las apps de IA viven afuera de tu cuenta. La plata que cruza monedas, cuentas y países no la ordena nadie.»
+Paso 3 (clic): «Los demás responden o ejecutan lo que les pedís, casi siempre en una sola moneda. Ordenar la plata que cruza monedas, cuentas y países es un lugar que no ocupa nadie.»
 
-**En pantalla:** el mismo mapa en los tres pasos. Eje horizontal: de una moneda a varias monedas y países. Eje vertical: de «responde lo que le preguntás» a «te conoce y ordena tu plata». **Animación:** primero solo belo, abajo a la derecha. Con el segundo clic, belo sube y queda la marca de dónde estaba. Con el tercero aparecen los demás jugadores y se ilumina el espacio vacío.
+**En pantalla:** el mismo mapa en los tres pasos, con belo frente a su competencia real. Eje vertical: el nivel de IA de cada uno según el Radar (sin IA para la persona, informa, sugiere, ejecuta con tu OK y, arriba, te conoce y ordena tu plata). Eje horizontal: de una moneda a varias monedas y países. Están Nubank, Mercado Pago y Revolut (ejecutan con tu OK), Ualá y Cleo (sugieren) y Naranja X (informa). belo está abajo a la derecha: varias monedas, pero sin IA para la persona. **Animación:** en el paso 1 aparecen los competidores y belo late. En el paso 2, belo sube a la fila de arriba y queda la marca de dónde estaba. En el paso 3 se ilumina el lugar vacío.
 
 ## 3. Tendencias
 «Y no es un nicho. Cientos de millones de personas ya trabajan para clientes de otros países, las pymes de la región dejan miles de millones por año en cambio y pagos, y la mitad de la gente ya usa IA para decidir qué hacer con su plata.»

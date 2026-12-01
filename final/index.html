@@ -100,28 +100,33 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .dots { position: absolute; top: 118px; right: 128px; display: flex; gap: 10px; }
 .dots i { width: 12px; height: 12px; border-radius: 6px; background: var(--edge); transition: background .4s, width .4s; }
 #posicion[data-step="0"] .dots i:nth-child(1), #posicion[data-step="1"] .dots i:nth-child(2), #posicion[data-step="2"] .dots i:nth-child(3) { background: var(--mint); width: 32px; }
-.map { position: relative; flex: 1; margin: 10px 0 60px; }
-.map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.map .axis { stroke: var(--edge); stroke-width: 2; }
-.axl { position: absolute; font-size: 22px; font-weight: 600; color: var(--dim); white-space: nowrap; }
-.pl { position: absolute; translate: -50% -50%; padding: 14px 24px; border-radius: 999px; background: var(--card2); border: 1px solid var(--edge); font-size: 24px; font-weight: 600; white-space: nowrap; }
-.pl small { display: block; font-size: 18px; font-weight: 500; color: var(--muted); }
-.pl.other { opacity: 0; transform: scale(.9); transition: opacity .6s ease, transform .6s var(--ease); }
-#posicion[data-step="2"] .pl.other { opacity: 1; transform: none; transition-delay: calc(var(--d) * 1ms); }
-.pl.belo { left: 82%; top: 84%; background: var(--violet); border-color: var(--violet2); z-index: 2; transition: left 1.4s var(--ease), top 1.4s var(--ease), box-shadow .6s; }
+.map { position: relative; flex: 1; margin: 6px 0 64px; }
+.lvl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--edge); }
+.lvl span { position: absolute; left: 0; top: 0; translate: 0 -50%; width: 250px; font-size: 21px; font-weight: 600; color: var(--dim); line-height: 1.2; }
+.lvl.top { border-top-color: rgba(43, 245, 180, .35); }
+.lvl.top span { color: var(--mint); }
+.xaxis { position: absolute; left: 270px; right: 0; bottom: -44px; display: flex; justify-content: space-between; font-size: 21px; font-weight: 600; color: var(--dim); }
+.pl { position: absolute; translate: -50% -50%; padding: 12px 22px; border-radius: 999px; background: var(--card2); border: 1px solid var(--edge); font-size: 23px; font-weight: 700; white-space: nowrap; transition: opacity .6s ease, filter .6s ease; }
+.pl small { display: block; font-size: 17px; font-weight: 500; color: var(--muted); }
+.on .pl.other { animation: fade .6s ease both; animation-delay: calc(var(--d) * 1ms); }
+.pl.other { opacity: 0; }
+#posicion:not([data-step="0"]) .pl.other { filter: brightness(.6); }
+.pl.belo { left: 70%; top: 90%; background: var(--violet); border-color: var(--violet2); z-index: 2; box-shadow: 0 0 0 8px rgba(123, 77, 255, .22); transition: left 1.4s var(--ease), top 1.4s var(--ease), box-shadow .6s; }
+.on .pl.belo { animation: beloPulse 1.8s ease-in-out 1.6s 2; }
+@keyframes beloPulse { 50% { box-shadow: 0 0 0 16px rgba(123, 77, 255, .1); } }
 .pl.belo small { color: #E6DDFF; }
 .pl.belo .with { display: none; }
-#posicion:not([data-step="0"]) .pl.belo { left: 79.5%; top: 30%; box-shadow: 0 0 0 10px rgba(43, 245, 180, .18), 0 30px 80px rgba(88, 24, 215, .6); }
+#posicion:not([data-step="0"]) .pl.belo { left: 85%; top: 13%; box-shadow: 0 0 0 10px rgba(43, 245, 180, .18), 0 30px 80px rgba(88, 24, 215, .6); animation: none; }
 #posicion:not([data-step="0"]) .pl.belo .now { display: none; }
 #posicion:not([data-step="0"]) .pl.belo .with { display: block; }
-.ghost { position: absolute; left: 82%; top: 84%; translate: -50% -50%; padding: 14px 24px; border-radius: 999px; border: 2px dashed var(--dim); color: var(--dim); font-size: 24px; font-weight: 600; opacity: 0; transition: opacity .6s ease 1s; }
+.ghost { position: absolute; left: 70%; top: 90%; translate: -50% -50%; padding: 12px 22px; border-radius: 999px; border: 2px dashed var(--dim); color: var(--dim); font-size: 23px; font-weight: 600; opacity: 0; transition: opacity .6s ease 1s; }
 #posicion:not([data-step="0"]) .ghost { opacity: .7; }
-.gapbox { position: absolute; left: 60%; top: 2%; width: 39.5%; height: 46%; border: 2.5px dashed var(--mint); border-radius: 28px; background: rgba(43, 245, 180, .06); opacity: 0; transition: opacity .8s ease; display: flex; justify-content: center; padding-top: 22px; }
-#posicion[data-step="2"] .gapbox { opacity: 1; transition-delay: 1.4s; animation: gapGlow 2.6s ease-in-out 2.2s infinite; }
+.gapbox { position: absolute; left: 56%; top: 0; width: 44%; height: 26%; border: 2.5px dashed var(--mint); border-radius: 28px; background: rgba(43, 245, 180, .06); opacity: 0; transition: opacity .8s ease; padding: 12px 0 0 26px; }
+#posicion[data-step="2"] .gapbox { opacity: 1; animation: gapGlow 2.6s ease-in-out 1s infinite; }
 @keyframes gapGlow { 50% { background: rgba(43, 245, 180, .14); } }
-.gapbox span { font-size: 28px; font-weight: 700; color: var(--mint); text-align: center; line-height: 1.25; }
+.gapbox span { font-size: 24px; font-weight: 700; color: var(--mint); line-height: 1.25; display: block; width: 250px; }
 .steptext { position: absolute; left: 128px; right: 128px; bottom: 54px; height: 30px; }
-.steptext span { position: absolute; left: 0; font-size: 24px; color: var(--muted); opacity: 0; transition: opacity .5s ease; }
+.steptext > span { position: absolute; left: 0; right: 0; font-size: 24px; color: var(--muted); opacity: 0; transition: opacity .5s ease; }
 #posicion[data-step="0"] .s0, #posicion[data-step="1"] .s1, #posicion[data-step="2"] .s2 { opacity: 1; transition-delay: .4s; }
 
 /* ---------- Tendencias ---------- */
@@ -342,37 +347,36 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
   <p class="sub rise" style="--d:2800">Por qué belo necesita a Beli · Antonella González</p>
 </section>
 
-<!-- 2 · La pregunta: el mismo mapa, tres miradas -->
+<!-- 2 · La pregunta: belo frente a su competencia, tres miradas -->
 <section id="posicion" class="alt" data-steps="3">
   <p class="eyebrow rise">belo y la IA</p>
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="titles rise" style="--d:100">
-    <h2 class="t0">¿Saben dónde está parada belo<br>hoy frente a la IA?</h2>
-    <h2 class="t1">¿Y dónde estaría <span class="mint">con Beli</span>?</h2>
+    <h2 class="t0">¿Saben cómo se posiciona belo<br>frente a la IA?</h2>
+    <h2 class="t1">¿Y cómo cambia <span class="mint">con Beli</span>?</h2>
     <h2 class="t2">Lo que hacen los demás,<br>y el lugar que <span class="mint">nadie ocupa</span>.</h2>
   </div>
   <div class="map rise" style="--d:250">
-    <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
-      <line class="axis" x1="0" y1="100" x2="100" y2="100" vector-effect="non-scaling-stroke"/>
-      <line class="axis" x1="0" y1="100" x2="0" y2="0" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <span class="axl" style="left:20px; bottom:-40px;">Una moneda, un país</span>
-    <span class="axl" style="right:0; bottom:-40px;">Varias monedas y países →</span>
-    <span class="axl" style="left:20px; bottom:14px;">Responde lo que le preguntás</span>
-    <span class="axl" style="left:20px; top:0;">↑ Te conoce y ordena tu plata por vos</span>
-    <div class="gapbox"><span>La plata que cruza monedas,<br>cuentas y países</span></div>
-    <div class="pl other" style="left:24%; top:52%; --d:200">Mercado Pago<small>Asistente con más de 100 funciones</small></div>
-    <div class="pl other" style="left:33%; top:30%; --d:350">Nubank<small>Asesor con IA</small></div>
-    <div class="pl other" style="left:14%; top:76%; --d:500">Bank of America<small>Asistente Erica</small></div>
-    <div class="pl other" style="left:55%; top:64%; --d:650">Revolut<small>Asistente en la app</small></div>
-    <div class="pl other" style="left:36%; top:9%; --d:800">Apps de IA financiera<small>Viven afuera de tu cuenta</small></div>
+    <div class="lvl top" style="top:13%"><span>Te conoce y ordena<br>tu plata por vos</span></div>
+    <div class="lvl" style="top:35%"><span>Ejecuta lo que<br>le pedís, con tu OK</span></div>
+    <div class="lvl" style="top:55%"><span>Sugiere</span></div>
+    <div class="lvl" style="top:73%"><span>Informa</span></div>
+    <div class="lvl" style="top:90%"><span>Sin IA para<br>la persona</span></div>
+    <div class="xaxis"><span>Una moneda, un país</span><span>Varias monedas y países →</span></div>
+    <div class="gapbox"><span>Nadie ordena la plata entre monedas</span></div>
+    <div class="pl other" style="left:27%; top:35%; --d:500">Nubank<small>Brasil · banquero privado con IA</small></div>
+    <div class="pl other" style="left:50%; top:35%; --d:650">Mercado Pago<small>Asistente con más de 100 funciones</small></div>
+    <div class="pl other" style="left:76%; top:35%; --d:800">Revolut<small>Asistente AIR · Reino Unido</small></div>
+    <div class="pl other" style="left:30%; top:55%; --d:950">Ualá<small>Atención y aviso de vencimientos</small></div>
+    <div class="pl other" style="left:55%; top:55%; --d:1100">Cleo<small>Coach que vive afuera de tu cuenta</small></div>
+    <div class="pl other" style="left:28%; top:73%; --d:1250">Naranja X<small>IA interna: riesgo y fraude</small></div>
     <span class="ghost" aria-hidden="true">belo hoy</span>
-    <div class="pl belo" id="beloPill"><span class="now">belo hoy<small>Varias monedas y cripto · MCP abierto · sin IA adentro</small></span><span class="with">belo + Beli<small>El agente que te conoce, adentro de la app</small></span></div>
+    <div class="pl belo" id="beloPill"><span class="now">belo hoy<small>Varias monedas, cripto y un MCP abierto</small></span><span class="with">belo + Beli<small>El agente que te conoce, adentro de la app</small></span></div>
   </div>
   <div class="steptext">
-    <span class="s0">belo ya tiene lo más difícil: varias monedas, cripto y un MCP. Falta la IA adentro de la app.</span>
-    <span class="s1">Con Beli, belo pasa a ordenar la plata de cada persona, en todas sus monedas.</span>
-    <span class="s2">Los grandes apostaron a asistentes que responden, casi siempre en una sola moneda. <span class="src">Posiciones orientativas · Radar agéntico belo</span></span>
+    <span class="s0">Mercado Pago y Revolut ya tienen su asistente. belo tiene lo más difícil, pero todavía no tiene IA adentro de la app.</span>
+    <span class="s1">Con Beli, belo pasa al lugar más alto: un agente que te conoce y ordena tu plata, en todas tus monedas.</span>
+    <span class="s2">Los demás responden o ejecutan lo que les pedís, casi siempre en una sola moneda. <span class="src">Nivel de cada uno según el Radar agéntico belo</span></span>
   </div>
 </section>
 
