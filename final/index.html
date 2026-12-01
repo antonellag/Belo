@@ -320,6 +320,13 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--muted); }
 .on #qmarks span { animation: qUp var(--t) ease-in var(--w) infinite; }
 @keyframes qUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: .5; } 85% { opacity: .35; } 100% { transform: translateY(-1200px) rotate(var(--r)); opacity: 0; } }
 
+/* ---------- Gracias ---------- */
+#gracias { align-items: center; justify-content: center; text-align: center; background: radial-gradient(900px 600px at 50% 45%, rgba(88, 24, 215, .4), transparent 70%), var(--bg); }
+#gracias h1 { font-size: 150px; letter-spacing: -5px; margin-top: 36px; }
+#gracias .sub { font-size: 30px; color: var(--muted); margin-top: 28px; }
+#gracias .sign { position: absolute; bottom: 110px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 22px; color: var(--dim); }
+#gracias .sign img { width: 96px; height: 54px; object-fit: contain; }
+
 /* ---------- Anexo ---------- */
 .annex-tag { display: inline-block; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--edge); font-size: 18px; font-weight: 600; color: var(--muted); margin-left: 14px; vertical-align: middle; }
 .seals { display: flex; gap: 40px; margin-top: 70px; }
@@ -840,6 +847,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
     <li><b>Mercado de asistentes</b>, confianza (Morning Consult) y Cleo: <a href="../radar/" target="_blank" rel="noopener">Radar agéntico belo</a></li>
     <li><b>Pruebas y costo por interacción</b>: <a href="https://github.com/antonellag/Belo/tree/main/evals" target="_blank" rel="noopener">evals del repo</a></li>
   </ul>
+</section>
+
+<!-- Gracias -->
+<section id="gracias">
+  <div class="rise" data-beli="180" data-mood="happy"></div>
+  <h1 class="rise" style="--d:250">Gracias por <span class="mint">ver</span>.</h1>
+  <p class="sub rise" style="--d:500">Gracias a belo y a 30X por la oportunidad de participar.</p>
+  <div class="sign fade" style="--d:800"><img src="img/belo-logo.png" alt="belo"><span>Hackatón 30X · Reto Banca agéntica · Antonella González</span></div>
 </section>
 
 </div></div>

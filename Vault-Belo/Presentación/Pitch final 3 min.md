@@ -120,7 +120,7 @@ Queda en la web para que el jurado lo vea después, y sirve para las preguntas:
 - **El modelo por perfil** y **los supuestos del freelancer.**
 - **Fuentes.**
 
-El anexo va después de la portada de cierre, así en vivo paso directo de las preguntas al cierre. Desde «belo, la app que te conoce» y desde el cierre hay un acceso directo al anexo.
+La web termina con una pantalla de agradecimiento, después de las fuentes: «Gracias por ver» y, chiquito, «Gracias a belo y a 30X por la oportunidad de participar». El anexo va después de la portada de cierre, así en vivo paso directo de las preguntas al cierre. Desde «belo, la app que te conoce» y desde el cierre hay un acceso directo al anexo.
 
 ## Si el tiempo no alcanza
 Recortar en este orden:
